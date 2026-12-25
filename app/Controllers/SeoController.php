@@ -82,8 +82,9 @@ final class SeoController extends Controller
         foreach (Service::localized($default) as $service) {
             $services[] = [
                 'title' => $service['t']['title'],
-                'url' => abs_url(lurl('services', $default)),
+                'url' => abs_url(lurl(!empty($service['has_page']) ? 'services/' . $service['slug'] : 'services', $default)),
                 'desc' => (string) $service['t']['summary'],
+                'body' => $full && !empty($service['has_page']) && !has_draft_marker((string) $service['t']['content']) ? (string) $service['t']['content'] : '',
             ];
         }
 

@@ -22,6 +22,9 @@ final class SettingController extends AdminController
     public const FIELDS = [
         'site_name' => ['Nom du site', 'text', 'Affiché dans le titre, l’en-tête et le pied de page.'],
         'default_locale' => ['Langue par défaut', 'locale', 'Utilisée pour la racine du site (/) et comme langue de repli.'],
+        'legal_name' => ['Raison sociale', 'text', 'Facultatif. Données structurées (legalName). Ne renseigner qu’une information confirmée.'],
+        'founder_name' => ['Fondateur ou fondatrice', 'text', 'Facultatif. Données structurées (founder).'],
+        'founding_date' => ['Année de création', 'year', 'Facultatif. Format AAAA (foundingDate).'],
         'contact_email' => ['E-mail public de contact', 'email', 'Affiché sur le site. Laisser vide pour ne pas l’afficher.'],
         'contact_phone' => ['Téléphone public', 'text', 'Facultatif.'],
         'contact_whatsapp' => ['Numéro WhatsApp', 'text', 'Facultatif. Format international, ex. +33 6 12 34 56 78. Affiché sur la page Contact seulement s’il est renseigné.'],
@@ -64,6 +67,11 @@ final class SettingController extends AdminController
                     case 'number':
                         if (!ctype_digit($value) || (int) $value < 1 || (int) $value > 3650) {
                             $errors[] = $label . ' : entier entre 1 et 3650.';
+                        }
+                        break;
+                    case 'year':
+                        if (!preg_match('/^(19|20)\d{2}$/', $value) || (int) $value > (int) date('Y')) {
+                            $errors[] = $label . ' : année au format AAAA.';
                         }
                         break;
                     case 'locale':

@@ -51,7 +51,7 @@ $two = static fn(int $n): string => str_pad((string) $n, 2, '0', STR_PAD_LEFT);
                 <p class="kicker">// 01 — <?= e(t('home.label_expertise')) ?></p>
                 <h2><?= e(t('home.expertise_title')) ?></h2>
             </div>
-            <p><?= e(t('home.expertise_intro')) ?></p>
+            <p class="definition"><?= e(t('brand.definition')) ?></p>
         </header>
         <div class="service-grid">
             <?php foreach ($services as $service): ?>

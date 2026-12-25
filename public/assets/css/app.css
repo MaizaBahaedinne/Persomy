@@ -461,6 +461,8 @@ body:not(:has(.site-header)) .page-hero { padding-block-start: clamp(4rem, 10vw,
 .pagination-info { color: var(--dim); font: 400 .85rem var(--mono); }
 
 /* --- Page À propos --- */
+.definition { max-width: 62ch; color: var(--muted); }
+.page-hero .definition { margin: 1.25rem 0 0; }
 .about-hero .lead { font-size: 1.3rem; color: var(--text); max-width: 44ch; }
 .story { display: grid; gap: 2.5rem 4rem; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; }
 .story-lead { padding-inline-start: 1.5rem; border-inline-start: 2px solid var(--accent); }

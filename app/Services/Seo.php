@@ -136,6 +136,16 @@ final class Seo
         if ($d['description'] !== '') {
             $org['description'] = $d['description'];
         }
+        // Propriétés d'identité : ajoutées seulement si elles sont renseignées (Réglages) ; rien n'est supposé.
+        if (!empty($d['legal_name'])) {
+            $org['legalName'] = $d['legal_name'];
+        }
+        if (!empty($d['founder'])) {
+            $org['founder'] = ['@type' => 'Person', 'name' => $d['founder']];
+        }
+        if (!empty($d['founding_date'])) {
+            $org['foundingDate'] = $d['founding_date'];
+        }
         if ($d['email']) {
             $org['email'] = $d['email'];
         }
@@ -171,17 +181,70 @@ final class Seo
         return [$org, $site];
     }
 
+    /** Référence à l'organisation déclarée sur l'accueil (https://www.persomy.com/#organization). */
+    public static function orgRef(): array
+    {
+        return ['@id' => abs_url('/') . '#organization'];
+    }
+
     /** @param list<array{0:string,1:string}> $services [[nom, description], …] */
-    public static function serviceList(array $services, string $providerName): array
+    public static function serviceList(array $services): array
     {
         $items = [];
         foreach (array_values($services) as $i => [$name, $description]) {
-            $service = ['@type' => 'Service', 'name' => $name, 'provider' => ['@type' => 'Organization', 'name' => $providerName]];
+            $service = ['@type' => 'Service', 'name' => $name, 'provider' => self::orgRef()];
             if ($description !== '') {
                 $service['description'] = $description;
             }
             $items[] = ['@type' => 'ListItem', 'position' => $i + 1, 'item' => $service];
         }
         return ['@type' => 'ItemList', 'itemListElement' => $items];
+    }
+
+    /** Service d'une page service, rattaché à l'organisation. */
+    public static function service(string $name, string $description, string $url): array
+    {
+        $node = ['@type' => 'Service', '@id' => $url . '#service', 'name' => $name, 'url' => $url, 'provider' => self::orgRef()];
+        if ($description !== '') {
+            $node['description'] = $description;
+        }
+        return $node;
+    }
+
+    /**
+     * FAQPage : construite à partir du même tableau que le texte affiché (questions et réponses identiques).
+     *
+     * @param list<array{q: string, a: string}> $faq
+     */
+    public static function faqPage(array $faq, string $url): array
+    {
+        return [
+            '@type' => 'FAQPage',
+            '@id' => $url . '#faq',
+            'mainEntity' => array_map(static fn(array $i): array => [
+                '@type' => 'Question',
+                'name' => $i['q'],
+                'acceptedAnswer' => ['@type' => 'Answer', 'text' => $i['a']],
+            ], array_values($faq)),
+        ];
+    }
+
+    /** Fiche projet : CreativeWork (nom, description, image, créateur, site réalisé si renseigné). */
+    public static function creativeWork(string $name, string $description, string $pageUrl, ?string $image, ?string $siteUrl, ?string $locale): array
+    {
+        $node = ['@type' => 'CreativeWork', '@id' => $pageUrl . '#work', 'name' => $name, 'mainEntityOfPage' => $pageUrl, 'creator' => self::orgRef()];
+        if ($description !== '') {
+            $node['description'] = $description;
+        }
+        if ($image !== null) {
+            $node['image'] = $image;
+        }
+        if ($siteUrl !== null && $siteUrl !== '') {
+            $node['url'] = $siteUrl;
+        }
+        if ($locale !== null) {
+            $node['inLanguage'] = $locale;
+        }
+        return $node;
     }
 }

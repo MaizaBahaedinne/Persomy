@@ -34,6 +34,7 @@ $soft = true;
     <div class="container">
         <h1<?= lang_attrs($page) ?>><?= e($page['title']) ?></h1>
         <?php if (trim((string) $page['intro']) !== ''): ?><p class="lead"<?= lang_attrs($page) ?>><?= e($page['intro']) ?></p><?php endif; ?>
+        <p class="definition"><?= e(t('brand.definition')) ?></p>
         <p class="hero-meta">
             <span class="hero-meta-label"><?= e(t('footer.offices')) ?></span>
             <?php foreach ($cities as $city): ?><span class="pill"><?= e($city) ?></span><?php endforeach; ?>

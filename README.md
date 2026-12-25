@@ -145,6 +145,9 @@ Fichiers générés automatiquement (aucun fichier statique à maintenir, à par
 - `/robots.txt` : `/admin` interdit, lien vers le sitemap et `llms.txt`. La politique des robots IA (GPTBot, ClaudeBot, OAI-SearchBot, ChatGPT-User, PerplexityBot, Google-Extended…) se règle dans **Administration > Réglages > Robots IA** : autoriser tout (défaut), assistants seulement (entraînement bloqué) ou tout bloquer.
 - `/sitemap.xml` : pages, pages services publiées, projets, articles, avec `hreflang` FR/EN/AR, `x-default` et `lastmod` réel (date de dernière modification enregistrée en administration).
 - **Titres** : un seul suffixe « | Persomy » (nom du réglage « Nom du site »), omis si le titre contient déjà le nom. Saisir les titres SEO sans suffixe.
+- **Identité** : « Persomy » est le nom unique (réglage « Nom du site », seeder `007_correction_lot4.sql`). Phrase de définition (clé `brand.definition`, FR/EN/AR) sur l'accueil et « À propos ». Réglages facultatifs **Raison sociale**, **Fondateur**, **Année de création** : ajoutés aux données `Organization` seulement s'ils sont renseignés.
+- **Données structurées** : `Organization` (`@id` = `https://www.persomy.com/#organization`) et `WebSite` sur l'accueil ; `Service` (fournisseur relié à l'organisation) et `FAQPage` sur chaque page service, construite à partir du même texte que la FAQ affichée ; `CreativeWork` sur les fiches projets (créateur, image, site réalisé si renseigné) ; `BlogPosting` (auteur nommé, dates) sur les articles.
+- **llms.txt** : chaque service pointe vers sa propre page dès qu'elle est publiée (sinon vers `/services`) ; fiches projets réelles incluses (démonstrations exclues).
 - **Image de partage** : `public/assets/img/og-default.png` (1200 × 630) par défaut, image propre à chaque fiche projet ou article ; `twitter:card` = `summary_large_image`.
 - `/llms.txt` (résumé et liens) et `/llms-full.txt` (contenu complet en Markdown) : langue par défaut ; les contenus « à compléter » et les projets de démonstration en sont exclus.
 - `/site.webmanifest` (statique) et `/{langue}/blog/rss.xml`.
@@ -153,7 +156,7 @@ Fichiers générés automatiquement (aucun fichier statique à maintenir, à par
 Après mise en ligne : soumettre `https://votre-domaine.com/sitemap.xml` dans Google Search Console et Bing Webmaster Tools.
 
 ### Correctifs de contenu en base (plan de correction)
-`database/seeders/004_correction_lot1.sql` (notes internes retirées de « À propos ») `005_correction_lot2.sql` (texte fixe de l'accueil FR/EN/AR, icône `web` du service « Sites web », catégorie « Sites web » avec Tunivisions) et `006_correction_lot3.sql` (H1, titres et descriptions SEO des pages principales en FR/EN/AR, identifiants des services). Chaque fichier n'est appliqué qu'une fois. **Sauvegarder la base avant**, puis `php bin/migrate.php --seed`.
+`database/seeders/004_correction_lot1.sql` (notes internes retirées de « À propos ») `005_correction_lot2.sql` (texte fixe de l'accueil FR/EN/AR, icône `web` du service « Sites web », catégorie « Sites web » avec Tunivisions) `006_correction_lot3.sql` (H1, titres et descriptions SEO des pages principales en FR/EN/AR, identifiants des services) et `007_correction_lot4.sql` (nom du site « Persomy »). Chaque fichier n'est appliqué qu'une fois. **Sauvegarder la base avant**, puis `php bin/migrate.php --seed`.
 
 ### Marqueurs « à compléter »
 Les informations officielles manquantes (e-mail, adresses Paris/Tunis, mission, valeurs, mentions légales, confidentialité) sont initialisées avec `[À COMPLÉTER …]`, `[TO BE COMPLETED …]`, `[يُستكمل لاحقًا …]`.

@@ -74,8 +74,7 @@ final class PublicController extends Controller
         $meta = $this->meta($page, 'services', 'services');
         if ($services) {
             $meta['jsonld']['@graph'][] = Seo::serviceList(
-                array_map(static fn(array $s): array => [$s['t']['title'], (string) $s['t']['summary']], $services),
-                (string) setting('site_name', 'Persomy')
+                array_map(static fn(array $s): array => [$s['t']['title'], (string) $s['t']['summary']], $services)
             );
         }
         return $this->view('public/services', [
@@ -113,6 +112,10 @@ final class PublicController extends Controller
                 [(string) $t['title'], abs_url(lurl($path))],
             ])]),
         ];
+        $meta['jsonld']['@graph'][] = Seo::service((string) $t['title'], (string) $meta['description'], abs_url(lurl($path)));
+        if ($faq) {
+            $meta['jsonld']['@graph'][] = Seo::faqPage($faq, abs_url(lurl($path)));
+        }
         return $this->view('public/service', ['meta' => $meta, 'service' => $service, 'project' => $project, 'faq' => $faq]);
     }
 
@@ -156,11 +159,21 @@ final class PublicController extends Controller
                 'nav' => 'portfolio',
                 'image' => $project['main_image'] ? '/uploads/projects/' . $project['main_image'] : null,
                 'type' => 'article',
-                'jsonld' => Seo::graph([Seo::breadcrumbs([
-                    [t('nav.home'), abs_url(lurl(''))],
-                    [t('nav.portfolio'), abs_url(lurl('portfolio'))],
-                    [$t['title'], abs_url(lurl('portfolio/' . $project['slug']))],
-                ])]),
+                'jsonld' => Seo::graph([
+                    Seo::creativeWork(
+                        (string) $t['title'],
+                        truncate($t['summary'] !== '' ? $t['summary'] : (string) $t['description']),
+                        abs_url(lurl('portfolio/' . $project['slug'])),
+                        $project['main_image'] ? abs_url('/uploads/projects/' . $project['main_image']) : null,
+                        !empty($project['website_url']) ? (string) $project['website_url'] : null,
+                        $t['_locale'] ?? null
+                    ),
+                    Seo::breadcrumbs([
+                        [t('nav.home'), abs_url(lurl(''))],
+                        [t('nav.portfolio'), abs_url(lurl('portfolio'))],
+                        [$t['title'], abs_url(lurl('portfolio/' . $project['slug']))],
+                    ]),
+                ]),
             ],
             'project' => $project,
         ]);
@@ -235,7 +248,7 @@ final class PublicController extends Controller
             'dateModified' => date('c', (int) strtotime((string) ($post['updated_at'] ?? $post['published_at']))),
             'mainEntityOfPage' => abs_url(lurl($path)),
             'author' => $author !== '' ? ['@type' => 'Person', 'name' => $author] : ['@type' => 'Organization', 'name' => $siteName],
-            'publisher' => ['@type' => 'Organization', 'name' => $siteName],
+            'publisher' => Seo::orgRef(),
         ];
         if ($image !== null) {
             $jsonld['image'] = abs_url($image);
@@ -408,6 +421,9 @@ final class PublicController extends Controller
             'email' => $clean(setting('contact_email')),
             'phone' => $clean(setting('contact_phone')),
             'linkedin' => $linkedin !== null && str_starts_with($linkedin, 'https://') ? $linkedin : null,
+            'legal_name' => $clean(setting('legal_name')),
+            'founder' => $clean(setting('founder_name')),
+            'founding_date' => $clean(setting('founding_date')),
             'services' => array_map(static fn(array $s): string => $s['t']['title'], $services),
             'offices' => [
                 ['Paris', 'FR', $clean(setting('address_paris'))],

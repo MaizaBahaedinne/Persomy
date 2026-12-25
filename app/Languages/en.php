@@ -51,6 +51,9 @@ return [
     'legal' => [
         'pending' => 'This page is being finalised. If you have any questions, please contact us.',
     ],
+    'brand' => [
+        'definition' => 'Persomy is a development agency based in Paris and Tunis. It builds websites, custom software, SaaS platforms and AI-powered automation for businesses and organisations.',
+    ],
     'hero' => [
         'eyebrow' => 'Paris · Tunis',
     ],
@@ -61,7 +64,6 @@ return [
         'label_blog' => 'Blog',
         'step' => 'Step',
         'expertise_title' => 'Our expertise',
-        'expertise_intro' => 'Digital solutions built around your needs, from design to operation.',
         'featured_title' => 'Featured projects',
         'featured_intro' => 'A selection of work presented with the consent of the parties involved.',
         'clients_title' => 'Trusted by',
