@@ -11,6 +11,7 @@
  *
  * @var array      $page
  * @var list<array> $projects  projets publiés réels (jamais de démonstration)
+ * @var list<array> $certifications  certifications actives et valides
  */
 $projects ??= [];
 $split = split_sections(clean_markup((string) $page['content'], (string) $page['title']));
@@ -165,6 +166,8 @@ $la = lang_attrs($page);
         <?php endif; ?>
     <?php endif; ?>
 <?php endforeach; ?>
+
+<?php $certClass = 'section'; require BASE_PATH . '/app/Views/partials/certifications.php'; ?>
 
 <section class="cta-band">
     <div class="container cta-inner cta-center"<?= $cta ? $la : '' ?>>

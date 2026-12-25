@@ -18,6 +18,7 @@ $items = [
     'blog' => ['/admin/blog', 'Blog'],
     'blog_categories' => ['/admin/blog-categories', 'Catég. blog'],
     'services' => ['/admin/services', 'Services'],
+    'certifications' => ['/admin/certifications', 'Certifications'],
     'pages' => ['/admin/pages', 'Pages'],
     'messages' => ['/admin/messages', 'Messages'],
     'settings' => ['/admin/settings', 'Réglages'],

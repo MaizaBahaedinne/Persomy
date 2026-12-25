@@ -129,6 +129,9 @@ Contenu modifiable dans Administration > Pages > À propos (FR/EN/AR), mis en pa
 ### Pages services
 Chaque service a sa page `/{langue}/services/{identifiant}` (identifiants : `sites-web`, `logiciels-sur-mesure`, `plateformes-saas`, `intelligence-artificielle`, `automatisation`, `conseil-integration`). Administration > Services : titre (H1), description courte, titre et description SEO, **contenu** (définition de 40 à 60 mots, puis `## Problèmes résolus`, `## Livrables`, `## Déroulement`), **FAQ** (une question par bloc séparé d'une ligne vide : 1re ligne = question, la suite = réponse) et **projet lié**. La page n'est publiée (cartes cliquables vers elle, sitemap) que si le contenu est rempli et ne contient aucun marqueur de brouillon (« à compléter », « à valider »…) ; sinon elle renvoie 404 et la carte pointe vers la liste des services. Migration `005_service_pages.sql`.
 
+### Certifications
+Administration > **Certifications** : nom, organisme, description courte (FR/EN/AR), logo ou badge (upload, dossier `public/uploads/certifications`), année d'obtention, fin de validité, lien de vérification (https://), ordre, actif. Affichées sur l'accueil (après les logos clients) et sur « À propos ». Une certification expirée disparaît automatiquement ; sans certification active, la section est masquée. Migration `006_certifications.sql` ; après mise à jour, `chown` sur `public/uploads/certifications` pour l'utilisateur du site.
+
 ### Contact
 Coordonnées affichées seulement si elles sont renseignées dans Réglages : e-mail, téléphone, **WhatsApp** (numéro international, lien `wa.me`), adresses. Le bouton d'envoi passe en état « Envoi en cours… » (désactivé) pour éviter les doubles envois ; succès et erreurs sont affichés après l'envoi.
 

@@ -7,6 +7,7 @@
  * @var array $projects
  * @var array $clients
  * @var array $posts
+ * @var array $certifications
  */
 $two = static fn(int $n): string => str_pad((string) $n, 2, '0', STR_PAD_LEFT);
 ?>
@@ -54,6 +55,8 @@ $two = static fn(int $n): string => str_pad((string) $n, 2, '0', STR_PAD_LEFT);
     </div>
 </section>
 <?php endif; ?>
+
+<?php $certClass = 'section section-soft'; require BASE_PATH . '/app/Views/partials/certifications.php'; ?>
 
 <?php if ($services): ?>
 <section class="section">

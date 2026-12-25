@@ -11,6 +11,7 @@ use App\Core\Response;
 use App\Models\BlogCategory;
 use App\Models\BlogPost;
 use App\Models\Category;
+use App\Models\Certification;
 use App\Models\Page;
 use App\Models\Project;
 use App\Models\Service;
@@ -58,6 +59,7 @@ final class PublicController extends Controller
             'projects' => $projects,
             'clients' => $this->safely(static fn(): array => Project::clientLogos()),
             'posts' => blog_enabled() ? $this->safely(static fn(): array => BlogPost::published($locale, null, 3)) : [],
+            'certifications' => $this->safely(static fn(): array => Certification::published($locale)),
         ]);
     }
 
@@ -74,6 +76,7 @@ final class PublicController extends Controller
             'meta' => $this->meta($page, 'about', 'about'),
             'page' => $page,
             'projects' => array_slice($projects, 0, 3),
+            'certifications' => $this->safely(static fn(): array => Certification::published($locale)),
         ]);
     }
 

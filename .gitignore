@@ -16,6 +16,8 @@ public/uploads/blog/*
 !public/uploads/blog/.gitkeep
 public/uploads/clients/*
 !public/uploads/clients/.gitkeep
+public/uploads/certifications/*
+!public/uploads/certifications/.gitkeep
 
 # Sauvegardes, dumps SQL
 *.sql.gz

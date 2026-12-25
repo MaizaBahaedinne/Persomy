@@ -79,6 +79,12 @@ $router->post('/admin/services', [Admin\ServiceController::class, 'store'], $aut
 $router->get('/admin/services/{id:\d+}/edit', [Admin\ServiceController::class, 'edit'], $auth);
 $router->post('/admin/services/{id:\d+}', [Admin\ServiceController::class, 'update'], $authPost);
 $router->post('/admin/services/{id:\d+}/delete', [Admin\ServiceController::class, 'destroy'], $authPost);
+$router->get('/admin/certifications', [Admin\CertificationController::class, 'index'], $auth);
+$router->get('/admin/certifications/create', [Admin\CertificationController::class, 'create'], $auth);
+$router->post('/admin/certifications', [Admin\CertificationController::class, 'store'], $authPost);
+$router->get('/admin/certifications/{id:\d+}/edit', [Admin\CertificationController::class, 'edit'], $auth);
+$router->post('/admin/certifications/{id:\d+}', [Admin\CertificationController::class, 'update'], $authPost);
+$router->post('/admin/certifications/{id:\d+}/delete', [Admin\CertificationController::class, 'destroy'], $authPost);
 
 $router->get('/admin/pages', [Admin\PageController::class, 'index'], $auth);
 $router->get('/admin/pages/{id:\d+}/edit', [Admin\PageController::class, 'edit'], $auth);
