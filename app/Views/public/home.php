@@ -139,7 +139,7 @@ $two = static fn(int $n): string => str_pad((string) $n, 2, '0', STR_PAD_LEFT);
 </section>
 <?php endif; ?>
 
-<section class="section">
+<section class="section section-dark">
     <div class="container">
         <header class="section-head">
             <p class="kicker">// 03 — <?= e(t('home.label_method')) ?></p>
