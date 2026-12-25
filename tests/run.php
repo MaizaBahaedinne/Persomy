@@ -215,9 +215,9 @@ foreach ($iterator as $file) {
 $check('csp: pas de script/style en ligne (' . implode(', ', $offenders) . ')', $offenders === []);
 
 // --- Fichiers sensibles ---
-$gitignore = (string) file_get_contents(BASE_PATH . '/.gitignore');
+$gitignore = str_replace("\r\n", "\n", (string) file_get_contents(BASE_PATH . '/.gitignore'));
 $check('git: .env ignoré', str_contains($gitignore, "\n.env\n") || str_starts_with($gitignore, ".env\n") || str_contains($gitignore, "\n.env\n"));
-$exampleEnv = (string) file_get_contents(BASE_PATH . '/.env.example');
+$exampleEnv = str_replace("\r\n", "\n", (string) file_get_contents(BASE_PATH . '/.env.example'));
 $check('env.example: secrets vides', (bool) preg_match('/^SMTP_PASSWORD=$/m', $exampleEnv) && (bool) preg_match('/^DB_PASSWORD=$/m', $exampleEnv) && (bool) preg_match('/^APP_KEY=$/m', $exampleEnv));
 
 echo "\n$passed test(s) réussi(s)";
