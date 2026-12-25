@@ -64,7 +64,17 @@ final class PublicController extends Controller
     public function about(Request $request, array $params): Response
     {
         $page = $this->page('about');
-        return $this->view('public/about', ['meta' => $this->meta($page, 'about', 'about'), 'page' => $page]);
+        // Réalisations réelles (jamais de démonstration), affichées en cartes sous la section « réalisations ».
+        $locale = Lang::locale();
+        $projects = array_values(array_filter(
+            $this->safely(static fn(): array => Project::published($locale, null, 6)),
+            static fn(array $p): bool => (int) $p['is_demo'] !== 1
+        ));
+        return $this->view('public/about', [
+            'meta' => $this->meta($page, 'about', 'about'),
+            'page' => $page,
+            'projects' => array_slice($projects, 0, 3),
+        ]);
     }
 
     public function services(Request $request, array $params): Response

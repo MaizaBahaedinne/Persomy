@@ -61,7 +61,7 @@
   --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
 /* Zones sombres : navigation, hero, bandeaux de page, méthode, appel à l'action, pied de page. */
-.site-header, .hero, .page-hero, .section-dark, .cta-band, .site-footer, .consent, .mission {
+.site-header, .hero, .page-hero, .section-dark, .cta-band, .site-footer, .consent, .offices {
   color-scheme: dark;
   --bg: #05040b;
   --bg-2: #08060f;
@@ -111,7 +111,7 @@ h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); }
 h2 { font-size: clamp(1.8rem, 3.8vw, 3.1rem); }
 h3 { font-size: 1.2rem; font-weight: 500; letter-spacing: -.015em; }
 /* L'arabe est cursif : aucun espacement de lettres, aucune casse forcée, interlignage plus généreux. */
-[dir="rtl"] :is(h1, h2, h3, .eyebrow, .kicker, .footer-title, .btn, .chip, .tag, .logos-title, .mission-label, .presence-label, .step-no) { letter-spacing: normal; text-transform: none; }
+[dir="rtl"] :is(h1, h2, h3, .eyebrow, .kicker, .footer-title, .btn, .chip, .tag, .logos-title, .office-tag, .step-no) { letter-spacing: normal; text-transform: none; }
 [dir="rtl"] :is(h1, h2, h3) { line-height: 1.35; font-weight: 700; }
 p { margin: 0 0 1em; }
 ul, ol { margin: 0; padding: 0; }
@@ -463,37 +463,41 @@ body:not(:has(.site-header)) .page-hero { padding-block-start: clamp(4rem, 10vw,
 /* --- Page À propos --- */
 .definition { max-width: 62ch; color: var(--muted); }
 .page-hero .definition { margin: 1.25rem 0 0; }
+/* --- À propos (même langage visuel que l'accueil) --- */
 .about-hero .lead { font-size: 1.3rem; color: var(--text); max-width: 44ch; }
-.story { display: grid; gap: 2.5rem 4rem; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; }
-.story-lead { padding-inline-start: 1.5rem; border-inline-start: 2px solid var(--accent); }
-.story-lead p { margin: 0; font-family: var(--font-display); font-size: clamp(1.2rem, 2.2vw, 1.6rem); line-height: 1.45; font-weight: 500; letter-spacing: -.015em; color: var(--heading); }
-[dir="rtl"] .story-lead p { letter-spacing: normal; line-height: 1.7; }
-.story-more p { color: var(--muted); font-size: 1.08rem; }
+.story { display: grid; gap: 2.5rem 5rem; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: end; }
+.story-lead > p:not(.kicker) { margin: 0; font-family: var(--font-display); font-size: clamp(1.3rem, 2.3vw, 1.85rem); line-height: 1.35; font-weight: 600; letter-spacing: -.025em; color: var(--heading); text-wrap: pretty; }
+[dir="rtl"] .story-lead > p:not(.kicker) { letter-spacing: normal; line-height: 1.6; }
+.story-more { padding-inline-start: 1.5rem; border-inline-start: 2px solid var(--accent); }
+.story-more p { color: var(--muted); font-size: 1.1rem; }
 .story-more p:last-child { margin-bottom: 0; }
 @media (max-width: 860px) { .story { grid-template-columns: 1fr; } }
-.mission { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: flex-start; gap: clamp(1.25rem, 3vw, 2.5rem); padding: clamp(1.75rem, 5vw, 3.5rem); border-radius: var(--radius-lg); border: 1px solid var(--line-strong); background: linear-gradient(135deg, rgba(64, 35, 113, .55), rgba(10, 8, 20, .9)); }
-.mission::before { content: ""; position: absolute; z-index: -1; inset-block-start: -45%; inset-inline-end: -8%; width: 50%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, rgba(56, 225, 255, .25), transparent); }
-.mission-icon { flex: 0 0 auto; display: grid; place-items: center; width: 72px; height: 72px; border-radius: 20px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .18); color: var(--cyan-pale); }
-.mission-icon .icon { width: 34px; height: 34px; }
-.mission-label { margin: 0 0 .9rem; font: 500 .78rem var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
-.mission-text { margin: 0; font-family: var(--font-display); font-size: clamp(1.15rem, 2.4vw, 1.65rem); line-height: 1.45; font-weight: 500; color: var(--heading); }
-.mission .note { color: var(--violet-pale); border-color: rgba(255, 255, 255, .25); }
-@media (max-width: 600px) { .mission { flex-direction: column; } }
-.value-list { list-style: none; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
-.value-list > .value:last-child:nth-child(odd) { grid-column: 1 / -1; }
-.value { display: flex; align-items: flex-start; gap: 1.1rem; padding: 1.4rem 1.5rem; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); transition: transform .3s var(--ease), border-color .3s; }
-.value:hover { transform: translateY(-3px); border-color: var(--hover-border); }
-.value-icon { flex: 0 0 auto; display: grid; place-items: center; width: 50px; height: 50px; border-radius: 14px; background: rgba(56, 225, 255, .08); border: 1px solid rgba(56, 225, 255, .3); color: var(--icon-2); }
-.value h3 { margin: 0 0 .25rem; font-size: 1.05rem; }
-.value p { margin: 0; color: var(--muted); }
-.presence { display: grid; gap: 2.5rem 4rem; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: center; }
-.presence-text p { color: var(--muted); font-size: 1.08rem; }
+/* Manifeste : une phrase forte, centrée, sur fond sombre avec halo et grille. */
+.manifesto { position: relative; isolation: isolate; overflow: hidden; text-align: center; }
+.manifesto::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(40% 70% at 50% 100%, rgba(123, 69, 255, .35), transparent 70%), radial-gradient(30% 50% at 85% 0%, rgba(47, 201, 240, .18), transparent 70%); }
+.manifesto::after { content: ""; position: absolute; inset: 0; z-index: -1; background-image: linear-gradient(rgba(255, 255, 255, .04) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .04) 1px, transparent 1px); background-size: 64px 64px; -webkit-mask-image: radial-gradient(60% 80% at 50% 50%, #000, transparent); mask-image: radial-gradient(60% 80% at 50% 50%, #000, transparent); }
+.manifesto-text { max-width: 26ch; margin: 0 auto; font-family: var(--font-display); font-size: clamp(1.7rem, 4vw, 3.2rem); line-height: 1.15; font-weight: 600; letter-spacing: -.04em; text-wrap: balance; background: linear-gradient(90deg, #fff 30%, var(--violet-pale) 70%, var(--cyan-pale)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+[dir="rtl"] .manifesto-text { letter-spacing: normal; line-height: 1.5; background: linear-gradient(270deg, #fff 30%, var(--violet-pale) 70%, var(--cyan-pale)); -webkit-background-clip: text; background-clip: text; }
+.manifesto-text + .manifesto-text { margin-top: 1rem; font-size: 1.15rem; font-family: var(--font); font-weight: 400; letter-spacing: normal; color: var(--muted); background: none; }
+/* Paris – Tunis : panneau sombre, deux bureaux reliés par une liaison animée. */
+.presence { display: grid; gap: 3rem 5rem; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
+.presence-text p:not(.kicker) { color: var(--muted); font-size: 1.1rem; }
 .presence-text p:last-child { margin-bottom: 0; }
-.presence-label { margin: 0 0 1rem; font: 500 .75rem var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
-.city-list { list-style: none; display: grid; gap: 1rem; }
-.city-card { display: flex; align-items: center; gap: 1rem; padding: 1.25rem 1.5rem; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
-.city-pin { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: rgba(157, 107, 255, .16); border: 1px solid rgba(157, 107, 255, .45); color: var(--icon-1); }
-.city-name { font-family: var(--font-display); font-size: 1.3rem; font-weight: 600; color: var(--heading); }
+.offices { position: relative; isolation: isolate; overflow: hidden; padding: clamp(1.75rem, 4vw, 2.5rem); border-radius: var(--radius-lg); background: var(--bg); border: 1px solid var(--line-strong); box-shadow: var(--shadow-lg); }
+.offices::before { content: ""; position: absolute; inset: 0; z-index: -1; background-image: linear-gradient(rgba(255, 255, 255, .05) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .05) 1px, transparent 1px); background-size: 40px 40px; }
+.offices::after { content: ""; position: absolute; z-index: -1; inset-block-start: -30%; inset-inline-end: -20%; width: 70%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, rgba(123, 69, 255, .4), transparent); }
+.offices-list { list-style: none; position: relative; display: grid; gap: 2.75rem; }
+/* Liaison entre les deux bureaux (du centre du 1er point au centre du 2nd). */
+.offices-list::before { content: ""; position: absolute; inset-inline-start: 7px; inset-block: 1.75rem; width: 2px; background: repeating-linear-gradient(180deg, var(--cyan) 0 6px, transparent 6px 12px); background-size: 2px 24px; opacity: .7; animation: route 1.2s linear infinite; }
+@keyframes route { to { background-position: 0 24px; } }
+.office { display: grid; grid-template-columns: 16px auto; column-gap: 1.25rem; align-items: center; }
+.office-node { grid-row: span 2; width: 16px; height: 16px; border-radius: 50%; background: var(--bg); border: 2px solid var(--cyan); box-shadow: 0 0 0 0 rgba(56, 225, 255, .55), 0 0 16px rgba(56, 225, 255, .6); animation: pulse 2.4s infinite; }
+.office:nth-child(2) .office-node { border-color: var(--violet); box-shadow: 0 0 16px rgba(157, 107, 255, .7); animation-delay: 1.2s; }
+.office-tag { font: 500 .72rem var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--dim); }
+.office-city { font-family: var(--font-display); font-size: clamp(1.8rem, 3.6vw, 2.6rem); font-weight: 700; letter-spacing: -.04em; line-height: 1.1; color: var(--heading); }
+.offices-langs { display: flex; flex-wrap: wrap; gap: .5rem; margin: 2.25rem 0 0; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.offices-langs .chip { min-height: 36px; font: 500 .8rem var(--mono); letter-spacing: .1em; color: var(--text); }
+[dir="rtl"] .office-tag { letter-spacing: normal; }
 @media (max-width: 860px) { .presence { grid-template-columns: 1fr; } }
 
 /* --- Curseur personnalisé (créé par app.js, souris uniquement) --- */
