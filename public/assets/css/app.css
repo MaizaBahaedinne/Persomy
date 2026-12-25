@@ -133,7 +133,8 @@ ul, ol { margin: 0; padding: 0; }
 .site-header.is-scrolled .header-inner { max-width: 1060px; padding-block: 6px; box-shadow: 0 16px 50px rgba(0, 0, 0, .7), 0 0 30px rgba(123, 69, 255, .25); }
 .brand { display: inline-flex; align-items: center; gap: .65rem; text-decoration: none; color: var(--white); flex: none; }
 .brand:hover { color: var(--white); }
-.brand img { display: block; height: 34px; width: auto; max-width: 200px; object-fit: contain; filter: brightness(0) invert(1); }
+.brand img { display: block; height: 34px; width: auto; max-width: 200px; object-fit: contain; }
+.brand img.brand-on-light { box-sizing: content-box; padding: 4px 10px; border-radius: 10px; background: #fff; }
 .brand-mark { flex: none; display: block; }
 .brand-text { font-family: var(--font-display); font-weight: 700; letter-spacing: .12em; font-size: 1rem; }
 .site-nav { display: flex; align-items: center; gap: .5rem; }
