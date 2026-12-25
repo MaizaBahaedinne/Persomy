@@ -17,8 +17,6 @@ De la réflexion initiale à la mise en œuvre, nous travaillons en collaboratio
 
 Concevoir et mettre en œuvre des solutions numériques adaptées aux besoins de nos clients, en mobilisant le développement logiciel, l’intelligence artificielle et l’automatisation pour répondre à leurs enjeux technologiques et opérationnels.
 
-*Cette formulation est une proposition éditoriale, à valider comme mission officielle de Persomy.*
-
 ## Nos expertises
 
 - **Logiciels sur mesure** — Des applications conçues pour répondre aux besoins spécifiques de chaque organisation.
@@ -36,8 +34,6 @@ Nous souhaitons placer au cœur de chaque projet :
 - **Innovation utile** — Mobiliser les technologies lorsqu’elles apportent une valeur concrète.
 - **Collaboration** — Construire les solutions avec nos clients et partenaires.
 - **Évolutivité** — Privilégier des solutions capables de s’adapter aux besoins futurs.
-
-*Ces valeurs sont proposées pour la présentation du site et doivent être confirmées par Persomy.*
 
 ## Une présence à Paris et à Tunis
 
@@ -67,8 +63,6 @@ From the initial thinking to delivery, we work together with our clients and par
 
 To design and deliver digital solutions tailored to our clients’ needs, drawing on software development, artificial intelligence and automation to address their technological and operational challenges.
 
-*This wording is an editorial proposal, to be validated as Persomy’s official mission.*
-
 ## Our expertise
 
 - **Custom software** — Applications designed to meet the specific needs of each organisation.
@@ -86,8 +80,6 @@ We want to place at the heart of every project:
 - **Useful innovation** — Using technology when it brings concrete value.
 - **Collaboration** — Building solutions together with our clients and partners.
 - **Scalability** — Favouring solutions able to adapt to future needs.
-
-*These values are proposed for the presentation of the site and must be confirmed by Persomy.*
 
 ## A presence in Paris and Tunis
 
@@ -117,8 +109,6 @@ UPDATE page_translations SET
 
 تصميم وتنفيذ حلول رقمية تلائم احتياجات عملائنا، بالاعتماد على تطوير البرمجيات والذكاء الاصطناعي والأتمتة للاستجابة لتحدياتهم التقنية والتشغيلية.
 
-*هذه الصياغة اقتراح تحريري، ينبغي اعتمادها كمهمة رسمية لـ Persomy.*
-
 ## خبراتنا
 
 - **برمجيات مخصصة** — تطبيقات مصمّمة لتلبية الاحتياجات الخاصة بكل مؤسسة.
@@ -136,8 +126,6 @@ UPDATE page_translations SET
 - **ابتكار مفيد** — توظيف التقنيات حين تحقق قيمة ملموسة.
 - **التعاون** — بناء الحلول مع عملائنا وشركائنا.
 - **قابلية التطور** — تفضيل الحلول القادرة على التكيف مع الاحتياجات المستقبلية.
-
-*هذه القيم مقترحة لعرض الموقع وتحتاج إلى تأكيد من Persomy.*
 
 ## حضور في باريس وتونس
 

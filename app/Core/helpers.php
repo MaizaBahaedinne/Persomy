@@ -108,8 +108,61 @@ function is_valid_slug(string $slug): bool
  * paragraphes (ligne vide), "## " titre, "### " sous-titre, "- " liste.
  * Tout le texte est échappé : aucun HTML brut n'est interprété.
  */
+/** Nombre minimal d'articles publiés pour afficher le blog (menu, pied de page, sitemap, indexation). */
+const BLOG_MIN_POSTS = 3;
+
+/** Vrai si le blog compte assez d'articles publiés pour être mis en avant ; faux si la base est indisponible. */
+function blog_enabled(): bool
+{
+    static $enabled = null;
+    if ($enabled === null) {
+        try {
+            $enabled = \App\Models\BlogPost::countPublished() >= BLOG_MIN_POSTS;
+        } catch (\Throwable $e) {
+            $enabled = false;
+        }
+    }
+    return $enabled;
+}
+
+/** Page administrable encore incomplète (vide ou avec un marqueur « à compléter ») : non publiable en l'état. */
+function page_pending(array $page): bool
+{
+    $content = trim((string) ($page['content'] ?? ''));
+    return $content === '' || has_placeholder($content) || has_placeholder((string) ($page['intro'] ?? ''));
+}
+
+/**
+ * Nettoie un contenu administrable avant rendu :
+ *  - « # Titre » (titre de niveau 1) : supprimé s'il ouvre le contenu ou répète le titre de la page
+ *    (la page a déjà son H1), sinon rétrogradé en « ## Titre » ;
+ *  - libellé entre crochets sans lien (« [Nous contacter] », marqueur « [À COMPLÉTER …] ») : supprimé,
+ *    car aucun texte entre crochets ne doit apparaître en ligne. Les liens [libellé](cible) sont conservés.
+ */
+function clean_markup(string $text, string $pageTitle = ''): string
+{
+    $norm = static fn(string $v): string => mb_strtolower(trim(preg_replace('/\s+/u', ' ', $v) ?? $v));
+    $out = [];
+    $seenContent = false;
+    foreach (preg_split('/\R/u', $text) ?: [] as $line) {
+        if (preg_match('/^#[ \t]+(.+)$/u', $line, $m)) {
+            if (!$seenContent || ($pageTitle !== '' && $norm($m[1]) === $norm($pageTitle))) {
+                continue;
+            }
+            $line = '## ' . trim($m[1]);
+        }
+        $line = (string) preg_replace('/[ \t]*\[[^\[\]\r\n]+\](?!\()/u', '', $line);
+        if (trim($line) !== '') {
+            $seenContent = true;
+        }
+        $out[] = $line;
+    }
+    return implode("\n", $out);
+}
+
 function format_content(string $text, bool $inline = false): string
 {
+    $text = clean_markup($text);
     // $inline : gras (**texte**) et liens ([libellé](https://…) ou [libellé](/chemin)) ; tout est échappé d'abord.
     $fmt = $inline ? 'format_inline' : 'e';
     $html = '';

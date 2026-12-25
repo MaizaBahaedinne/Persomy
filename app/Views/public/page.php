@@ -1,5 +1,8 @@
 <?php
-/** @var array $page */
+/**
+ * @var array $page
+ * @var bool  $pending  page incomplète : un message neutre remplace les marqueurs « à compléter »
+ */
 ?>
 <section class="page-hero">
     <div class="container">
@@ -9,7 +12,12 @@
 </section>
 <section class="section">
     <div class="container prose"<?= lang_attrs($page) ?>>
-        <?php $row = $page; require BASE_PATH . '/app/Views/partials/fallback.php'; ?>
-        <?= format_content((string) $page['content']) ?>
+        <?php if (!empty($pending)): ?>
+            <p><?= e(t('legal.pending')) ?></p>
+            <p><a class="btn btn-outline btn-arrow" href="<?= e(lurl('contact')) ?>"><?= e(t('cta.contact')) ?></a></p>
+        <?php else: ?>
+            <?php $row = $page; require BASE_PATH . '/app/Views/partials/fallback.php'; ?>
+            <?= format_content((string) $page['content']) ?>
+        <?php endif; ?>
     </div>
 </section>

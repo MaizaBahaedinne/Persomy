@@ -3,15 +3,14 @@
 
   // Google Analytics 4 + Google Consent Mode v2.
   //  - Tout est REFUSÉ par défaut (analytics_storage, ad_storage, ad_user_data, ad_personalization).
-  //  - Mode « basic »    : aucun script Google n'est chargé avant l'accord du visiteur.
-  //  - Mode « advanced » : gtag.js est chargé dès l'arrivée, en mode refusé (pings sans cookie).
+  //  - Aucun script ni requête Google avant l'accord du visiteur, ni après un refus
+  //    (l'ancien mode « advanced », qui chargeait gtag.js dès l'arrivée, a été retiré).
   //  - Le choix est mémorisé (localStorage) et modifiable via « Gérer les cookies ».
   var body = document.body;
   var id = body.getAttribute('data-ga-id');
   if (!id || !/^G-[A-Z0-9]{6,14}$/.test(id)) {
     return;
   }
-  var advanced = body.getAttribute('data-consent-mode') === 'advanced';
 
   var KEY = 'persomy_consent';
   var banner = document.querySelector('[data-consent]');
@@ -39,7 +38,6 @@
 
   // 1) Valeurs par défaut : refusé. Doit précéder toute commande « config ».
   var defaults = state('denied');
-  if (advanced) { defaults.wait_for_update = 500; }
   window.gtag('consent', 'default', defaults);
   window.gtag('set', 'ads_data_redaction', true);
 
@@ -89,8 +87,11 @@
     hide();
     window.gtag('consent', 'update', state(value));
     if (value === 'granted') {
+      window['ga-disable-' + id] = false;
       loadGtag();
     } else {
+      // Refus après un accord dans la même visite : plus aucun envoi vers Google Analytics.
+      window['ga-disable-' + id] = true;
       purgeCookies();
     }
     if (reopen[0]) { reopen[0].focus(); }
@@ -110,7 +111,7 @@
   });
 
   // 3) Chargement initial.
-  if (stored === 'granted' || advanced) {
+  if (stored === 'granted') {
     loadGtag();
   }
   if (stored === 'denied') {

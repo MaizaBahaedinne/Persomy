@@ -46,6 +46,9 @@ return [
         'manage' => 'Manage cookies',
         'more' => 'Learn more',
     ],
+    'legal' => [
+        'pending' => 'This page is being finalised. If you have any questions, please contact us.',
+    ],
     'hero' => [
         'roledesc' => 'carousel',
         'slide' => 'slide',

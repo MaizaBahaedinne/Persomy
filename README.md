@@ -119,14 +119,17 @@ Sinon : bouton « Purger » dans Administration > Messages.
 
 ### Blog
 Administration > **Blog** : articles multilingues (titre, chapeau, contenu, SEO, image de couverture), brouillon / publié, **publication programmée** (date future, statut « Publié »), catégories. Public : `/{langue}/blog` (filtre par catégorie, pagination), `/{langue}/blog/{slug}`, flux RSS `/{langue}/blog/rss.xml`, entrées du sitemap, données structurées `BlogPosting`. Mise en forme du contenu : `## Titre`, `### Sous-titre`, `- liste`, `**gras**`, `[texte](https://…)` ou `[texte](/fr/contact)` (tout le reste est échappé, aucun HTML brut). Après mise à jour : `php bin/migrate.php --seed` (applique `002_create_blog.sql` et la page « Blog »), puis `chown` sur `public/uploads/blog` pour l'utilisateur du site.
+Tant que le blog compte **moins de 3 articles publiés**, il est automatiquement retiré du menu, du pied de page, du flux RSS annoncé, de l'accueil et du sitemap, et sa page est en `noindex` (constante `BLOG_MIN_POSTS`, fonction `blog_enabled()`).
 
 Les contenus visibles (coordonnées, textes, services…) sont en base et modifiables sans toucher au code. Le `.env` ne contient que l'infrastructure et les secrets.
 
 ### Page « À propos »
 Contenu modifiable dans Administration > Pages > À propos (FR/EN/AR). La mise en page se déduit du texte : paragraphes avant le premier `##` = présentation ; premier `##` sans puces = bloc « mission » ; `##` avec puces `- **Titre** — texte` = cartes (1re liste) puis tuiles (2e liste) ; `##` suivant sans puces = bloc « présence » (Paris/Tunis) ; dernière section = bandeau d'appel à l'action (bouton Contact ajouté automatiquement) ; ligne `*en italique*` = note discrète. Contenu proposé : `php bin/migrate.php --seed` (applique `database/seeders/003_about_page.sql`, **écrase** le contenu actuel de la page).
+Au rendu, un titre `# …` (niveau 1) en tête de contenu ou identique au titre de la page est ignoré (la page a déjà son H1), un autre `# …` devient `## …`, et tout libellé entre crochets sans lien (`[Nous contacter]`, `[À COMPLÉTER …]`) est retiré (`clean_markup()`). Si le contenu commence directement par une section `##` de texte, elle sert de présentation.
 
 ### Logos clients (accueil)
 Administration > **Projets** > fiche d'un projet > « Logo du client » (nom + image PNG/WebP/JPEG). Les logos des projets **publiés** s'affichent dans la grille « Ils nous font confiance » de la page d'accueil (gris par défaut, en couleur au survol, un seul logo par client ; la section est masquée tant qu'aucun logo n'existe). Après mise à jour : `php bin/migrate.php` (applique `003_project_client_logo.sql`), puis `chown` sur `public/uploads/clients` pour l'utilisateur du site si le dossier existe déjà avec un autre propriétaire.
+Un projet coché **Démonstration (fictif)** n'apparaît jamais dans les logos clients ni dans les projets à la une de l'accueil : décochez la case seulement pour un client réel qui accepte d'être cité.
 
 ### SEO et GEO (moteurs de réponse IA)
 Fichiers générés automatiquement (aucun fichier statique à maintenir, à partir de `APP_URL` et de la base) :
@@ -140,6 +143,7 @@ Après mise en ligne : soumettre `https://votre-domaine.com/sitemap.xml` dans Go
 
 ### Marqueurs « à compléter »
 Les informations officielles manquantes (e-mail, adresses Paris/Tunis, mission, valeurs, mentions légales, confidentialité) sont initialisées avec `[À COMPLÉTER …]`, `[TO BE COMPLETED …]`, `[يُستكمل لاحقًا …]`.
+Mentions légales et confidentialité : tant que leur contenu est vide ou contient un marqueur, la page affiche un message neutre (aucun crochet visible), est en `noindex` et sort du sitemap.
 Les coordonnées contenant un marqueur ne sont pas affichées publiquement ; les pages en contiennent encore tant qu'elles ne sont pas rédigées : le tableau de bord et la liste des pages les signalent. **Ne mettez pas en ligne avec des marqueurs restants** (en particulier mentions légales et confidentialité).
 
 ### Logo
@@ -161,6 +165,9 @@ Thème « tech futuriste » **mixte** : zones vitrine sombres (navigation, hero,
 - Interface (menus, libellés) : `app/Languages/*.php` (un test vérifie la parité des clés).
 
 ## Sécurité (résumé)
+- **Google Analytics** n'est chargé qu'après acceptation explicite du bandeau (aucune requête Google avant, ni après un refus). L'ancien mode « avancé » a été retiré.
+- **Domaine nu → www** : `public/.htaccess` (et le repli `.htaccess`) redirigent `persomy.com/*` en 301 vers `https://www.persomy.com/*` avant toute autre règle, sans toucher aux sous-domaines. Sous OpenLiteSpeed, si `.htaccess` n'est pas relu, recopier la règle dans *vHost Conf > Rewrite* puis redémarrer ; contrôle : `curl -I https://persomy.com/fr/services` doit renvoyer une seule 301 vers la même page en www.
+- `sitemap.xml`, `robots.txt` et `llms.txt` sont **générés par l'application** : ne pas recréer de fichiers statiques du même nom dans `public/`, ils masqueraient les versions dynamiques.
 
 PDO + requêtes préparées ; échappement HTML systématique (`e()`), contenus administrables en texte simple (aucun HTML brut) ; mots de passe `password_hash` ; CSRF sur tous les POST ; sessions `HttpOnly`/`SameSite`/`Secure` (HTTPS), ID régénéré à la connexion ; limitation des tentatives de connexion (IP et compte) et du formulaire de contact (en base, sans cron) ; champ piège + délai minimal anti-spam ; uploads : MIME réel, dimensions, taille, nom aléatoire, exécution interdite ; CSP stricte (aucun script/style en ligne), HSTS, `X-Frame-Options`, etc. ; erreurs centralisées, journaux dans `storage/logs` sans secrets ni contenu de messages, debug impossible en production ; IP stockée uniquement sous forme d'empreinte HMAC.
 

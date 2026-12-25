@@ -42,7 +42,10 @@ final class PublicController extends Controller
     {
         $locale = Lang::locale();
         $page = $this->page('home');
-        $projects = Project::published($locale, null, 3, true) ?: Project::published($locale, null, 3);
+        // Projets à la une : jamais de projet de démonstration (fictif) sur l'accueil.
+        $real = static fn(array $list): array => array_values(array_filter($list, static fn(array $p): bool => (int) $p['is_demo'] !== 1));
+        $projects = $real(Project::published($locale, null, 6, true)) ?: $real(Project::published($locale, null, 6));
+        $projects = array_slice($projects, 0, 3);
         $services = Service::localized($locale);
 
         $meta = $this->meta($page, '', 'home', true);
@@ -54,7 +57,7 @@ final class PublicController extends Controller
             'services' => $services,
             'projects' => $projects,
             'clients' => $this->safely(static fn(): array => Project::clientLogos()),
-            'posts' => $this->safely(static fn(): array => BlogPost::published($locale, null, 3)),
+            'posts' => blog_enabled() ? $this->safely(static fn(): array => BlogPost::published($locale, null, 3)) : [],
         ]);
     }
 
@@ -154,6 +157,9 @@ final class PublicController extends Controller
 
         // Canonical propre à chaque page filtrée/paginée ; titre distinct dès la page 2.
         $meta = $this->meta($page, 'blog', 'blog');
+        if (!blog_enabled()) {
+            $meta['noindex'] = true; // moins de BLOG_MIN_POSTS articles : page non indexée
+        }
         $meta['query'] = http_build_query(array_filter(
             ['category' => $selected, 'page' => $current > 1 ? $current : null],
             static fn($v): bool => $v !== null
@@ -256,14 +262,25 @@ final class PublicController extends Controller
 
     public function legal(Request $request, array $params): Response
     {
-        $page = $this->page('legal');
-        return $this->view('public/page', ['meta' => $this->meta($page, 'legal', ''), 'page' => $page]);
+        return $this->legalPage('legal');
     }
 
     public function privacy(Request $request, array $params): Response
     {
-        $page = $this->page('privacy');
-        return $this->view('public/page', ['meta' => $this->meta($page, 'privacy', ''), 'page' => $page]);
+        return $this->legalPage('privacy');
+    }
+
+    /** Pages légales : tant qu'elles sont incomplètes, aucun marqueur n'est affiché et elles ne sont pas indexées. */
+    private function legalPage(string $slug): Response
+    {
+        $page = $this->page($slug);
+        $meta = $this->meta($page, $slug, '');
+        $pending = page_pending($page);
+        if ($pending) {
+            $meta['noindex'] = true;
+            $meta['description'] = '';
+        }
+        return $this->view('public/page', ['meta' => $meta, 'page' => $page, 'pending' => $pending]);
     }
 
     public function sitemap(Request $request, array $params): Response
@@ -275,14 +292,19 @@ final class PublicController extends Controller
 
         $entries = [];
         foreach (self::SITEMAP_PAGES as $slug => $path) {
-            if (Page::get($slug, $default) !== null) {
-                $entries[] = [$path, null];
+            if ($slug === 'blog' && !blog_enabled()) {
+                continue;
             }
+            $sitemapPage = Page::get($slug, $default);
+            if ($sitemapPage === null || (in_array($slug, ['legal', 'privacy'], true) && page_pending($sitemapPage))) {
+                continue;
+            }
+            $entries[] = [$path, null];
         }
         foreach (Project::published($default) as $project) {
             $entries[] = ['portfolio/' . $project['slug'], $project['updated_at']];
         }
-        foreach ($this->safely(static fn(): array => BlogPost::sitemapEntries()) as $post) {
+        foreach (blog_enabled() ? $this->safely(static fn(): array => BlogPost::sitemapEntries()) : [] as $post) {
             $entries[] = ['blog/' . $post['slug'], $post['updated_at']];
         }
 

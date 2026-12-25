@@ -7,6 +7,12 @@ Options -Indexes
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
+    # Domaine nu -> www (une seule 301, même chemin et même requête). Placée avant toute autre règle.
+    # Ne concerne que « persomy.com » exactement : les sous-domaines (app., api., …) ne sont pas touchés.
+    RewriteCond %{HTTP_HOST} ^persomy\.com$ [NC]
+    RewriteRule ^(.*)$ https://www.persomy.com/$1 [R=301,L]
+
+
     # Interdit l'accès direct via /public/... (évite les doublons d'URL)
     RewriteCond %{THE_REQUEST} \s/public(/|\s|\?)
     RewriteRule ^ - [F]

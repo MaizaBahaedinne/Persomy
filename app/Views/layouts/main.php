@@ -22,7 +22,10 @@ $query = !empty($meta['query']) ? '?' . $meta['query'] : '';
 $gaId = (string) setting('analytics_id', '');
 $gaId = preg_match('/^G-[A-Z0-9]{6,14}$/', $gaId) ? $gaId : '';
 Response::$allowAnalytics = $gaId !== '';
-$consentMode = (string) setting('consent_mode', 'basic') === 'advanced' ? 'advanced' : 'basic';
+// Google Analytics n'est chargé qu'après consentement explicite (mode basique uniquement).
+$consentMode = 'basic';
+$noindex = $path === null || !empty($meta['noindex']);
+$blogOn = blog_enabled();
 
 $navItems = [
     'home' => '',
@@ -41,10 +44,10 @@ $navItems = [
     <title><?= e($fullTitle) ?></title>
     <?php if ($description !== ''): ?><meta name="description" content="<?= e($description) ?>"><?php endif; ?>
 
-    <?php if ($path === null): ?><meta name="robots" content="noindex"><?php endif; ?>
+    <?php if ($noindex): ?><meta name="robots" content="noindex, follow"><?php endif; ?>
 
     <?php if ($path !== null): ?>
-        <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+        <?php if (!$noindex): ?><meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"><?php endif; ?>
         <link rel="canonical" href="<?= e(abs_url(lurl($path)) . $query) ?>">
         <?php foreach ($locales as $code => $info): ?>
             <link rel="alternate" hreflang="<?= e($code) ?>" href="<?= e(abs_url(lurl($path, $code)) . $query) ?>">
@@ -68,7 +71,7 @@ $navItems = [
     <?php endif; ?>
     <link rel="sitemap" type="application/xml" href="/sitemap.xml">
     <link rel="manifest" href="/site.webmanifest">
-    <link rel="alternate" type="application/rss+xml" title="<?= e($siteName . ' — ' . t('nav.blog')) ?>" href="<?= e(lurl('blog/rss.xml')) ?>">
+    <?php if ($blogOn): ?><link rel="alternate" type="application/rss+xml" title="<?= e($siteName . ' — ' . t('nav.blog')) ?>" href="<?= e(lurl('blog/rss.xml')) ?>"><?php endif; ?>
     <?php if (!empty($meta['jsonld']) && is_array($meta['jsonld'])): ?>
         <script type="application/ld+json"><?= json_encode($meta['jsonld'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
     <?php endif; ?>
@@ -95,6 +98,7 @@ $navItems = [
         <nav id="site-nav" class="site-nav" aria-label="<?= e(t('common.main_nav')) ?>">
             <ul>
                 <?php foreach ($navItems as $key => $itemPath): ?>
+                    <?php if ($key === 'blog' && !$blogOn) { continue; } ?>
                     <li<?= $key === 'contact' ? ' class="nav-contact"' : '' ?>>
                         <a href="<?= e(lurl($itemPath)) ?>"<?= $nav === $key ? ' aria-current="page"' : '' ?>><?= e(t('nav.' . $key)) ?></a>
                     </li>

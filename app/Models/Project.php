@@ -54,7 +54,8 @@ final class Project extends TranslatedModel
     }
 
     /**
-     * Logos clients des projets publiés (carrousel de l'accueil), un seul par client nommé.
+     * Logos clients des projets publiés (accueil), un seul par client nommé.
+     * Un projet de démonstration (fictif) n'est jamais présenté comme client.
      *
      * @return list<array{name: string, logo: string}>
      */
@@ -62,7 +63,7 @@ final class Project extends TranslatedModel
     {
         $rows = Db::all(
             'SELECT client_name, client_logo FROM projects
-             WHERE status = \'published\' AND client_logo IS NOT NULL AND client_logo <> \'\'
+             WHERE status = \'published\' AND is_demo = 0 AND client_logo IS NOT NULL AND client_logo <> \'\'
              ORDER BY sort_order ASC, id ASC'
         );
         $out = [];

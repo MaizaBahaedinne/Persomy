@@ -6,12 +6,20 @@
  *
  * @var array $page
  */
-$split = split_sections((string) $page['content']);
+$split = split_sections(clean_markup((string) $page['content'], (string) $page['title']));
 $story = parse_blocks($split['intro']);
+$storyTitle = '';
 $sections = array_map(static fn(array $s): array => $s + ['b' => parse_blocks($s['body'])], $split['sections']);
 $cta = null;
 if (count($sections) >= 2 && !$sections[count($sections) - 1]['b']['items']) {
     $cta = array_pop($sections);
+}
+// Contenu qui commence directement par une section texte (sans introduction) : elle devient le récit,
+// pour que la section « mission » reste bien la suivante.
+if (!$story['paragraphs'] && $sections && !$sections[0]['b']['items'] && count($sections[0]['b']['paragraphs']) > 0) {
+    $first = array_shift($sections);
+    $story = $first['b'];
+    $storyTitle = $first['title'];
 }
 
 $iconSets = [['code', 'cloud', 'ai', 'automation', 'consulting'], ['target', 'shield', 'bulb', 'users', 'growth']];
@@ -36,6 +44,9 @@ $soft = true;
 
 <?php if ($story['paragraphs']): ?>
 <section class="section about-story">
+    <?php if ($storyTitle !== ''): ?>
+        <div class="container"<?= lang_attrs($page) ?>><header class="section-head"><h2><?= e($storyTitle) ?></h2></header></div>
+    <?php endif; ?>
     <div class="container story"<?= lang_attrs($page) ?>>
         <div class="story-lead">
             <?= $para($story['paragraphs'][0]) ?>
