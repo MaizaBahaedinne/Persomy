@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 return [
     'common' => [
+        'view' => 'Voir',
         'skip' => 'Aller au contenu principal',
         'menu' => 'Menu',
         'language' => 'Langue',
@@ -21,6 +22,7 @@ return [
         'contact' => 'Contact',
     ],
     'cta' => [
+        'ready' => 'Prêt à démarrer ?',
         'contact' => 'Nous contacter',
         'projects' => 'Voir les projets',
         'discuss' => 'Parlons de votre projet',
@@ -44,7 +46,20 @@ return [
         'manage' => 'Gérer les cookies',
         'more' => 'En savoir plus',
     ],
+    'hero' => [
+        'roledesc' => 'carrousel',
+        'slide' => 'diapositive',
+        'choose' => 'Choisir une diapositive',
+        'pause' => 'Mettre le défilement en pause',
+        'play' => 'Reprendre le défilement',
+        'discover' => 'Découvrir nos services',
+    ],
     'home' => [
+        'label_expertise' => 'Expertises',
+        'label_work' => 'Réalisations',
+        'label_method' => 'Méthode',
+        'label_blog' => 'Blog',
+        'step' => 'Étape',
         'expertise_title' => 'Nos expertises',
         'expertise_intro' => 'Des solutions numériques conçues autour de vos besoins, de la conception à l’exploitation.',
         'featured_title' => 'Projets à la une',

@@ -126,7 +126,7 @@ Les contenus visibles (coordonnées, textes, services…) sont en base et modifi
 Contenu modifiable dans Administration > Pages > À propos (FR/EN/AR). La mise en page se déduit du texte : paragraphes avant le premier `##` = présentation ; premier `##` sans puces = bloc « mission » ; `##` avec puces `- **Titre** — texte` = cartes (1re liste) puis tuiles (2e liste) ; `##` suivant sans puces = bloc « présence » (Paris/Tunis) ; dernière section = bandeau d'appel à l'action (bouton Contact ajouté automatiquement) ; ligne `*en italique*` = note discrète. Contenu proposé : `php bin/migrate.php --seed` (applique `database/seeders/003_about_page.sql`, **écrase** le contenu actuel de la page).
 
 ### Logos clients (accueil)
-Administration > **Projets** > fiche d'un projet > « Logo du client » (nom + image PNG/WebP/JPEG). Les logos des projets **publiés** défilent automatiquement dans un carrousel sur la page d'accueil (pause au survol, statique si l'utilisateur réduit les animations, un seul logo par client). Après mise à jour : `php bin/migrate.php` (applique `003_project_client_logo.sql`), puis `chown` sur `public/uploads/clients` pour l'utilisateur du site si le dossier existe déjà avec un autre propriétaire.
+Administration > **Projets** > fiche d'un projet > « Logo du client » (nom + image PNG/WebP/JPEG). Les logos des projets **publiés** s'affichent dans la grille « Ils nous font confiance » de la page d'accueil (gris par défaut, en couleur au survol, un seul logo par client ; la section est masquée tant qu'aucun logo n'existe). Après mise à jour : `php bin/migrate.php` (applique `003_project_client_logo.sql`), puis `chown` sur `public/uploads/clients` pour l'utilisateur du site si le dossier existe déjà avec un autre propriétaire.
 
 ### SEO et GEO (moteurs de réponse IA)
 Fichiers générés automatiquement (aucun fichier statique à maintenir, à partir de `APP_URL` et de la base) :
@@ -143,7 +143,15 @@ Les informations officielles manquantes (e-mail, adresses Paris/Tunis, mission, 
 Les coordonnées contenant un marqueur ne sont pas affichées publiquement ; les pages en contiennent encore tant qu'elles ne sont pas rédigées : le tableau de bord et la liste des pages les signalent. **Ne mettez pas en ligne avec des marqueurs restants** (en particulier mentions légales et confidentialité).
 
 ### Logo
-Déposez le logo officiel dans `public/assets/img/logo.webp` (ou `logo.svg` / `logo.png`) : il remplace automatiquement le texte provisoire. Le logo doit être **foncé sur fond transparent** (l'en-tête et le pied de page sont clairs), rogné au plus près (hauteur affichée : 46 px). Couleur principale : violet `#402371` (variables `--blue`, `--blue-dark`… de `public/assets/css/app.css`, `admin.css`). Favicons (`favicon-32.png`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`) : tirés du pictogramme « P » du logo, ils sont indispensables (références dans les gabarits, le manifest et les données structurées).
+Déposez le logo officiel dans `public/assets/img/logo.webp` (ou `logo.svg` / `logo.png`) : il remplace automatiquement le texte provisoire. Le logo doit être **sur fond transparent**, rogné au plus près (hauteur affichée : 34 px) ; le site public étant sombre, il est affiché **en blanc** par CSS (`.brand img`). Couleur de marque : violet `#402371` (`--brand` dans `public/assets/css/app.css` ; `admin.css` garde ses propres variables). Favicons (`favicon-32.png`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`) : tirés du pictogramme « P » du logo, ils sont indispensables (références dans les gabarits, le manifest et les données structurées).
+
+### Thème visuel (site public)
+Thème « tech futuriste » sombre (noir `#05040b`, néon violet `#9d6bff` et cyan `#38e1ff`), entièrement dans `public/assets/css/app.css` et `public/assets/js/app.js` (aucun style ni script en ligne, CSP inchangée).
+- **Polices auto-hébergées** (`public/assets/fonts/`, licence OFL, voir `LICENSE.txt`) : Unbounded (titres), Geist (texte), Geist Mono (libellés techniques), IBM Plex Sans Arabic (arabe, chargée seulement si la page contient de l'arabe grâce à `unicode-range`).
+- **Barre de navigation** : capsule fixée en haut, bordure lumineuse animée ; elle se resserre au défilement.
+- **Hero dynamique (accueil)** : la 1re diapositive affiche le titre et l'introduction de la page d'accueil (administrables), les suivantes les 5 premiers services actifs (titre et résumé administrables). Le visuel animé de chaque diapositive dépend de l'**icône** du service (`code`, `cloud`, `ai`, `automation`, `consulting` ; autre valeur : noyau orbital). Défilement automatique (~6,5 s), onglets avec progression, bouton pause, pause au survol et au focus clavier ; aucun défilement automatique si l'utilisateur réduit les animations ; sans JavaScript, seule la 1re diapositive est affichée.
+- **Curseur personnalisé** : point + anneau, uniquement à la souris (désactivé sur écran tactile) ; l'anneau affiche « Voir » sur les cartes projet et article.
+- Toutes les animations sont coupées avec `prefers-reduced-motion`.
 
 ## Langues et RTL
 
@@ -227,4 +235,4 @@ Les tests nécessitant la base et le serveur web (parcours complet) sont décrit
 
 ## Informations à fournir avant la mise en production
 
-Domaine et configuration CyberPanel (version PHP, accès SSH/FTP) ; logo et polices ; e-mails officiels, serveur SMTP et destinataire ; coordonnées vérifiées Paris et Tunis ; projets réellement publiables avec visuels et autorisations ; mentions légales, politique de confidentialité, cookies (le site n'utilise qu'un cookie de session technique) et responsable du traitement.
+Domaine et configuration CyberPanel (version PHP, accès SSH/FTP) ; logo ; e-mails officiels, serveur SMTP et destinataire ; coordonnées vérifiées Paris et Tunis ; projets réellement publiables avec visuels et autorisations ; mentions légales, politique de confidentialité, cookies (le site n'utilise qu'un cookie de session technique) et responsable du traitement.

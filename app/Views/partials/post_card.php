@@ -3,7 +3,7 @@
 $t = $post['t'];
 $url = lurl('blog/' . $post['slug']);
 ?>
-<article class="card project-card post-card">
+<article class="card project-card post-card" data-cursor="<?= e(t('common.view')) ?>">
     <a class="project-media" href="<?= e($url) ?>" tabindex="-1" aria-hidden="true">
         <?php if ($post['cover_image']): ?>
             <img src="<?= e('/uploads/blog/' . $post['cover_image']) ?>" alt="" loading="lazy" decoding="async" width="640" height="400">

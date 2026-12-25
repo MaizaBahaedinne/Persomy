@@ -3,7 +3,7 @@
 $t = $project['t'];
 $demo = (int) $project['is_demo'] === 1;
 ?>
-<article class="card project-card">
+<article class="card project-card" data-cursor="<?= e(t('common.view')) ?>">
     <a class="project-media" href="<?= e(lurl('portfolio/' . $project['slug'])) ?>" tabindex="-1" aria-hidden="true">
         <?php if ($project['main_image']): ?>
             <img src="<?= e('/uploads/projects/' . $project['main_image']) ?>" alt="" loading="lazy" decoding="async" width="640" height="400">

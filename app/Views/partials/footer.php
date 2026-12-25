@@ -41,6 +41,7 @@ $linkedin = setting('linkedin_url');
             </ul>
         </div>
     </div>
+    <p class="container footer-word" aria-hidden="true"><?= e(mb_strtoupper($siteName)) ?></p>
     <div class="container footer-bottom">
         <p>© <?= e(date('Y')) ?> <?= e($siteName) ?>. <?= e(t('footer.rights')) ?></p>
         <ul class="footer-legal">

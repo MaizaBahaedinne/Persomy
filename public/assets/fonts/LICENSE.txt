@@ -1,0 +1,8 @@
+Polices auto-hébergées (sous-ensembles woff2), toutes distribuées sous la SIL Open Font License 1.1
+https://openfontlicense.org
+
+- Unbounded — Copyright The Unbounded Project Authors (unbounded-latin.woff2)
+- Geist, Geist Mono — Copyright Vercel, in collaboration with basement.studio (geist-latin.woff2, geist-mono-latin.woff2)
+- IBM Plex Sans Arabic — Copyright IBM Corp. (plex-arabic-400/600/700.woff2)
+
+Fichiers obtenus via Google Fonts (sous-ensembles latin / arabic).

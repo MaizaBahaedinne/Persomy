@@ -72,7 +72,7 @@ $navItems = [
     <?php if (!empty($meta['jsonld']) && is_array($meta['jsonld'])): ?>
         <script type="application/ld+json"><?= json_encode($meta['jsonld'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
     <?php endif; ?>
-    <meta name="theme-color" content="#ffffff">
+    <meta name="theme-color" content="#05040b">
     <link rel="icon" href="<?= e(asset('img/favicon-32.png')) ?>" type="image/png" sizes="32x32">
     <link rel="icon" href="<?= e(asset('img/icon-192.png')) ?>" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="<?= e(asset('img/apple-touch-icon.png')) ?>">
@@ -84,7 +84,7 @@ $navItems = [
 <a class="skip-link" href="#main"><?= e(t('common.skip')) ?></a>
 
 <header class="site-header" data-header>
-    <div class="container header-inner">
+    <div class="header-inner beam">
         <?php require BASE_PATH . '/app/Views/partials/brand.php'; ?>
 
         <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-nav-toggle>
@@ -95,7 +95,7 @@ $navItems = [
         <nav id="site-nav" class="site-nav" aria-label="<?= e(t('common.main_nav')) ?>">
             <ul>
                 <?php foreach ($navItems as $key => $itemPath): ?>
-                    <li>
+                    <li<?= $key === 'contact' ? ' class="nav-contact"' : '' ?>>
                         <a href="<?= e(lurl($itemPath)) ?>"<?= $nav === $key ? ' aria-current="page"' : '' ?>><?= e(t('nav.' . $key)) ?></a>
                     </li>
                 <?php endforeach; ?>
@@ -114,6 +114,7 @@ $navItems = [
                 </ul>
             </details>
         </nav>
+        <a class="header-cta" href="<?= e(lurl('contact')) ?>"<?= $nav === 'contact' ? ' aria-current="page"' : '' ?>><?= e(t('cta.contact')) ?> <span aria-hidden="true">↗</span></a>
     </div>
 </header>
 

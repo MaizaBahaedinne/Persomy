@@ -1,6 +1,6 @@
 <?php
 /**
- * Logo du site (en-tête et pied de page clairs : logo violet #402371 sur fond transparent).
+ * Logo du site. Thème sombre : le logo (violet #402371, fond transparent) est affiché en blanc par CSS (.brand img).
  * Fichier : public/assets/img/logo.webp (ou logo.svg / logo.png). Sans fichier, une marque temporaire est affichée.
  */
 $logoFile = null;

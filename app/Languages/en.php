@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 return [
     'common' => [
+        'view' => 'View',
         'skip' => 'Skip to main content',
         'menu' => 'Menu',
         'language' => 'Language',
@@ -21,6 +22,7 @@ return [
         'contact' => 'Contact',
     ],
     'cta' => [
+        'ready' => 'Ready to start?',
         'contact' => 'Contact us',
         'projects' => 'View projects',
         'discuss' => 'Let’s talk about your project',
@@ -44,7 +46,20 @@ return [
         'manage' => 'Manage cookies',
         'more' => 'Learn more',
     ],
+    'hero' => [
+        'roledesc' => 'carousel',
+        'slide' => 'slide',
+        'choose' => 'Choose a slide',
+        'pause' => 'Pause the slideshow',
+        'play' => 'Resume the slideshow',
+        'discover' => 'Explore our services',
+    ],
     'home' => [
+        'label_expertise' => 'Expertise',
+        'label_work' => 'Work',
+        'label_method' => 'Method',
+        'label_blog' => 'Blog',
+        'step' => 'Step',
         'expertise_title' => 'Our expertise',
         'expertise_intro' => 'Digital solutions built around your needs, from design to operation.',
         'featured_title' => 'Featured projects',
