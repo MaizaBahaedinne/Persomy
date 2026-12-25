@@ -13,7 +13,8 @@ $dir = Lang::dir();
 $siteName = (string) setting('site_name', 'Persomy');
 $path = $meta['path'] ?? null;
 $title = (string) ($meta['title'] ?? $siteName);
-$fullTitle = !empty($meta['full_title']) ? $title : $title . ' — ' . $siteName;
+// Suffixe unique « | Persomy », omis quand le titre contient déjà le nom (ex. « Contacter Persomy : … »).
+$fullTitle = mb_stripos($title, $siteName) !== false ? $title : $title . ' | ' . $siteName;
 $description = (string) ($meta['description'] ?? '');
 $nav = (string) ($meta['nav'] ?? '');
 $locales = Config::get('locales', []);
@@ -62,11 +63,13 @@ $navItems = [
         <?php foreach ($locales as $code => $info): ?>
             <?php if ($code !== $loc): ?><meta property="og:locale:alternate" content="<?= e($info['og'] ?? '') ?>"><?php endif; ?>
         <?php endforeach; ?>
-        <meta property="og:image" content="<?= e($image ?? abs_url('/assets/img/icon-512.png')) ?>">
-        <meta name="twitter:card" content="<?= $image ? 'summary_large_image' : 'summary' ?>">
+        <meta property="og:image" content="<?= e($image ?? abs_url('/assets/img/og-default.png')) ?>">
+        <?php if (!$image): ?><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><?php endif; ?>
+        <meta property="og:image:alt" content="<?= e($title) ?>">
+        <meta name="twitter:card" content="summary_large_image">
         <meta name="twitter:title" content="<?= e($title) ?>">
         <meta name="twitter:description" content="<?= e($description) ?>">
-        <meta name="twitter:image" content="<?= e($image ?? abs_url('/assets/img/icon-512.png')) ?>">
+        <meta name="twitter:image" content="<?= e($image ?? abs_url('/assets/img/og-default.png')) ?>">
         <?php if (!empty($meta['published_time'])): ?><meta property="article:published_time" content="<?= e(date('c', (int) strtotime((string) $meta['published_time']))) ?>"><?php endif; ?>
     <?php endif; ?>
     <link rel="sitemap" type="application/xml" href="/sitemap.xml">

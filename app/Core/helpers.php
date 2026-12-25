@@ -64,6 +64,16 @@ function has_placeholder(?string $value): bool
     return (bool) preg_match('/\[(À COMPLÉTER|TO BE COMPLETED|يُستكمل لاحقًا)/u', (string) $value);
 }
 
+/**
+ * Marqueur de brouillon, avec ou sans crochets (« à compléter », « à valider », « doivent être confirmées »…) :
+ * un contenu qui en contient n'est pas publié (pages services, FAQ).
+ */
+function has_draft_marker(?string $value): bool
+{
+    return has_placeholder($value)
+        || (bool) preg_match('/(à compléter|à valider|doivent être confirmé|to be completed|to be confirmed|to be validated|يُستكمل لاحقًا)/iu', (string) $value);
+}
+
 function csrf_field(): string
 {
     return Csrf::field();
@@ -312,6 +322,35 @@ function parse_blocks(string $body): array
 }
 
 /** Icônes SVG simples (traits) identifiées par un nom. */
+/**
+ * FAQ saisie en texte : blocs séparés par une ligne vide ; 1re ligne = question, lignes suivantes = réponse.
+ * Les préfixes « Q : », « R : », « A : » ou « ### » sont tolérés. Un bloc contenant un marqueur « à compléter » est ignoré.
+ * Le même tableau sert au texte visible et au balisage FAQPage (aucun écart possible).
+ *
+ * @return list<array{q: string, a: string}>
+ */
+function parse_faq(string $text): array
+{
+    $text = trim(str_replace("\r\n", "\n", $text));
+    if ($text === '') {
+        return [];
+    }
+    $out = [];
+    foreach (preg_split('/\n\s*\n/u', $text) ?: [] as $block) {
+        $lines = array_values(array_filter(array_map('trim', explode("\n", $block)), static fn(string $l): bool => $l !== ''));
+        if (count($lines) < 2) {
+            continue;
+        }
+        $q = trim((string) preg_replace('/^(?:#{1,6}\s*|Q\s*[:：]\s*)/u', '', $lines[0]));
+        $a = trim((string) preg_replace('/^(?:R|A)\s*[:：]\s*/u', '', implode(' ', array_slice($lines, 1))));
+        if ($q === '' || $a === '' || has_draft_marker($q . ' ' . $a)) {
+            continue;
+        }
+        $out[] = ['q' => $q, 'a' => $a];
+    }
+    return $out;
+}
+
 function icon(string $name): string
 {
     $paths = [

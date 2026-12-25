@@ -15,7 +15,7 @@ $linkedin = setting('linkedin_url');
             <p class="footer-text"><?= e(t('footer.tagline')) ?></p>
         </div>
         <div>
-            <h2 class="footer-title"><?= e(t('footer.navigate')) ?></h2>
+            <p class="footer-title"><?= e(t('footer.navigate')) ?></p>
             <ul class="footer-list">
                 <li><a href="<?= e(lurl('')) ?>"><?= e(t('nav.home')) ?></a></li>
                 <li><a href="<?= e(lurl('about')) ?>"><?= e(t('nav.about')) ?></a></li>
@@ -26,7 +26,7 @@ $linkedin = setting('linkedin_url');
             </ul>
         </div>
         <div>
-            <h2 class="footer-title"><?= e(t('footer.contact')) ?></h2>
+            <p class="footer-title"><?= e(t('footer.contact')) ?></p>
             <ul class="footer-list">
                 <?php if (!is_placeholder($email)): ?>
                     <li><a href="mailto:<?= e($email) ?>"><?= e($email) ?></a></li>

@@ -106,6 +106,10 @@ return [
         'feed' => 'RSS feed',
     ],
     'services' => [
+        'back' => 'All services',
+        'faq_title' => 'Frequently asked questions',
+        'related' => 'Related project',
+        'learn' => 'Explore this service',
         'cta_title' => 'A specific need?',
     ],
     'contact' => [

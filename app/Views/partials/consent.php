@@ -3,7 +3,7 @@
 ?>
 <div class="consent" role="region" aria-labelledby="consent-title" data-consent hidden>
     <div class="consent-body">
-        <h2 id="consent-title" class="consent-title"><?= e(t('consent.title')) ?></h2>
+        <p id="consent-title" class="consent-title"><?= e(t('consent.title')) ?></p>
         <p><?= e(t('consent.text')) ?> <a href="<?= e(lurl('privacy')) ?>"><?= e(t('consent.more')) ?></a></p>
     </div>
     <div class="consent-actions">

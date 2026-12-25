@@ -106,6 +106,10 @@ return [
         'feed' => 'Flux RSS',
     ],
     'services' => [
+        'back' => 'Tous les services',
+        'faq_title' => 'Questions fréquentes',
+        'related' => 'Projet lié',
+        'learn' => 'Découvrir ce service',
         'cta_title' => 'Un besoin spécifique ?',
     ],
     'contact' => [

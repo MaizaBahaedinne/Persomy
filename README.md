@@ -127,6 +127,9 @@ Les contenus visibles (coordonnées, textes, services…) sont en base et modifi
 Contenu modifiable dans Administration > Pages > À propos (FR/EN/AR). La mise en page se déduit du texte : paragraphes avant le premier `##` = présentation ; premier `##` sans puces = bloc « mission » ; `##` avec puces `- **Titre** — texte` = cartes (1re liste) puis tuiles (2e liste) ; `##` suivant sans puces = bloc « présence » (Paris/Tunis) ; dernière section = bandeau d'appel à l'action (bouton Contact ajouté automatiquement) ; ligne `*en italique*` = note discrète. Contenu proposé : `php bin/migrate.php --seed` (applique `database/seeders/003_about_page.sql`, **écrase** le contenu actuel de la page).
 Au rendu, un titre `# …` (niveau 1) en tête de contenu ou identique au titre de la page est ignoré (la page a déjà son H1), un autre `# …` devient `## …`, et tout libellé entre crochets sans lien (`[Nous contacter]`, `[À COMPLÉTER …]`) est retiré (`clean_markup()`). Si le contenu commence directement par une section `##` de texte, elle sert de présentation.
 
+### Pages services
+Chaque service a sa page `/{langue}/services/{identifiant}` (identifiants : `sites-web`, `logiciels-sur-mesure`, `plateformes-saas`, `intelligence-artificielle`, `automatisation`, `conseil-integration`). Administration > Services : titre (H1), description courte, titre et description SEO, **contenu** (définition de 40 à 60 mots, puis `## Problèmes résolus`, `## Livrables`, `## Déroulement`), **FAQ** (une question par bloc séparé d'une ligne vide : 1re ligne = question, la suite = réponse) et **projet lié**. La page n'est publiée (cartes cliquables vers elle, sitemap) que si le contenu est rempli et ne contient aucun marqueur de brouillon (« à compléter », « à valider »…) ; sinon elle renvoie 404 et la carte pointe vers la liste des services. Migration `005_service_pages.sql`.
+
 ### Contact
 Coordonnées affichées seulement si elles sont renseignées dans Réglages : e-mail, téléphone, **WhatsApp** (numéro international, lien `wa.me`), adresses. Le bouton d'envoi passe en état « Envoi en cours… » (désactivé) pour éviter les doubles envois ; succès et erreurs sont affichés après l'envoi.
 
@@ -140,7 +143,9 @@ Un projet coché **Démonstration (fictif)** n'apparaît jamais dans les logos c
 ### SEO et GEO (moteurs de réponse IA)
 Fichiers générés automatiquement (aucun fichier statique à maintenir, à partir de `APP_URL` et de la base) :
 - `/robots.txt` : `/admin` interdit, lien vers le sitemap et `llms.txt`. La politique des robots IA (GPTBot, ClaudeBot, OAI-SearchBot, ChatGPT-User, PerplexityBot, Google-Extended…) se règle dans **Administration > Réglages > Robots IA** : autoriser tout (défaut), assistants seulement (entraînement bloqué) ou tout bloquer.
-- `/sitemap.xml` : pages, projets, articles, avec `hreflang` FR/EN/AR et `x-default`.
+- `/sitemap.xml` : pages, pages services publiées, projets, articles, avec `hreflang` FR/EN/AR, `x-default` et `lastmod` réel (date de dernière modification enregistrée en administration).
+- **Titres** : un seul suffixe « | Persomy » (nom du réglage « Nom du site »), omis si le titre contient déjà le nom. Saisir les titres SEO sans suffixe.
+- **Image de partage** : `public/assets/img/og-default.png` (1200 × 630) par défaut, image propre à chaque fiche projet ou article ; `twitter:card` = `summary_large_image`.
 - `/llms.txt` (résumé et liens) et `/llms-full.txt` (contenu complet en Markdown) : langue par défaut ; les contenus « à compléter » et les projets de démonstration en sont exclus.
 - `/site.webmanifest` (statique) et `/{langue}/blog/rss.xml`.
 - Dans chaque page : `canonical`, `hreflang`, Open Graph, Twitter Card, `robots` (`max-image-preview:large`), et données structurées JSON-LD (`Organization` + `WebSite` sur l'accueil, `BreadcrumbList` partout, `Service` sur Services, `BlogPosting` sur les articles).
@@ -148,7 +153,7 @@ Fichiers générés automatiquement (aucun fichier statique à maintenir, à par
 Après mise en ligne : soumettre `https://votre-domaine.com/sitemap.xml` dans Google Search Console et Bing Webmaster Tools.
 
 ### Correctifs de contenu en base (plan de correction)
-`database/seeders/004_correction_lot1.sql` (notes internes retirées de « À propos ») et `005_correction_lot2.sql` (texte fixe de l'accueil FR/EN/AR, icône `web` du service « Sites web », catégorie « Sites web » avec Tunivisions). Chaque fichier n'est appliqué qu'une fois. **Sauvegarder la base avant**, puis `php bin/migrate.php --seed`.
+`database/seeders/004_correction_lot1.sql` (notes internes retirées de « À propos ») `005_correction_lot2.sql` (texte fixe de l'accueil FR/EN/AR, icône `web` du service « Sites web », catégorie « Sites web » avec Tunivisions) et `006_correction_lot3.sql` (H1, titres et descriptions SEO des pages principales en FR/EN/AR, identifiants des services). Chaque fichier n'est appliqué qu'une fois. **Sauvegarder la base avant**, puis `php bin/migrate.php --seed`.
 
 ### Marqueurs « à compléter »
 Les informations officielles manquantes (e-mail, adresses Paris/Tunis, mission, valeurs, mentions légales, confidentialité) sont initialisées avec `[À COMPLÉTER …]`, `[TO BE COMPLETED …]`, `[يُستكمل لاحقًا …]`.

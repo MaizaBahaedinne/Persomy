@@ -53,6 +53,13 @@ final class Project extends TranslatedModel
         return $list[0] ?? null;
     }
 
+    /** Projet publié par identifiant (projet lié d'une page service). */
+    public static function publishedById(int $id, string $locale): ?array
+    {
+        $row = Db::one('SELECT slug FROM projects WHERE id = :id AND status = \'published\'', ['id' => $id]);
+        return $row === null ? null : self::publishedBySlug((string) $row['slug'], $locale);
+    }
+
     /**
      * Logos clients des projets publiés (accueil), un seul par client nommé.
      * Un projet de démonstration (fictif) n'est jamais présenté comme client.
@@ -138,7 +145,7 @@ final class Project extends TranslatedModel
             } else {
                 Db::run(
                     'UPDATE projects SET slug = :slug, category_id = :category, status = :status, is_demo = :demo,
-                     featured = :featured, main_image = :image, client_name = :client_name, client_logo = :client_logo, website_url = :website_url, sort_order = :sort'
+                     featured = :featured, main_image = :image, client_name = :client_name, client_logo = :client_logo, website_url = :website_url, sort_order = :sort, updated_at = NOW()'
                     . ($data['status'] === 'published' ? ', published_at = COALESCE(published_at, NOW())' : '')
                     . ' WHERE id = :id',
                     $params + ['id' => $id]

@@ -15,7 +15,7 @@
         <?php $row = $page; require BASE_PATH . '/app/Views/partials/fallback.php'; ?>
         <div class="service-grid">
             <?php foreach ($services as $service): ?>
-                <?php require BASE_PATH . '/app/Views/partials/service_card.php'; ?>
+                <?php $serviceLink = !empty($service['has_page']) ? lurl('services/' . $service['slug']) : null; require BASE_PATH . '/app/Views/partials/service_card.php'; ?>
             <?php endforeach; ?>
         </div>
         <?php if (trim((string) $page['content']) !== ''): ?>

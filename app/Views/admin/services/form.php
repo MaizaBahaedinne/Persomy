@@ -6,6 +6,7 @@
  * @var array      $errors
  * @var array      $fields
  * @var array      $icons
+ * @var array      $projects  projets publiés (projet lié)
  */
 $action = $service ? '/admin/services/' . (int) $service['id'] : '/admin/services';
 ?>
@@ -27,6 +28,16 @@ $action = $service ? '/admin/services/' . (int) $service['id'] : '/admin/service
             </select>
         </div>
         <div class="field">
+            <label for="project_id">Projet lié (affiché sur la page du service)</label>
+            <select id="project_id" name="project_id">
+                <option value="">— Aucun —</option>
+                <?php foreach ($projects as $p): ?>
+                    <?php if ((int) $p['is_demo'] === 1) { continue; } ?>
+                    <option value="<?= (int) $p['id'] ?>"<?= (string) ($values['project_id'] ?? '') === (string) $p['id'] ? ' selected' : '' ?>><?= e($p['title']) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <div class="field">
             <label for="sort_order">Ordre d’affichage</label>
             <input id="sort_order" name="sort_order" type="number" min="-9999" max="9999" value="<?= (int) ($values['sort_order'] ?? 0) ?>">
         </div>
@@ -35,6 +46,7 @@ $action = $service ? '/admin/services/' . (int) $service['id'] : '/admin/service
             <label for="is_active">Actif (visible sur le site)</label>
         </div>
     </fieldset>
+    <p class="help">La page publique du service (<code>/fr/services/identifiant</code>) n’est publiée que si le champ « Contenu » est rempli, sans texte « à compléter ». Faites valider les textes avant de les enregistrer.</p>
     <?php require BASE_PATH . '/app/Views/admin/partials/translations.php'; ?>
     <p><button class="btn" type="submit">Enregistrer</button> <a class="btn btn-secondary" href="/admin/services">Annuler</a></p>
 </form>

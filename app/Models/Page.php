@@ -25,7 +25,7 @@ final class Page extends TranslatedModel
         if (!$localized) {
             return null;
         }
-        return $localized[0]['t'] + ['slug' => $slug];
+        return $localized[0]['t'] + ['slug' => $slug, 'updated_at' => $row['updated_at'] ?? null];
     }
 
     /** @return list<array> */
@@ -37,7 +37,7 @@ final class Page extends TranslatedModel
     public static function save(int $id, bool $active, array $translations): void
     {
         Db::transaction(static function () use ($id, $active, $translations): void {
-            Db::run('UPDATE pages SET is_active = :a WHERE id = :id', ['a' => $active ? 1 : 0, 'id' => $id]);
+            Db::run('UPDATE pages SET is_active = :a, updated_at = NOW() WHERE id = :id', ['a' => $active ? 1 : 0, 'id' => $id]);
             self::saveTranslations($id, $translations);
         });
     }

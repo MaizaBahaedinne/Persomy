@@ -8,6 +8,7 @@ use App\Core\Lang;
 use App\Core\Logger;
 use App\Core\Request;
 use App\Core\Response;
+use App\Models\Project;
 use App\Models\Service;
 
 final class ServiceController extends AdminController
@@ -57,7 +58,7 @@ final class ServiceController extends AdminController
     {
         $existing = $id !== null ? (Service::find($id) ?? $this->abort(404)) : null;
         $errors = [];
-        [$translations, $trError] = Service::cleanTranslations($request->arrayInput('tr'), ['title' => 200, 'summary' => 600]);
+        [$translations, $trError] = Service::cleanTranslations($request->arrayInput('tr'), ['title' => 200, 'summary' => 600, 'meta_title' => 200, 'meta_description' => 320, 'content' => 20000, 'faq' => 8000]);
         if ($trError !== null) {
             $errors[] = $trError;
         }
@@ -80,9 +81,15 @@ final class ServiceController extends AdminController
             $errors[] = 'Icône invalide.';
             $icon = 'code';
         }
+        $projectId = $request->input('project_id');
+        $project = ctype_digit($projectId) && $projectId !== '0' ? Project::find((int) $projectId) : null;
+        if ($projectId !== '' && $projectId !== '0' && $project === null) {
+            $errors[] = 'Projet lié invalide.';
+        }
         $values = [
             'slug' => $slug,
             'icon' => $icon,
+            'project_id' => $project !== null ? (int) $project['id'] : null,
             'sort_order' => max(-9999, min(9999, (int) $request->input('sort_order', '0'))),
             'is_active' => $this->checkbox($request, 'is_active') ? 1 : 0,
         ];
@@ -110,7 +117,15 @@ final class ServiceController extends AdminController
             'tr' => $tr,
             'errors' => $errors,
             'icons' => Service::ICONS,
-            'fields' => [['title', 'Titre', 'text', 1], ['summary', 'Description courte', 'textarea', 3]],
+            'projects' => Project::adminList(Lang::defaultLocale(), 'published'),
+            'fields' => [
+                ['title', 'Titre (H1 de la page du service)', 'text', 1],
+                ['summary', 'Description courte (cartes et chapeau de la page)', 'textarea', 3],
+                ['meta_title', 'Titre SEO (onglet du navigateur ; « | Persomy » est ajouté si le nom n’y figure pas)', 'text', 1],
+                ['meta_description', 'Description SEO (150 à 160 caractères)', 'textarea', 2],
+                ['content', 'Contenu de la page : définition (40 à 60 mots), puis sections « ## Problèmes résolus », « ## Livrables », « ## Déroulement ». Vide = page non publiée.', 'textarea', 18],
+                ['faq', 'FAQ : une question par bloc, séparés par une ligne vide ; 1re ligne = question, lignes suivantes = réponse (40 à 60 mots).', 'textarea', 12],
+            ],
         ], $status);
     }
 }

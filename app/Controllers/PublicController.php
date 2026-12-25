@@ -85,6 +85,37 @@ final class PublicController extends Controller
         ]);
     }
 
+    public function service(Request $request, array $params): Response
+    {
+        $locale = Lang::locale();
+        $service = Service::pageBySlug((string) $params['slug'], $locale);
+        if ($service === null) {
+            $this->abort(404);
+        }
+        $t = $service['t'];
+        $path = 'services/' . $service['slug'];
+        $project = null;
+        if (!empty($service['project_id'])) {
+            $project = Project::publishedById((int) $service['project_id'], $locale);
+            if ($project !== null && (int) $project['is_demo'] === 1) {
+                $project = null;
+            }
+        }
+        $faq = parse_faq((string) $t['faq']);
+        $meta = [
+            'title' => trim((string) $t['meta_title']) !== '' ? (string) $t['meta_title'] : (string) $t['title'],
+            'description' => trim((string) $t['meta_description']) !== '' ? (string) $t['meta_description'] : truncate((string) $t['summary']),
+            'path' => $path,
+            'nav' => 'services',
+            'jsonld' => Seo::graph([Seo::breadcrumbs([
+                [t('nav.home'), abs_url(lurl(''))],
+                [t('nav.services'), abs_url(lurl('services'))],
+                [(string) $t['title'], abs_url(lurl($path))],
+            ])]),
+        ];
+        return $this->view('public/service', ['meta' => $meta, 'service' => $service, 'project' => $project, 'faq' => $faq]);
+    }
+
     public function portfolio(Request $request, array $params): Response
     {
         $locale = Lang::locale();
@@ -299,7 +330,13 @@ final class PublicController extends Controller
             if ($sitemapPage === null || (in_array($slug, ['legal', 'privacy'], true) && page_pending($sitemapPage))) {
                 continue;
             }
-            $entries[] = [$path, null];
+            $entries[] = [$path, $sitemapPage['updated_at'] ?? null];
+        }
+        // Pages services publiées (contenu renseigné) : date réelle de dernière modification du service.
+        foreach ($this->safely(static fn(): array => Service::localized($default)) as $service) {
+            if (!empty($service['has_page'])) {
+                $entries[] = ['services/' . $service['slug'], $service['updated_at']];
+            }
         }
         foreach (Project::published($default) as $project) {
             $entries[] = ['portfolio/' . $project['slug'], $project['updated_at']];
