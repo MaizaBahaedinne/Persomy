@@ -52,6 +52,15 @@ $clientLogo = $values['client_logo'] ?? null;
     </fieldset>
 
     <fieldset class="box">
+        <legend>Site en ligne</legend>
+        <div class="field">
+            <label for="website_url">Lien du site réalisé (facultatif)</label>
+            <input id="website_url" name="website_url" type="url" maxlength="255" placeholder="https://" value="<?= e($values['website_url'] ?? '') ?>">
+            <p class="help">Affiché sur la fiche projet (« Voir le site »). Laisser vide si le site n’est pas public.</p>
+        </div>
+    </fieldset>
+
+    <fieldset class="box">
         <legend>Image principale</legend>
         <?php if ($image): ?>
             <p><img class="thumb" src="<?= e('/uploads/projects/' . $image) ?>" alt="Image actuelle"></p>

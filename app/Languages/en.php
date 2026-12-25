@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 return [
     'common' => [
+        'new_window' => 'opens in a new window',
         'view' => 'View',
         'skip' => 'Skip to main content',
         'menu' => 'Menu',
@@ -22,6 +23,7 @@ return [
         'contact' => 'Contact',
     ],
     'cta' => [
+        'talk' => 'Discuss my project',
         'ready' => 'Ready to start?',
         'contact' => 'Contact us',
         'projects' => 'View projects',
@@ -50,12 +52,7 @@ return [
         'pending' => 'This page is being finalised. If you have any questions, please contact us.',
     ],
     'hero' => [
-        'roledesc' => 'carousel',
-        'slide' => 'slide',
-        'choose' => 'Choose a slide',
-        'pause' => 'Pause the slideshow',
-        'play' => 'Resume the slideshow',
-        'discover' => 'Explore our services',
+        'eyebrow' => 'Paris · Tunis',
     ],
     'home' => [
         'label_expertise' => 'Expertise',
@@ -86,6 +83,7 @@ return [
         'back' => 'Back to portfolio',
         'category' => 'Category',
         'demo_notice' => 'Fictional demo project: it illustrates the layout and is not a real reference.',
+        'visit' => 'Visit the website',
     ],
     'blog' => [
         'title' => 'Blog',
@@ -123,9 +121,11 @@ return [
         'optional' => '(optional)',
         'required_note' => 'Fields marked with an asterisk (*) are required.',
         'submit' => 'Send',
+        'sending' => 'Sending…',
         'details' => 'Our details',
         'email_label' => 'Email',
         'phone_label' => 'Phone',
+        'whatsapp_label' => 'WhatsApp',
         'offices' => 'Offices',
         'no_details' => 'Our contact details will be published soon. You can write to us using the form.',
         'form_errors' => 'The form contains errors:',

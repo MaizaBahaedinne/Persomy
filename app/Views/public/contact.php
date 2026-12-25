@@ -9,9 +9,11 @@
  */
 $email = setting('contact_email');
 $phone = setting('contact_phone');
+$whatsapp = setting('contact_whatsapp');
+$waDigits = preg_replace('/\D/', '', (string) $whatsapp);
 $paris = setting('address_paris');
 $tunis = setting('address_tunis');
-$hasDetails = !is_placeholder($email) || !is_placeholder($phone) || !is_placeholder($paris) || !is_placeholder($tunis);
+$hasDetails = !is_placeholder($email) || !is_placeholder($phone) || (!is_placeholder($whatsapp) && $waDigits !== '') || !is_placeholder($paris) || !is_placeholder($tunis);
 $val = static fn(string $k): string => (string) ($old[$k] ?? '');
 $privacyUrl = lurl('privacy');
 ?>
@@ -47,7 +49,7 @@ $privacyUrl = lurl('privacy');
                     </div>
                 <?php endif; ?>
 
-                <form class="form" method="post" action="<?= e(lurl('contact')) ?>" novalidate>
+                <form class="form" method="post" action="<?= e(lurl('contact')) ?>" novalidate data-sending="<?= e(t('contact.sending')) ?>">
                     <?= csrf_field() ?>
                     <p class="form-note"><?= e(t('contact.required_note')) ?></p>
 
@@ -122,6 +124,10 @@ $privacyUrl = lurl('privacy');
                     <?php if (!is_placeholder($phone)): ?>
                         <dt><?= e(t('contact.phone_label')) ?></dt>
                         <dd><a href="tel:<?= e(preg_replace('/[^+0-9]/', '', (string) $phone)) ?>" dir="ltr"><?= e($phone) ?></a></dd>
+                    <?php endif; ?>
+                    <?php if (!is_placeholder($whatsapp) && $waDigits !== ''): ?>
+                        <dt><?= e(t('contact.whatsapp_label')) ?></dt>
+                        <dd><a href="<?= e('https://wa.me/' . $waDigits) ?>" rel="noopener" dir="ltr"><?= e($whatsapp) ?></a></dd>
                     <?php endif; ?>
                     <?php if (!is_placeholder($paris)): ?>
                         <dt>Paris</dt>

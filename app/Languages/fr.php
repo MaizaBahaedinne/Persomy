@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 return [
     'common' => [
+        'new_window' => 'nouvelle fenêtre',
         'view' => 'Voir',
         'skip' => 'Aller au contenu principal',
         'menu' => 'Menu',
@@ -22,6 +23,7 @@ return [
         'contact' => 'Contact',
     ],
     'cta' => [
+        'talk' => 'Parler de mon projet',
         'ready' => 'Prêt à démarrer ?',
         'contact' => 'Nous contacter',
         'projects' => 'Voir les projets',
@@ -50,12 +52,7 @@ return [
         'pending' => 'Cette page est en cours de finalisation. Pour toute question, contactez-nous.',
     ],
     'hero' => [
-        'roledesc' => 'carrousel',
-        'slide' => 'diapositive',
-        'choose' => 'Choisir une diapositive',
-        'pause' => 'Mettre le défilement en pause',
-        'play' => 'Reprendre le défilement',
-        'discover' => 'Découvrir nos services',
+        'eyebrow' => 'Paris · Tunis',
     ],
     'home' => [
         'label_expertise' => 'Expertises',
@@ -86,6 +83,7 @@ return [
         'back' => 'Retour au portfolio',
         'category' => 'Catégorie',
         'demo_notice' => 'Projet de démonstration fictif : il illustre la mise en page et ne constitue pas une référence réelle.',
+        'visit' => 'Voir le site',
     ],
     'blog' => [
         'title' => 'Blog',
@@ -123,9 +121,11 @@ return [
         'optional' => '(facultatif)',
         'required_note' => 'Les champs marqués d’un astérisque (*) sont obligatoires.',
         'submit' => 'Envoyer',
+        'sending' => 'Envoi en cours…',
         'details' => 'Nos coordonnées',
         'email_label' => 'E-mail',
         'phone_label' => 'Téléphone',
+        'whatsapp_label' => 'WhatsApp',
         'offices' => 'Bureaux',
         'no_details' => 'Nos coordonnées seront publiées prochainement. Vous pouvez nous écrire via le formulaire.',
         'form_errors' => 'Le formulaire contient des erreurs :',

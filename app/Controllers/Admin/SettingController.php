@@ -24,6 +24,7 @@ final class SettingController extends AdminController
         'default_locale' => ['Langue par défaut', 'locale', 'Utilisée pour la racine du site (/) et comme langue de repli.'],
         'contact_email' => ['E-mail public de contact', 'email', 'Affiché sur le site. Laisser vide pour ne pas l’afficher.'],
         'contact_phone' => ['Téléphone public', 'text', 'Facultatif.'],
+        'contact_whatsapp' => ['Numéro WhatsApp', 'text', 'Facultatif. Format international, ex. +33 6 12 34 56 78. Affiché sur la page Contact seulement s’il est renseigné.'],
         'contact_recipient' => ['Destinataire des demandes du formulaire', 'email', 'Adresse qui reçoit les notifications. À défaut : MAIL_TO du fichier .env.'],
         'address_paris' => ['Adresse du bureau de Paris', 'textarea', 'Facultatif. Ne publier que des informations confirmées.'],
         'address_tunis' => ['Adresse du bureau de Tunis', 'textarea', 'Facultatif. Ne publier que des informations confirmées.'],

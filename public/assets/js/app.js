@@ -43,72 +43,23 @@
     onScroll();
   }
 
-  // Hero dynamique : diapositives texte + visuel, progression pilotée par l'animation CSS.
-  var hero = document.querySelector('[data-hero]');
-  if (hero) {
-    var slides = hero.querySelectorAll('[data-slide]');
-    var visuals = hero.querySelectorAll('[data-visual]');
-    var tabs = hero.querySelectorAll('[data-slide-to]');
-    var controls = hero.querySelector('[data-hero-controls]');
-    var pauseBtn = hero.querySelector('[data-hero-toggle]');
-    var live = hero.querySelector('[data-hero-slides]');
-    var current = 0;
-
-    var restartProgress = function (index) {
-      tabs.forEach(function (tab, i) {
-        var bar = tab.querySelector('.hero-progress');
-        if (!bar) { return; }
-        bar.classList.remove('is-running');
-        if (i === index && !reduce) {
-          void bar.offsetWidth; // relance l'animation
-          bar.classList.add('is-running');
-        }
-      });
-    };
-
-    var go = function (index, fromUser) {
-      var count = slides.length;
-      current = (index + count) % count;
-      slides.forEach(function (el, i) { el.classList.toggle('is-active', i === current); });
-      visuals.forEach(function (el, i) { el.classList.toggle('is-active', i === current); });
-      tabs.forEach(function (tab, i) { tab.setAttribute('aria-current', i === current ? 'true' : 'false'); });
-      if (live) { live.setAttribute('aria-live', fromUser || hero.classList.contains('is-paused') ? 'polite' : 'off'); }
-      restartProgress(current);
-    };
-
-    if (controls && slides.length > 1 && tabs.length === slides.length) {
-      controls.hidden = false;
-      tabs.forEach(function (tab, i) {
-        tab.addEventListener('click', function () { go(i, true); });
-        var bar = tab.querySelector('.hero-progress');
-        if (bar) {
-          bar.addEventListener('animationend', function () {
-            if (i === current) { go(current + 1, false); }
-          });
-        }
-      });
-      if (pauseBtn) {
-        if (reduce) {
-          // Pas de défilement automatique : le bouton pause n'a pas de rôle.
-          pauseBtn.hidden = true;
-          hero.classList.add('is-paused');
-        }
-        pauseBtn.addEventListener('click', function () {
-          var paused = hero.classList.toggle('is-paused');
-          pauseBtn.setAttribute('aria-label', pauseBtn.getAttribute(paused ? 'data-label-play' : 'data-label-pause'));
-          if (live) { live.setAttribute('aria-live', paused ? 'polite' : 'off'); }
-        });
-      }
-      // Pause au survol et quand le focus clavier est dans le hero.
-      hero.addEventListener('mouseenter', function () { hero.classList.add('is-hover'); });
-      hero.addEventListener('mouseleave', function () { hero.classList.remove('is-hover'); });
-      hero.addEventListener('focusin', function () { hero.classList.add('is-hover'); });
-      hero.addEventListener('focusout', function (event) {
-        if (!hero.contains(event.relatedTarget)) { hero.classList.remove('is-hover'); }
-      });
-      go(0, false);
-    }
-  }
+  // Formulaire : état « envoi en cours » (bouton désactivé) pour éviter les doubles envois.
+  document.querySelectorAll('form[data-sending]').forEach(function (form) {
+    form.addEventListener('submit', function () {
+      var btn = form.querySelector('[type="submit"]');
+      if (!btn || btn.disabled) { return; }
+      btn.setAttribute('aria-busy', 'true');
+      btn.textContent = form.getAttribute('data-sending');
+      // Désactivé après l'envoi effectif pour ne pas bloquer la soumission elle-même.
+      window.setTimeout(function () { btn.disabled = true; }, 0);
+    });
+    // Retour arrière (cache du navigateur) : bouton réactivé.
+    var btn0 = form.querySelector('[type="submit"]');
+    var label0 = btn0 ? btn0.textContent : '';
+    window.addEventListener('pageshow', function (event) {
+      if (event.persisted && btn0) { btn0.disabled = false; btn0.removeAttribute('aria-busy'); btn0.textContent = label0; }
+    });
+  });
 
   // Curseur personnalisé : souris uniquement (jamais sur écran tactile).
   if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.requestAnimationFrame) {

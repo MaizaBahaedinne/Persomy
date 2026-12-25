@@ -126,18 +126,19 @@ final class Project extends TranslatedModel
                 'image' => $data['main_image'],
                 'client_name' => $data['client_name'],
                 'client_logo' => $data['client_logo'],
+                'website_url' => $data['website_url'] ?? null,
                 'sort' => $data['sort_order'],
             ];
             if ($id === null) {
                 $id = Db::insert(
-                    'INSERT INTO projects (slug, category_id, status, is_demo, featured, main_image, client_name, client_logo, sort_order, published_at)
-                     VALUES (:slug, :category, :status, :demo, :featured, :image, :client_name, :client_logo, :sort, ' . ($data['status'] === 'published' ? 'NOW()' : 'NULL') . ')',
+                    'INSERT INTO projects (slug, category_id, status, is_demo, featured, main_image, client_name, client_logo, website_url, sort_order, published_at)
+                     VALUES (:slug, :category, :status, :demo, :featured, :image, :client_name, :client_logo, :website_url, :sort, ' . ($data['status'] === 'published' ? 'NOW()' : 'NULL') . ')',
                     $params
                 );
             } else {
                 Db::run(
                     'UPDATE projects SET slug = :slug, category_id = :category, status = :status, is_demo = :demo,
-                     featured = :featured, main_image = :image, client_name = :client_name, client_logo = :client_logo, sort_order = :sort'
+                     featured = :featured, main_image = :image, client_name = :client_name, client_logo = :client_logo, website_url = :website_url, sort_order = :sort'
                     . ($data['status'] === 'published' ? ', published_at = COALESCE(published_at, NOW())' : '')
                     . ' WHERE id = :id',
                     $params + ['id' => $id]

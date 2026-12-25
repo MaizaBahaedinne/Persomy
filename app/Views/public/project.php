@@ -18,6 +18,9 @@ $sections = [
         </p>
         <h1<?= lang_attrs($t) ?>><?= e($t['title']) ?></h1>
         <?php if ($t['summary'] !== ''): ?><p class="lead"<?= lang_attrs($t) ?>><?= e($t['summary']) ?></p><?php endif; ?>
+        <?php if (!empty($project['website_url'])): ?>
+            <p class="hero-actions"><a class="btn btn-ghost btn-arrow" href="<?= e((string) $project['website_url']) ?>" rel="noopener" target="_blank"><?= e(t('portfolio.visit')) ?><span class="sr-only"> (<?= e(t('common.new_window')) ?>)</span></a></p>
+        <?php endif; ?>
     </div>
 </section>
 <section class="section">

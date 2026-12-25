@@ -32,7 +32,7 @@ final class ProjectController extends AdminController
     {
         return $this->form(null, [
             'slug' => '', 'category_id' => '', 'status' => 'draft', 'is_demo' => 0, 'featured' => 0, 'sort_order' => 0, 'main_image' => null,
-            'client_name' => '', 'client_logo' => null,
+            'client_name' => '', 'client_logo' => null, 'website_url' => '',
         ], [], [], 200);
     }
 
@@ -113,6 +113,10 @@ final class ProjectController extends AdminController
         if (mb_strlen($clientName) > 120) {
             $errors[] = 'Le nom du client est trop long (120 caractères maximum).';
         }
+        $websiteUrl = trim($request->input('website_url'));
+        if ($websiteUrl !== '' && (mb_strlen($websiteUrl) > 255 || !filter_var($websiteUrl, FILTER_VALIDATE_URL) || !str_starts_with(strtolower($websiteUrl), 'https://'))) {
+            $errors[] = 'Lien du site : URL complète en https:// attendue (255 caractères maximum).';
+        }
 
         $data = [
             'slug' => $slug,
@@ -124,6 +128,7 @@ final class ProjectController extends AdminController
             'main_image' => $existing['main_image'] ?? null,
             'client_name' => $clientName !== '' ? $clientName : null,
             'client_logo' => $existing['client_logo'] ?? null,
+            'website_url' => $websiteUrl !== '' ? $websiteUrl : null,
         ];
 
         // Images : validation stricte avant toute écriture en base.

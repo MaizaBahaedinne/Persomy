@@ -15,7 +15,8 @@ final class Service extends TranslatedModel
     protected const MAIN = 'title';
 
     public const ICONS = [
-        'code' => 'Code',
+        'web' => 'Site web',
+        'code' => 'Logiciel (code)',
         'cloud' => 'Cloud',
         'ai' => 'Intelligence artificielle',
         'automation' => 'Automatisation',
