@@ -22,7 +22,8 @@ if (!$story['paragraphs'] && $sections && !$sections[0]['b']['items'] && count($
     $storyTitle = $first['title'];
 }
 
-$iconSets = [['code', 'cloud', 'ai', 'automation', 'consulting'], ['target', 'shield', 'bulb', 'users', 'growth']];
+// 1re liste (cartes) : étapes de la méthode ; 2e liste : réalisations.
+$iconSets = [['target', 'bulb', 'code', 'growth', 'shield'], ['star', 'portfolio', 'users', 'heart', 'growth']];
 $cities = ['Paris', 'Tunis'];
 $para = static fn(string $text, string $class = ''): string => '<p' . ($class !== '' ? ' class="' . $class . '"' : '') . '>'
     . str_replace("\n", '<br>', format_inline($text)) . '</p>';

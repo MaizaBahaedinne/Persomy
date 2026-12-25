@@ -156,7 +156,7 @@ Fichiers générés automatiquement (aucun fichier statique à maintenir, à par
 Après mise en ligne : soumettre `https://votre-domaine.com/sitemap.xml` dans Google Search Console et Bing Webmaster Tools.
 
 ### Correctifs de contenu en base (plan de correction)
-`database/seeders/004_correction_lot1.sql` (notes internes retirées de « À propos ») `005_correction_lot2.sql` (texte fixe de l'accueil FR/EN/AR, icône `web` du service « Sites web », catégorie « Sites web » avec Tunivisions) `006_correction_lot3.sql` (H1, titres et descriptions SEO des pages principales en FR/EN/AR, identifiants des services) et `007_correction_lot4.sql` (nom du site « Persomy »). Chaque fichier n'est appliqué qu'une fois. **Sauvegarder la base avant**, puis `php bin/migrate.php --seed`.
+`database/seeders/004_correction_lot1.sql` (notes internes retirées de « À propos ») `005_correction_lot2.sql` (texte fixe de l'accueil FR/EN/AR, icône `web` du service « Sites web », catégorie « Sites web » avec Tunivisions) `006_correction_lot3.sql` (H1, titres et descriptions SEO des pages principales en FR/EN/AR, identifiants des services) , `007_correction_lot4.sql` (nom du site « Persomy ») et `008_about_page_v2.sql` (nouvelle page « À propos » FR/EN/AR : rôle, méthode, Paris–Tunis, réalisations). Chaque fichier n'est appliqué qu'une fois. **Sauvegarder la base avant**, puis `php bin/migrate.php --seed`.
 
 ### Marqueurs « à compléter »
 Les informations officielles manquantes (e-mail, adresses Paris/Tunis, mission, valeurs, mentions légales, confidentialité) sont initialisées avec `[À COMPLÉTER …]`, `[TO BE COMPLETED …]`, `[يُستكمل لاحقًا …]`.
