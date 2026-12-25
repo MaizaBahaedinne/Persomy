@@ -28,17 +28,29 @@ $two = static fn(int $n): string => str_pad((string) $n, 2, '0', STR_PAD_LEFT);
     </div>
 </section>
 
-<?php if (!empty($clients)): ?>
+<?php if (!empty($clients)):
+    // Carrousel continu : la série est répétée jusqu'à remplir la largeur, puis doublée pour une boucle sans saut.
+    // Seule la 1re série est lue par les lecteurs d'écran ; les copies sont décoratives (aria-hidden, alt vide).
+    $copies = max(1, (int) ceil(8 / count($clients)));
+    ?>
 <section class="logos" aria-labelledby="clients-title">
     <div class="container">
         <div class="logos-head"><h2 id="clients-title" class="logos-title">// <?= e(t('home.clients_title')) ?></h2></div>
-        <ul class="logo-grid">
-            <?php foreach ($clients as $client): ?>
-                <li class="logo-item">
-                    <img src="<?= e('/uploads/clients/' . $client['logo']) ?>" alt="<?= e($client['name']) ?>" height="48" loading="lazy" decoding="async">
-                </li>
-            <?php endforeach; ?>
-        </ul>
+    </div>
+    <div class="marquee">
+        <div class="marquee-track">
+            <?php for ($half = 0; $half < 2; $half++): ?>
+                <ul class="marquee-group"<?= $half === 1 ? ' aria-hidden="true"' : '' ?>>
+                    <?php for ($c = 0; $c < $copies; $c++): ?>
+                        <?php foreach ($clients as $client): $copy = $half > 0 || $c > 0; ?>
+                            <li class="logo-tile<?= $copy && $half === 0 ? ' is-copy' : '' ?>"<?= $copy && $half === 0 ? ' aria-hidden="true"' : '' ?>>
+                                <img src="<?= e('/uploads/clients/' . $client['logo']) ?>" alt="<?= $copy ? '' : e($client['name']) ?>" width="120" height="120" loading="lazy" decoding="async">
+                            </li>
+                        <?php endforeach; ?>
+                    <?php endfor; ?>
+                </ul>
+            <?php endfor; ?>
+        </div>
     </div>
 </section>
 <?php endif; ?>

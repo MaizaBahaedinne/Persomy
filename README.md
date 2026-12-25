@@ -136,6 +136,7 @@ Coordonnées affichées seulement si elles sont renseignées dans Réglages : e-
 Champ **Lien du site réalisé** (https://, facultatif) dans la fiche projet : bouton « Voir le site » sur la page du projet (migration `004_project_website.sql`). Les vignettes du portfolio reprennent le texte alternatif de l'image (à défaut, le titre du projet).
 
 ### Logos clients (accueil)
+Affichés en **carrousel continu de tuiles carrées** (pause au survol ou au focus, logo en couleur au survol ; immobile et sans doublons si l’utilisateur réduit les animations). La série est répétée pour remplir la largeur ; seule la première est lue par les lecteurs d’écran.
 Administration > **Projets** > fiche d'un projet > « Logo du client » (nom + image PNG/WebP/JPEG). Les logos des projets **publiés** s'affichent dans la grille « Ils nous font confiance » de la page d'accueil (gris par défaut, en couleur au survol, un seul logo par client ; la section est masquée tant qu'aucun logo n'existe). Après mise à jour : `php bin/migrate.php` (applique `003_project_client_logo.sql`), puis `chown` sur `public/uploads/clients` pour l'utilisateur du site si le dossier existe déjà avec un autre propriétaire.
 Un projet coché **Démonstration (fictif)** n'apparaît jamais dans les logos clients ni dans les projets à la une de l'accueil : décochez la case seulement pour un client réel qui accepte d'être cité.
 
