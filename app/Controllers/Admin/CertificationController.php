@@ -145,7 +145,6 @@ final class CertificationController extends AdminController
             'fields' => [
                 ['title', 'Nom de la certification (ex. ISO/IEC 27001)', 'text', 1],
                 ['issuer', 'Organisme de certification', 'text', 1],
-                ['description', 'Courte description (facultatif, 500 caractères max.)', 'textarea', 3],
             ],
         ], $status);
     }
