@@ -56,8 +56,6 @@ $two = static fn(int $n): string => str_pad((string) $n, 2, '0', STR_PAD_LEFT);
 </section>
 <?php endif; ?>
 
-<?php $certClass = 'section section-soft'; require BASE_PATH . '/app/Views/partials/certifications.php'; ?>
-
 <?php if ($services): ?>
 <section class="section">
     <div class="container">
@@ -95,6 +93,8 @@ $two = static fn(int $n): string => str_pad((string) $n, 2, '0', STR_PAD_LEFT);
     </div>
 </section>
 <?php endif; ?>
+
+<?php $certClass = 'section'; require BASE_PATH . '/app/Views/partials/certifications.php'; ?>
 
 <section class="section section-dark">
     <div class="container">
