@@ -49,7 +49,7 @@ class CrmPricingImportTest extends CrmTestCase
 
         $p = Product::query()->where('sku', 'WEB-DEV')->sole();
         $this->assertSame(['1100.000', 'flat', '800.000', '3000.000', 'market'], [$p->price, $p->unit, $p->market_min, $p->market_max, $p->price_basis]);
-        $this->assertSame('Développement', $p->name('fr'));
+        $this->assertSame('Sites web sur mesure – Développement', $p->name('fr'));
         $this->assertSame('month', Product::query()->where('sku', 'WEB-SEO')->value('unit'));
 
         // « Votre prix actuel » : prix inchangé ; sinon le prix du service est mis à jour.
@@ -95,16 +95,24 @@ class CrmPricingImportTest extends CrmTestCase
         $other = $this->siteService('conseil', 'Conseil et intégration');
         Service::flush();
         $manual = Product::query()->create(['type' => 'service', 'sku' => 'WEB-DEV', 'name_fr' => 'Développement site', 'unit' => 'flat', 'price' => 1000, 'is_active' => true]);
+        $toDefine = Product::query()->create(['type' => 'service', 'sku' => 'WEB-HEB', 'name_fr' => 'Site web – Hébergement', 'unit' => 'unit', 'price' => 0, 'is_active' => true, 'tax_rate_id' => null]);
         $taken = Product::query()->create(['type' => 'service', 'sku' => 'WEB-SEO', 'site_service_id' => $other, 'unit' => 'month', 'price' => 400, 'is_active' => true]);
         $grid = "Sites web sur mesure;Développement;1 100;forfait;800;3 000;Marché;WEB-DEV;À partir de;Development;التطوير\n"
-            . "Sites web sur mesure;SEO;400;mois;349;949;Marché;WEB-SEO;Entrée;SEO;SEO\n";
+            . "Sites web sur mesure;SEO;400;mois;349;949;Marché;WEB-SEO;Entrée;SEO;SEO\n"
+            . "Sites web sur mesure;Hébergement;140;an;99;379;Marché;WEB-HEB;Mutualisé;Hosting;الاستضافة\n";
 
         $plan = implode("\n", app(CatalogPricingImporter::class)->run($grid, false));
         $this->assertStringContainsString('prix conservé 1000.000 / flat (grille : 1100 / flat)', $plan);
         $this->assertStringContainsString('déjà rattaché à un autre service', $plan);
 
         app(CatalogPricingImporter::class)->run($grid, true);
-        $this->assertSame(2, Product::query()->count(), 'aucun doublon');
+        $this->assertSame(3, Product::query()->count(), 'aucun doublon');
+        $this->assertStringContainsString('prix à définir → 140 / year', $plan);
+        $toDefine->refresh();
+        $this->assertSame(['140.000', 'year', null], [$toDefine->price, $toDefine->unit, $toDefine->tax_rate_id], 'prix de la grille, TVA inchangée');
+        Service::flush();
+        $this->assertSame('Sites web sur mesure – Hébergement', $toDefine->name('fr'));
+        $this->assertSame('الاستضافة', explode(' – ', $toDefine->name('ar'))[1]);
         $dev = DB::connection('site')->table('services')->where('parent_id', $web)->where('slug', 'developpement')->value('id');
         $manual->refresh();
         $this->assertSame((int) $dev, $manual->site_service_id);

@@ -217,7 +217,7 @@ class CrmSiteContentTest extends CrmTestCase
         $this->assertSame(2, \App\Models\Product::query()->count());
         $this->get(route('products.index', ['service' => $web]))->assertOk()->assertSee('Sites web › E-commerce');
         $product = \App\Models\Product::query()->where('site_service_id', $shop->id)->sole();
-        $this->assertSame('E-commerce', $product->name('fr'));
+        $this->assertSame('Sites web – E-commerce', $product->name('fr'));
         $form = $this->get(route('products.edit', $product))->assertOk()->getContent();
         $this->assertStringContainsString('<optgroup label="Sites web">', $form);
         $this->put(route('products.update', $product), ['type' => 'service', 'site_service_id' => '999', 'unit' => 'flat', 'price' => '10', 'is_active' => '1'])

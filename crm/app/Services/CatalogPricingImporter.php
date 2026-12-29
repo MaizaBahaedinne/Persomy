@@ -18,8 +18,9 @@ use InvalidArgumentException;
  * - Ligne sans sous-service : article du service principal. Base « Votre prix actuel » : le prix du CRM n'est
  *   pas modifié (seuls les repères vides sont remplis) ; sinon le prix est mis à jour.
  * - Ligne avec sous-service : le sous-service est créé sur le site (masqué, à publier depuis Site web) s'il
- *   n'existe pas, puis son article. Un article qui porte déjà la référence est rattaché au sous-service (prix
- *   conservé, repères vides complétés) ; un article déjà rattaché n'est jamais modifié.
+ *   n'existe pas, puis son article. Un article qui porte déjà la référence est rattaché au sous-service (prix de
+ *   la grille s'il était « à définir », sinon conservé ; TVA inchangée ; repères vides complétés) ; un article
+ *   déjà rattaché n'est jamais modifié.
  * Sans $apply, rien n'est écrit : le plan est seulement renvoyé.
  */
 class CatalogPricingImporter
@@ -88,10 +89,15 @@ class CatalogPricingImporter
                     continue;
                 }
                 $counts['updated']++;
-                $gap = Money::parse((string) $existing->price) == $r['price'] && $existing->unit === $r['unit'] ? '' : " (grille : {$r['price']} / {$r['unit']})";
-                $report[] = "~ article {$r['sku']} « {$label} » existant, rattaché à « {$r['service']} › {$r['sub']} » : prix conservé {$existing->price} / {$existing->unit}{$gap}";
+                $toDefine = (float) $existing->price == 0.0;
+                if ($toDefine) {
+                    $report[] = "~ article {$r['sku']} « {$label} » existant, rattaché à « {$r['service']} › {$r['sub']} » : prix à définir → {$r['price']} / {$r['unit']}";
+                } else {
+                    $gap = (float) $existing->price == (float) $r['price'] && $existing->unit === $r['unit'] ? '' : " (grille : {$r['price']} / {$r['unit']})";
+                    $report[] = "~ article {$r['sku']} « {$label} » existant, rattaché à « {$r['service']} › {$r['sub']} » : prix conservé {$existing->price} / {$existing->unit}{$gap}";
+                }
                 if ($apply) {
-                    $existing->update(['site_service_id' => $sub->id] + $this->emptyBenchmarks($existing, $r));
+                    $existing->update(['site_service_id' => $sub->id] + ($toDefine ? ['price' => $r['price'], 'unit' => $r['unit']] : []) + $this->emptyBenchmarks($existing, $r));
                 }
                 continue;
             }

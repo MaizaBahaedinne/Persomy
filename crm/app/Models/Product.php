@@ -40,7 +40,10 @@ class Product extends Model
     {
         $locale = $this->locale($locale);
         if ($this->site_service_id && ($t = Service::translation($this->site_service_id, $locale)) && $t['title'] !== '') {
-            return $t['title'];
+            // Sous-service : « Service – Sous-service », pour qu'une ligne de devis reste explicite.
+            $parent = Service::rows()[$this->site_service_id]->parent_id ?? null;
+            $pt = $parent ? (Service::translation($parent, $locale)['title'] ?? '') : '';
+            return $pt !== '' ? $pt . ' – ' . $t['title'] : $t['title'];
         }
         return (string) ($this->{'name_' . $locale} ?: $this->name_fr ?: $this->name_en ?: $this->name_ar);
     }
