@@ -215,7 +215,7 @@ class CrmSiteContentTest extends CrmTestCase
         \App\Models\Site\Service::flush();
         $this->post(route('products.import-site'));
         $this->assertSame(2, \App\Models\Product::query()->count());
-        $this->get(route('products.index', ['service' => $web]))->assertOk()->assertSee('Sites web › E-commerce');
+        $this->get(route('products.index', ['service' => $web]))->assertOk()->assertSeeInOrder(['tree-root', 'Sites web', 'tree-leaf', 'E-commerce'], false);
         $product = \App\Models\Product::query()->where('site_service_id', $shop->id)->sole();
         $this->assertSame('Sites web – E-commerce', $product->name('fr'));
         $form = $this->get(route('products.edit', $product))->assertOk()->getContent();

@@ -25,8 +25,44 @@ class ProductController extends Controller
         $products = Product::query()->with('taxRate')
             ->when($q !== '', fn ($query) => $query->where(fn ($w) => $w->where('sku', 'like', "%{$q}%")->orWhere('name_fr', 'like', "%{$q}%")->orWhere('name_en', 'like', "%{$q}%")->orWhere('name_ar', 'like', "%{$q}%")->orWhereIn('site_service_id', $siteIds)))
             ->when($service > 0, fn ($query) => $query->whereIn('site_service_id', Service::withChildren($service)))
-            ->orderByDesc('is_active')->orderBy('name_fr')->paginate(50)->withQueryString();
-        return view('products.index', ['products' => $products, 'q' => $q, 'tree' => $tree, 'service' => $service]);
+            ->orderByDesc('is_active')->orderBy('name_fr')->get();
+        return view('products.index', ['groups' => $this->asTree($products, $tree), 'count' => $products->count(), 'q' => $q, 'tree' => $tree, 'service' => $service]);
+    }
+
+    /**
+     * Catalogue en arbre : chaque service du site (son article, puis les articles de ses sous-services, dans l'ordre
+     * du site), puis les articles sans service.
+     *
+     * @param list<array{id:int,title:string,children:list<array{id:int,title:string}>}> $tree
+     * @return list<array{title:?string,rows:list<array{product:Product,depth:int,label:?string}>}>
+     */
+    private function asTree(\Illuminate\Support\Collection $products, array $tree): array
+    {
+        $bySite = $products->whereNotNull('site_service_id')->groupBy('site_service_id');
+        $used = [];
+        $groups = [];
+        foreach ($tree as $s) {
+            $rows = [];
+            foreach ($bySite->get($s['id'], []) as $p) {
+                $rows[] = ['product' => $p, 'depth' => 0, 'label' => null];
+                $used[$p->id] = true;
+            }
+            foreach ($s['children'] as $c) {
+                foreach ($bySite->get($c['id'], []) as $p) {
+                    $rows[] = ['product' => $p, 'depth' => 1, 'label' => $c['title']];
+                    $used[$p->id] = true;
+                }
+            }
+            if ($rows !== []) {
+                // Titre de groupe seulement si le service lui-même n'a pas d'article.
+                $groups[] = ['title' => $rows[0]['depth'] === 0 ? null : $s['title'], 'rows' => $rows];
+            }
+        }
+        $others = $products->reject(fn ($p) => isset($used[$p->id]))->values();
+        if ($others->isNotEmpty()) {
+            $groups[] = ['title' => __('crm.products.without_service'), 'rows' => $others->map(fn ($p) => ['product' => $p, 'depth' => 0, 'label' => null])->all()];
+        }
+        return $groups;
     }
 
     public function create(): View

@@ -403,6 +403,8 @@ return [
         'service' => 'Service',
         'all_services' => 'Tous les services',
         'whole_service' => 'service complet',
+        'without_service' => 'Articles sans service du site',
+        'count' => '{0} Aucun article|{1} 1 article|[2,*] :n articles',
         'no_site_service' => 'Aucun (article propre au CRM)',
         'site_service_help' => 'Relié à un service du site, l’article en reprend le titre et le résumé dans les trois langues ; les textes ci-dessous ne servent alors que si le site n’a pas de traduction.',
         'texts' => 'Textes imprimés',

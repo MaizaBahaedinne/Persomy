@@ -487,3 +487,7 @@ tr.section-row th { text-align: start; background: #f6f8fc; }
 /* Sous-services (Site web › Services) */
 .sub-item { display: inline-block; margin-inline: 1rem .35rem; color: var(--muted); }
 [dir="rtl"] .sub-item { transform: scaleX(-1); }
+.tree-group + .tree-group { border-top: 2px solid var(--line-strong); }
+.tree-head th { text-align: start; font-weight: 600; color: var(--ink); background: var(--surface-2); }
+.tree-root td:first-child { font-weight: 600; }
+.tree-leaf td:first-child { padding-inline-start: 1.25rem; }
