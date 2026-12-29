@@ -62,9 +62,10 @@ return [
     */
 
     'providers' => [
+        // Comptes partagés avec le site vitrine : voir App\Auth\SiteAdminUserProvider.
         'users' => [
-            'driver' => 'eloquent',
-            'model' => env('AUTH_MODEL', User::class),
+            'driver' => 'site-admins',
+            'model' => User::class,
         ],
 
         // 'users' => [

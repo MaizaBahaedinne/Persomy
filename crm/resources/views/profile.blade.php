@@ -2,6 +2,7 @@
     <div class="cols">
         <section class="panel">
             <h2>{{ __('crm.profile.info') }}</h2>
+            <p class="help">{{ __('crm.profile.shared_help') }}</p>
             <form method="post" action="{{ route('profile.update') }}" class="stack">
                 @csrf @method('put')
                 <div class="field"><label for="name">{{ __('crm.fields.name') }}</label><input id="name" name="name" value="{{ old('name', $user->name) }}" required maxlength="120"></div>

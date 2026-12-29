@@ -32,6 +32,27 @@ return [
 
     'connections' => [
 
+        /*
+         * Tables du site vitrine (admins, site_settings, projects, services, contact_submissions…) :
+         * même base et mêmes identifiants que la connexion par défaut, mais sans le préfixe crm_.
+         */
+        'site' => [
+            'driver' => env('DB_CONNECTION', 'sqlite'),
+            'url' => env('DB_URL'),
+            'host' => env('DB_HOST', '127.0.0.1'),
+            'port' => env('DB_PORT', '3306'),
+            'database' => env('DB_DATABASE', database_path('database.sqlite')),
+            'username' => env('DB_USERNAME', 'root'),
+            'password' => env('DB_PASSWORD', ''),
+            'unix_socket' => env('DB_SOCKET', ''),
+            'charset' => env('DB_CHARSET', 'utf8mb4'),
+            'collation' => env('DB_COLLATION', 'utf8mb4_unicode_ci'),
+            'prefix' => '',
+            'strict' => true,
+            'engine' => null,
+            'foreign_key_constraints' => env('DB_FOREIGN_KEYS', true),
+        ],
+
         'sqlite' => [
             'driver' => 'sqlite',
             'url' => env('DB_URL'),

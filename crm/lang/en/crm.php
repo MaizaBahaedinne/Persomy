@@ -86,11 +86,18 @@ return [
         'company_missing' => 'Company identity incomplete (company name, tax ID).',
     ],
     'profile' => [
+        'shared_help' => 'Name and password are shared by the website and the CRM.',
         'title' => 'My profile',
         'info' => 'Information',
         'password' => 'Password',
     ],
     'users' => [
+        'site_disabled' => 'Website account disabled',
+        'grant' => 'Grant access',
+        'crm_access' => 'CRM access',
+        'shared_edit_help' => 'Name, email and password are shared by the website and the CRM: changing them here also changes them for the website.',
+        'shared_create_help' => 'This account will also be a website administration account, with full access to it.',
+        'shared_help' => 'Accounts are the website administration accounts: same email, name and password. Each account can be given CRM access and roles.',
         'new' => 'New user',
         'edit' => 'Edit user',
         'last_login' => 'Last sign-in',
@@ -144,5 +151,8 @@ return [
         'purchasing' => 'Purchasing manager',
         'marketing' => 'Marketing manager',
         'project-manager' => 'Project manager',
+    ],
+    'settings' => [
+        'from_site' => 'Taken from the website settings — edit them in the website administration.',
     ],
 ];

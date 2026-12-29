@@ -46,6 +46,7 @@ Route::middleware(['auth', 'active', '2fa'])->group(function () {
         Route::middleware('permission:users.manage')->group(function () {
             Route::resource('users', UserController::class)->except(['show', 'destroy']);
             Route::post('users/{user}/reset-2fa', [UserController::class, 'resetTwoFactor'])->name('users.reset-2fa');
+            Route::post('users/grant/{admin}', [UserController::class, 'grant'])->name('users.grant');
         });
         Route::middleware('permission:settings.manage')->group(function () {
             Route::get('settings', [SettingController::class, 'edit'])->name('settings.edit');

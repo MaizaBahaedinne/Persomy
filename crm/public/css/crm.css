@@ -55,6 +55,12 @@ fieldset.panel > legend { font-weight: 700; padding: 0 .4rem; }
 .grid-2 .span-2 { grid-column: 1 / -1; }
 .toolbar { display: flex; justify-content: flex-end; margin: 0 0 1rem; }
 
+/* Coordonnées reprises du site (lecture seule) */
+.from-site { margin-block-start: 1rem; padding: .9rem 1rem; border: 1px dashed var(--line); border-radius: 8px; background: #f8fafd; }
+.from-site dl { display: grid; grid-template-columns: max-content 1fr; gap: .35rem 1rem; margin: .5rem 0 0; }
+.from-site dt { font-weight: 600; font-size: .92rem; }
+.from-site dd { margin: 0; white-space: pre-line; }
+
 /* Formulaires */
 .field { display: flex; flex-direction: column; gap: .35rem; }
 fieldset.field { border: 0; padding: 0; margin: 0; }

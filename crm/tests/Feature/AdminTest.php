@@ -6,7 +6,10 @@ use App\Models\AuditLog;
 use App\Models\NumberSequence;
 use App\Models\Setting;
 use App\Models\TaxRate;
+use App\Models\Site\Admin;
+use App\Models\Site\SiteSetting;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use App\Support\Permissions;
 
 class AdminTest extends CrmTestCase
@@ -66,7 +69,7 @@ class AdminTest extends CrmTestCase
         $this->put(route('admin.users.update', $me), ['name' => $me->name, 'email' => $me->email, 'locale' => 'fr', 'roles' => ['admin'], 'is_active' => '1'])
             ->assertSessionHasErrors('roles');
         $this->assertTrue($me->fresh()->hasRole('super-admin'));
-        $other = User::factory()->create();
+        $other = $this->makeUser();
         $other->assignRole('super-admin');
         $this->put(route('admin.users.update', $me), ['name' => $me->name, 'email' => $me->email, 'locale' => 'fr', 'roles' => ['super-admin'], 'is_active' => '0'])
             ->assertSessionHasErrors('is_active');
@@ -76,12 +79,53 @@ class AdminTest extends CrmTestCase
     {
         $this->actingAsRole('super-admin');
         $this->post(route('admin.users.store'), [
-            'name' => 'Nouvelle', 'email' => 'nouvelle@example.test', 'locale' => 'ar', 'roles' => ['finance', 'purchasing'],
+            'name' => 'Nouvelle', 'email' => 'Nouvelle@Example.test', 'locale' => 'ar', 'roles' => ['finance', 'purchasing'],
             'password' => 'Long-password-123', 'password_confirmation' => 'Long-password-123', 'is_active' => '1',
         ])->assertSessionHasNoErrors()->assertRedirect(route('admin.users.index'));
-        $u = User::where('email', 'nouvelle@example.test')->firstOrFail();
+        $admin = Admin::findByEmail('nouvelle@example.test');
+        $this->assertNotNull($admin, 'le compte doit être créé sur le site');
+        $this->assertTrue($admin->checkPassword('Long-password-123'));
+        $u = User::where('admin_id', $admin->id)->firstOrFail();
         $this->assertTrue($u->hasAllRoles(['finance', 'purchasing']));
         $this->assertTrue($u->requiresTwoFactor());
+    }
+
+    public function test_existing_site_admin_can_be_granted_access(): void
+    {
+        $this->actingAsRole('super-admin');
+        $admin = Admin::register('existant@example.test', 'Existant', 'Correct-horse-42');
+        $this->get(route('admin.users.index'))->assertOk()->assertSee('existant@example.test');
+        $this->post(route('admin.users.grant', $admin))->assertRedirect();
+        $this->assertTrue(User::where('admin_id', $admin->id)->exists());
+    }
+
+    public function test_grant_access_command(): void
+    {
+        $admin = Admin::register('owner@example.test', 'Owner', 'Correct-horse-42');
+        $this->artisan('crm:grant-access', ['email' => 'OWNER@example.test'])->assertSuccessful();
+        $this->assertTrue(User::where('admin_id', $admin->id)->firstOrFail()->hasRole('super-admin'));
+        $this->artisan('crm:grant-access', ['email' => 'owner@example.test', '--role' => 'nope'])->assertFailed();
+        $this->artisan('crm:grant-access', ['email' => 'new@example.test'])
+            ->expectsConfirmation("Aucun compte du site pour new@example.test. Le créer (il aura aussi accès à l'administration du site) ?", 'yes')
+            ->expectsQuestion('Nom', 'Nouveau')
+            ->expectsQuestion('Mot de passe (12 caractères minimum, lettres et chiffres)', 'Correct-horse-42')
+            ->assertSuccessful();
+        $this->assertTrue(Admin::findByEmail('new@example.test')->checkPassword('Correct-horse-42'));
+    }
+
+    public function test_company_contact_comes_from_site_settings(): void
+    {
+        DB::connection('site')->table('site_settings')->insert([
+            ['setting_key' => 'contact_email', 'setting_value' => 'contact@site.test'],
+            ['setting_key' => 'address_tunis', 'setting_value' => 'Adresse Tunis test'],
+        ]);
+        SiteSetting::flush();
+        $this->assertSame('contact@site.test', Setting::get('company.email'));
+        $this->actingAsRole('super-admin');
+        $this->get(route('admin.settings.edit'))->assertOk()->assertSee('Adresse Tunis test');
+        // Le CRM n'écrit jamais dans les paramètres du site.
+        Setting::put(['company.email' => 'autre@crm.test']);
+        $this->assertSame('contact@site.test', DB::connection('site')->table('site_settings')->where('setting_key', 'contact_email')->value('setting_value'));
     }
 
     public function test_number_sequence_is_continuous_and_restarts_each_year(): void

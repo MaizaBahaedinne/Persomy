@@ -1,6 +1,7 @@
 <x-layouts.app :title="$user->exists ? __('crm.users.edit') : __('crm.users.new')">
     <form method="post" action="{{ $user->exists ? route('admin.users.update', $user) : route('admin.users.store') }}" class="panel stack narrow">
         @csrf @if ($user->exists) @method('put') @endif
+        <p class="alert warn">{{ $user->exists ? __('crm.users.shared_edit_help') : __('crm.users.shared_create_help') }}</p>
         <div class="field"><label for="name">{{ __('crm.fields.name') }}</label><input id="name" name="name" value="{{ old('name', $user->name) }}" required maxlength="120"></div>
         <div class="field"><label for="email">{{ __('crm.fields.email') }}</label><input id="email" name="email" type="email" dir="ltr" value="{{ old('email', $user->email) }}" required maxlength="150"></div>
         <div class="field"><label for="locale">{{ __('crm.fields.locale') }}</label>
@@ -16,7 +17,7 @@
         </fieldset>
         <div class="field"><label for="password">{{ $user->exists ? __('crm.users.new_password_optional') : __('crm.fields.password') }}</label><input id="password" name="password" type="password" autocomplete="new-password" @required(!$user->exists)><p class="help">{{ __('crm.password.rules') }}</p></div>
         <div class="field"><label for="password_confirmation">{{ __('crm.fields.password_confirmation') }}</label><input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password"></div>
-        <div class="check"><input type="hidden" name="is_active" value="0"><input id="is_active" name="is_active" type="checkbox" value="1" @checked(old('is_active', $user->is_active))><label for="is_active">{{ __('crm.fields.active') }}</label></div>
+        <div class="check"><input type="hidden" name="is_active" value="0"><input id="is_active" name="is_active" type="checkbox" value="1" @checked(old('is_active', $user->is_active))><label for="is_active">{{ __('crm.users.crm_access') }}</label></div>
         <p><button class="btn primary" type="submit">{{ __('crm.save') }}</button> <a class="btn" href="{{ route('admin.users.index') }}">{{ __('crm.cancel') }}</a></p>
     </form>
     @if ($user->exists && $user->hasTwoFactorEnabled())

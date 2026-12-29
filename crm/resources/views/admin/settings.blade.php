@@ -26,6 +26,14 @@
                 @endforeach
                 </div>
                 @if ($group === 'company')
+                    <div class="from-site">
+                        <p class="help">{{ __('crm.settings.from_site') }}</p>
+                        <dl>
+                            @foreach (\App\Support\SettingsSchema::FROM_SITE as $key => $siteKey)
+                                <dt>{{ __('settings.' . $key) }}</dt><dd>{{ $values[$key] ?? '—' }}</dd>
+                            @endforeach
+                        </dl>
+                    </div>
                     <div class="field">
                         <label for="logo">{{ __('settings.logo') }}</label>
                         @if ($logo)<p class="help">{{ __('settings.logo_current') }}</p>@endif

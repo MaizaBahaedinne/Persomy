@@ -7,12 +7,12 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
-/** Un compte désactivé pendant sa session est déconnecté immédiatement. */
+/** Un compte désactivé pendant sa session (accès CRM ou compte du site) est déconnecté immédiatement. */
 class EnsureActive
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if ($request->user() !== null && !$request->user()->is_active) {
+        if ($request->user() !== null && !$request->user()->canSignIn()) {
             Auth::logout();
             $request->session()->invalidate();
             return redirect()->route('login')->withErrors(['email' => __('crm.account_disabled')]);

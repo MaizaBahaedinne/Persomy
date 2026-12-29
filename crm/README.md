@@ -11,11 +11,16 @@ Laravel 13, PHP 8.3+, MySQL. Pas de build front : `public/css/crm.css` et `publi
 ```bash
 composer install
 cp .env.example .env && php artisan key:generate
-# base locale : DB_CONNECTION=sqlite dans .env
+# base locale : DB_CONNECTION=sqlite dans .env, avec une copie minimale des tables du site
 php artisan migrate --seed
-php artisan crm:create-admin
+php artisan crm:dev-site-tables
+php artisan crm:grant-access vous@example.com
 php artisan serve
 php artisan test
 ```
+
+Le CRM partage la base du site vitrine : ses tables sont préfixées `crm_`, et il lit les tables du site
+par la connexion `site` (sans préfixe). Les comptes sont ceux de l'administration du site (table `admins`) :
+même e-mail, même nom, même mot de passe ; le CRM n'ajoute que les rôles, la langue et la double authentification.
 
 Les textes de l'interface sont dans `lang/{fr,en,ar}/` (mêmes clés dans les trois langues).

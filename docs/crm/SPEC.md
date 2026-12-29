@@ -79,8 +79,28 @@ L : lecture · E : écriture · V : validation · — : aucun accès
 
 ## 4. Modèle de données (phases 0 à 2)
 
+Toutes les tables ci-dessous sont préfixées `crm_` dans la base commune.
+
+### Données partagées avec le site vitrine (décision du 29/12/2026)
+
+Le CRM réutilise directement les données du site au lieu d'en tenir une copie :
+
+| Données du site | Usage dans le CRM | Écrit par le CRM ? |
+|---|---|---|
+| `admins` | **Comptes** : connexion au CRM avec le même e-mail et le même mot de passe que l'administration du site. `crm_users` ne garde que l'accès CRM, les rôles, la langue et la 2FA | Oui : création d'un compte, nom, e-mail, mot de passe (hash `password_hash()` lisible par le site) |
+| `site_settings` | **Coordonnées société** : e-mail (`contact_email`), téléphone (`contact_phone`), adresse légale (`address_tunis`) sur les devis et factures | Non : modifiées dans l'administration du site |
+| `projects`, `project_translations` | **Projets** : chaque projet du CRM est une ligne `projects` du site (titre FR/EN/AR, client, logo, site web). `crm_projects` (clé `project_id`) ajoute client CRM, tâches, avancement, budget, temps | Oui, uniquement pour créer un projet (statut `draft`, donc invisible en ligne) et mettre à jour titre / client. La publication sur le site reste une décision prise dans l'administration du site |
+| `projects.client_name`, `projects.client_logo` | **Clients** : la liste des clients du CRM est initialisée à partir des clients des projets ; le logo du site est réutilisé. `crm_companies` ajoute les données légales et commerciales (matricule fiscal, adresse de facturation, conditions de paiement…) | Le nom et le logo du client d'un projet restent synchronisés avec la société liée |
+| `services`, `service_translations` | **Catalogue** : un article de type service peut être rattaché à un service du site, dont il reprend le titre et le résumé FR/EN/AR. `crm_products` ajoute prix, unité, TVA | Non : services modifiés dans l'administration du site |
+| `contact_submissions` | **Prospects** : chaque demande du formulaire devient un prospect (`crm_leads.submission_id`) | Non |
+
+Conséquences :
+- Le site n'a pas de rôle restreint : tout compte créé depuis le CRM a aussi un accès complet à l'administration du site.
+- Les tests et le développement local recréent une copie minimale de ces tables (`App\Support\SiteSchema`, `php artisan crm:dev-site-tables`).
+- Toute évolution du schéma de ces tables côté site doit être vérifiée contre le CRM.
+
 ### Socle
-- `users` (nom, e-mail, mot de passe, langue, 2FA, actif, dernière connexion)
+- `users` (compte du site `admin_id`, langue, 2FA, accès CRM actif, dernière connexion) — nom, e-mail et mot de passe : table `admins` du site
 - `roles`, `permissions`, tables de liaison (spatie)
 - `settings` (clé / valeur, typées) — identité légale, coordonnées, IBAN/BIC, logo, pays, devise de base,
   mentions légales des documents, conditions de paiement par défaut, seuils de validation, préfixes et

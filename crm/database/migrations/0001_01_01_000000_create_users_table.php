@@ -13,10 +13,8 @@ return new class extends Migration
     {
         Schema::create('users', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
-            $table->string('email')->unique();
-            $table->timestamp('email_verified_at')->nullable();
-            $table->string('password');
+            // Compte du site (table `admins`, sans préfixe) : nom, e-mail et mot de passe y sont gérés.
+            $table->unsignedInteger('admin_id')->unique();
             $table->string('locale', 5)->default('fr');
             $table->boolean('is_active')->default(true);
             // Double authentification (TOTP) : secret et codes de secours chiffrés par l'application.

@@ -8,18 +8,26 @@ namespace App\Support;
  */
 final class SettingsSchema
 {
+    /**
+     * Coordonnées reprises des paramètres du site vitrine (table site_settings) : une seule saisie,
+     * dans l'administration du site. Clé CRM => clé du site. La société étant tunisienne, l'adresse
+     * légale est celle de Tunis.
+     */
+    public const FROM_SITE = [
+        'company.address' => 'address_tunis',
+        'company.phone' => 'contact_phone',
+        'company.email' => 'contact_email',
+    ];
+
     public const GROUPS = [
         'company' => [
             'company.name' => ['text', ['nullable', 'string', 'max:150']],
             'company.legal_form' => ['text', ['nullable', 'string', 'max:80']],
             'company.tax_id' => ['text', ['nullable', 'string', 'max:40']],
             'company.trade_register' => ['text', ['nullable', 'string', 'max:60']],
-            'company.address' => ['textarea', ['nullable', 'string', 'max:300']],
             'company.city' => ['text', ['nullable', 'string', 'max:80']],
             'company.postal_code' => ['text', ['nullable', 'string', 'max:20']],
             'company.country' => ['text', ['nullable', 'string', 'size:2']],
-            'company.phone' => ['text', ['nullable', 'string', 'max:40']],
-            'company.email' => ['email', ['nullable', 'email', 'max:150']],
             'company.website' => ['url', ['nullable', 'url:https', 'max:150']],
         ],
         'bank' => [

@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Site\SiteSetting;
+use App\Support\SettingsSchema;
 use Illuminate\Support\Facades\Cache;
 
 /** Paramètres de la société (clé / valeur), mis en cache. Toute modification est journalisée. */
@@ -15,15 +17,19 @@ class Setting extends Model
 
     private const CACHE_KEY = 'crm.settings';
 
-    /** @return array<string,string|null> */
+    /** Paramètres du CRM, plus les coordonnées lues en direct dans les paramètres du site. @return array<string,string|null> */
     public static function allValues(): array
     {
-        return Cache::rememberForever(self::CACHE_KEY, fn () => static::query()->pluck('value', 'key')->all());
+        $values = Cache::rememberForever(self::CACHE_KEY, fn () => static::query()->pluck('value', 'key')->all());
+        foreach (SettingsSchema::FROM_SITE as $key => $siteKey) {
+            $values[$key] = SiteSetting::get($siteKey);
+        }
+        return $values;
     }
 
     public static function get(string $key, ?string $default = null): ?string
     {
-        $value = static::allValues()[$key] ?? null;
+        $value = isset(SettingsSchema::FROM_SITE[$key]) ? SiteSetting::get(SettingsSchema::FROM_SITE[$key]) : (static::allValues()[$key] ?? null);
         return $value === null || $value === '' ? $default : $value;
     }
 
@@ -34,6 +40,9 @@ class Setting extends Model
         $old = [];
         $new = [];
         foreach ($values as $key => $value) {
+            if (isset(SettingsSchema::FROM_SITE[$key])) {
+                continue; // jamais écrit par le CRM
+            }
             $value = $value === null ? null : (string) $value;
             if (($current[$key] ?? null) === $value) {
                 continue;

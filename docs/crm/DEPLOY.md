@@ -67,7 +67,7 @@ Puis :
 ```bash
 chmod 640 .env
 sudo -u "$U" php artisan migrate --force --seed
-sudo -u "$U" php artisan crm:create-admin        # demande nom, e-mail et mot de passe (saisie masquée)
+sudo -u "$U" php artisan crm:grant-access vous@example.com   # e-mail de votre compte admin du site
 sudo -u "$U" php artisan config:cache
 sudo -u "$U" php artisan route:cache
 sudo -u "$U" php artisan view:cache
@@ -75,12 +75,19 @@ sudo -u "$U" php artisan view:cache
 
 `--seed` crée les rôles, les devises (TND, EUR, USD), les taux de TVA **proposés** et la numérotation. Il ne crée aucun utilisateur.
 
+`crm:grant-access` donne le rôle super admin à votre compte d'administration du site : on se connecte au CRM
+avec **le même e-mail et le même mot de passe** que sur `www.persomy.com/admin`. Si le compte n'existe pas,
+la commande propose de le créer (nom et mot de passe demandés, saisie masquée).
+
 ## 4. Premier accès
 
 1. Ouvrir `https://crm.persomy.com`, se connecter avec le compte créé.
 2. Activer la double authentification (obligatoire pour super admin, admin et finance) et **conserver les codes de secours**.
-3. Administration → Paramètres : raison sociale, matricule fiscal, RNE, adresse, banque (RIB/IBAN).
-4. Administration → Utilisateurs : créer le second compte avec ses rôles.
+3. Administration → Paramètres : raison sociale, matricule fiscal, RNE, banque (RIB/IBAN).
+   L'adresse (Tunis), le téléphone et l'e-mail sont repris des paramètres du site : les modifier dans l'administration du site.
+4. Administration → Utilisateurs : la liste reprend les comptes du site. Donner l'accès au CRM et les rôles
+   au second compte, ou en créer un (il aura aussi accès à l'administration du site : le site n'a pas de rôle restreint).
+   Un changement de nom, d'e-mail ou de mot de passe fait dans le CRM vaut aussi pour le site, et inversement.
 5. Administration → Numérotation : si des factures ont déjà été émises cette année hors CRM, fixer le prochain numéro (il ne pourra plus redescendre).
 
 **Fiscalité** : les taux 19 / 13 / 7 / exonéré et le droit de timbre à 1,000 TND sont des valeurs par défaut à faire valider par un expert-comptable. Tant que la case « Paramètres fiscaux validés » n'est pas cochée, le tableau de bord affiche un avertissement.

@@ -86,11 +86,18 @@ return [
         'company_missing' => 'Identité de la société incomplète (raison sociale, matricule fiscal).',
     ],
     'profile' => [
+        'shared_help' => 'Nom et mot de passe communs au site et au CRM.',
         'title' => 'Mon profil',
         'info' => 'Informations',
         'password' => 'Mot de passe',
     ],
     'users' => [
+        'site_disabled' => 'Compte du site désactivé',
+        'grant' => 'Donner l’accès',
+        'crm_access' => 'Accès au CRM',
+        'shared_edit_help' => 'Le nom, l’e-mail et le mot de passe sont communs au site et au CRM : les modifier ici les modifie aussi pour le site.',
+        'shared_create_help' => 'Ce compte sera aussi un compte d’administration du site, avec un accès complet à celui-ci.',
+        'shared_help' => 'Les comptes sont ceux de l’administration du site : même e-mail, même nom et même mot de passe. Chaque compte peut recevoir un accès au CRM et des rôles.',
         'new' => 'Nouvel utilisateur',
         'edit' => 'Modifier l’utilisateur',
         'last_login' => 'Dernière connexion',
@@ -144,5 +151,8 @@ return [
         'purchasing' => 'Responsable achats',
         'marketing' => 'Responsable marketing',
         'project-manager' => 'Chef de projet',
+    ],
+    'settings' => [
+        'from_site' => 'Repris des paramètres du site vitrine — à modifier dans l’administration du site.',
     ],
 ];
