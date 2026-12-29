@@ -4,7 +4,7 @@
         <p class="head-meta">
             @include('recurring.status')
             <a href="{{ route('companies.show', $model->company) }}">{{ $model->company->name }}</a>
-            @if ($model->title)<span class="muted">· {{ $model->title }}</span>@endif
+            @if ($model->title)<span class="muted">· {{ strtr($model->title, $preview) }}</span>@endif
         </p>
         <div class="actions">
             <a class="btn" href="{{ route('recurring.edit', $model) }}">{{ __('crm.edit') }}</a>
@@ -39,12 +39,13 @@
         </section>
         <section class="panel">
             <h2>{{ __('crm.quotes.lines') }}</h2>
+            @if ($model->is_active)<p class="help">{{ __('crm.recurring.preview_help') }}</p>@endif
             <ul class="plain-list">
                 @foreach ($model->lines as $line)
                     @if (($line['kind'] ?? 'item') === 'section')
                         <li><strong>{{ $line['description'] }}</strong></li>
                     @else
-                        <li>{{ \Illuminate\Support\Str::limit(strtok($line['description'], "\n"), 80) }} · <span dir="ltr">{{ rtrim(rtrim((string) $line['quantity'], '0'), '.') }} × {{ $m($line['unit_price']) }}</span></li>
+                        <li>{{ \Illuminate\Support\Str::limit(strtok(strtr($line['description'], $preview), "\n"), 80) }} · <span dir="ltr">{{ rtrim(rtrim((string) $line['quantity'], '0'), '.') }} × {{ $m($line['unit_price']) }}</span></li>
                     @endif
                 @endforeach
             </ul>

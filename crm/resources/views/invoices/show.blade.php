@@ -43,6 +43,11 @@
                 @unless ($invoice->isCreditNote())<dt>{{ __('crm.invoices.due_date') }}</dt><dd>{{ $invoice->due_date?->format('d/m/Y') ?? __('crm.invoices.due_at_issue') }}</dd>@endunless
                 @if ($invoice->quote)<dt>{{ __('crm.quotes.quote') }}</dt><dd><a href="{{ route('quotes.show', $invoice->quote) }}" dir="ltr">{{ $invoice->quote->reference() }}</a></dd>@endif
                 @if ($invoice->original)<dt>{{ __('crm.invoices.credit_for') }}</dt><dd><a href="{{ route('invoices.show', $invoice->original) }}" dir="ltr">{{ $invoice->original->reference() }}</a></dd>@endif
+                @if ($invoice->recurring)<dt>{{ __('crm.nav.recurring') }}</dt><dd>@can('recurring.manage')<a href="{{ route('recurring.show', $invoice->recurring) }}">{{ $invoice->recurring->frequencyLabel() }}</a>@else{{ $invoice->recurring->frequencyLabel() }}@endcan</dd>@endif
+                @if ($invoice->reminders->isNotEmpty())
+                    <dt>{{ __('crm.nav.reminders') }}</dt>
+                    <dd>@foreach ($invoice->reminders as $r){{ __('documents.reminder.titles.' . min($r->level, 3)) }} · {{ __($r->status === 'pending' ? 'crm.reminders.to_send' : 'crm.reminders.statuses.' . ($r->status === 'sent' ? $r->channel : 'skipped')) }}@unless ($loop->last)<br>@endunless @endforeach</dd>
+                @endif
                 <dt>{{ __('crm.quotes.created_by') }}</dt><dd>{{ $invoice->creator?->name ?? '—' }}</dd>
                 @if ($invoice->issued_at)
                     <dt>{{ __('crm.invoices.issued_by') }}</dt><dd>{{ $invoice->issuer?->name }} · {{ $invoice->issued_at->format('d/m/Y H:i') }}</dd>

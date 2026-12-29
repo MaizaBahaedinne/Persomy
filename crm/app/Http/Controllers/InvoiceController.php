@@ -74,7 +74,7 @@ class InvoiceController extends Controller
 
     public function show(Invoice $invoice): View
     {
-        $invoice->load(['lines', 'company', 'contact', 'quote', 'original', 'creditNotes', 'payments.creator.admin', 'creator.admin', 'issuer.admin']);
+        $invoice->load(['lines', 'company', 'contact', 'quote', 'original', 'creditNotes', 'payments.creator.admin', 'creator.admin', 'issuer.admin', 'recurring', 'reminders']);
         return view('invoices.show', [
             'invoice' => $invoice,
             'methods' => Payment::METHODS,

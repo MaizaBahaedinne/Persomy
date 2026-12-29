@@ -292,7 +292,24 @@ coché et que le nom et le matricule fiscal de la société ne sont pas renseign
 de timbre (montant, application aux acomptes, non-application aux factures en devise et aux avoirs), taux de
 retenue, mention de l'arrêté en toutes lettres (non imprimée aujourd'hui), facture électronique TTN.
 
-Reste de la phase 2 : **2c** factures périodiques (créées en brouillon), relances, export comptable CSV.
+### Phase 2c — factures périodiques, relances, export comptable, livré le 29/12/2026
+
+Livré : modèles de factures périodiques (mensuelle, trimestrielle, semestrielle, annuelle ou tous les N jours / mois ;
+date de fin ou nombre de factures facultatifs ; pause / reprise), calendrier ancré sur la première échéance (un
+départ le 31 donne le 28 février puis le 31 mars), `{period}` et `{month}` remplacés dans l'objet, les notes et les
+désignations ; chaque matin à 6 h, le planificateur crée un **brouillon** par échéance arrivée (échéances manquées
+rattrapées) et prévient par e-mail les utilisateurs qui émettent les factures ; rien n'est émis ni envoyé au client.
+Relances : scénario en jours de retard après l'échéance (paramètre, 7, 15, 30 par défaut), préparées chaque matin
+à 8 h ; une relance non envoyée est remplacée par le niveau atteint ; celles des factures réglées entre-temps sont
+retirées ; lettre de relance PDF FR/EN/AR (3 niveaux de ton, aucune pénalité mentionnée), envoi par e-mail avec la
+lettre et la facture archivée en pièces jointes, ou « faite hors du CRM » / « ignorée » ; envoi automatique en option
+(désactivé par défaut). Export comptable CSV (point-virgule, virgule décimale, UTF-8 avec BOM) : journal des ventes
+(pièces émises, une ligne par taux de TVA, avoirs en négatif) et journal des encaissements (avec retenue et n° de
+certificat).
+
+Tant que le SMTP n'est pas configuré, aucun e-mail ne part : la page Relances le signale et propose la lettre PDF à
+envoyer soi-même. Les textes des relances sont à faire relire (et validés par l'expert-comptable s'il souhaite des
+mentions de pénalités de retard).
 
 ## 11. Points ouverts
 

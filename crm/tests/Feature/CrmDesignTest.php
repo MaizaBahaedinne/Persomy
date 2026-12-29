@@ -15,7 +15,8 @@ class CrmDesignTest extends CrmTestCase
         $this->get(route('brand.asset', ['file' => 'app.css']))->assertNotFound();
         $this->get('/brand/assets/..%2F..%2F.env')->assertNotFound();
         // Les écrans de connexion affichent le logo du site.
-        $this->get(route('login'))->assertOk()->assertSee('/brand/assets/logo.webp', false);
+        $this->get(route('login'))->assertOk()->assertSee('/brand/assets/logo.webp', false)
+            ->assertSee('class="made-with"', false)->assertSee('https://www.persomy.com/fr/', false);
     }
 
     public function test_brand_guide_page_lists_logos_colors_and_fonts(): void
