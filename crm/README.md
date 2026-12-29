@@ -11,6 +11,7 @@ Laravel 13, PHP 8.3+, MySQL. Pas de build front : `public/css/crm.css` et `publi
 ```bash
 composer install
 cp .env.example .env && php artisan key:generate
+# en local : APP_ENV=local et APP_DEBUG=true dans .env (le modèle est réglé pour la production)
 # base locale : DB_CONNECTION=sqlite dans .env, avec une copie minimale des tables du site
 php artisan migrate --seed
 php artisan crm:dev-site-tables
