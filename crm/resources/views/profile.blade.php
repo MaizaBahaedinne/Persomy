@@ -22,7 +22,7 @@
                 <button class="btn primary" type="submit">{{ __('crm.save') }}</button>
             </form>
         </section>
-        <section class="panel">
+        <section class="panel" id="security">
             <h2>{{ __('crm.2fa.title') }}</h2>
             <p>{{ $user->hasTwoFactorEnabled() ? __('crm.2fa.status_on') : __('crm.2fa.status_off') }}</p>
             @unless ($user->hasTwoFactorEnabled())<a class="btn" href="{{ route('two-factor.setup') }}">{{ __('crm.2fa.enable') }}</a>@endunless

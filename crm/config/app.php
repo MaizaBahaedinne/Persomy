@@ -57,6 +57,9 @@ return [
     // Site vitrine : logos des clients (uploads/clients/…) et liens vers son administration.
     'site_url' => rtrim((string) env('SITE_URL', 'https://www.persomy.com'), '/'),
 
+    // Dossier public du site vitrine (même dépôt) : logos et polices de la marque, servis par le CRM.
+    'site_public_path' => env('SITE_PUBLIC_PATH', dirname(__DIR__, 2) . '/public'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

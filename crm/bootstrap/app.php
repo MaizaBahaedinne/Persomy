@@ -16,6 +16,8 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\SetLocale::class,
             \App\Http\Middleware\SecurityHeaders::class,
         ]);
+        // Préférence d'affichage lue par le script (menu replié) : pas de chiffrement.
+        $middleware->encryptCookies(except: [\App\Http\Controllers\Prefs\SidebarController::COOKIE]);
         $middleware->alias([
             'active' => \App\Http\Middleware\EnsureActive::class,
             '2fa' => \App\Http\Middleware\EnsureTwoFactor::class,

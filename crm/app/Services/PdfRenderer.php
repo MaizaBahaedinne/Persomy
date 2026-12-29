@@ -43,7 +43,7 @@ class PdfRenderer
         }
         $mpdf = new Mpdf([
             'mode' => 'utf-8', 'format' => 'A4', 'tempDir' => $tmp,
-            'margin_left' => 15, 'margin_right' => 15, 'margin_top' => 15, 'margin_bottom' => 22,
+            'margin_left' => 14, 'margin_right' => 14, 'margin_top' => 12, 'margin_bottom' => 24, 'margin_footer' => 8,
             'default_font' => 'dejavusans', 'autoScriptToLang' => true, 'autoLangToFont' => true,
         ]);
         $mpdf->SetTitle($title);
@@ -63,7 +63,8 @@ class PdfRenderer
     private function companyBlock(): array
     {
         $logo = Setting::get('company.logo');
-        $logoPath = $logo && Storage::disk('local')->exists($logo) ? Storage::disk('local')->path($logo) : null;
+        // Logo déposé dans les paramètres du CRM, sinon logo du site vitrine.
+        $logoPath = $logo && Storage::disk('local')->exists($logo) ? Storage::disk('local')->path($logo) : $this->sitePng('logo.webp');
         return [
             'name' => Setting::get('company.name'),
             'legal_form' => Setting::get('company.legal_form'),
@@ -80,6 +81,32 @@ class PdfRenderer
             'bic' => Setting::get('bank.bic'),
             'logo' => $logoPath,
             'footer' => Setting::get('documents.footer_' . app()->getLocale()),
+            // Logo blanc du site pour le bandeau violet ; un logo déposé dans les paramètres est posé sur une pastille claire.
+            'logo_light' => $logo && Storage::disk('local')->exists($logo) ? null : $this->sitePng('logo-light.webp'),
         ];
+    }
+
+    /** Image du site en PNG (mPDF rend la transparence WebP en noir), mise en cache tant que le fichier du site ne change pas. */
+    private function sitePng(string $file): ?string
+    {
+        $src = \App\Http\Controllers\BrandAssetController::path($file);
+        if ($src === null || !function_exists('imagecreatefromwebp')) {
+            return null;
+        }
+        $png = storage_path('framework/mpdf/site-' . pathinfo($file, PATHINFO_FILENAME) . '.png');
+        if (!is_file($png) || filemtime($png) < filemtime($src)) {
+            if (!is_dir(dirname($png))) {
+                mkdir(dirname($png), 0775, true);
+            }
+            $img = @imagecreatefromwebp($src);
+            if ($img === false) {
+                return null;
+            }
+            imagealphablending($img, false);
+            imagesavealpha($img, true);
+            imagepng($img, $png);
+            imagedestroy($img);
+        }
+        return $png;
     }
 }

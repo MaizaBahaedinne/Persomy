@@ -6,6 +6,8 @@ return [
     'date' => 'التاريخ',
     'valid_until' => 'صالح إلى غاية',
     'client' => 'العميل',
+    'issuer' => 'المُصدِر',
+    'currency' => 'العملة',
     'subject' => 'الموضوع',
     'description' => 'البيان',
     'quantity' => 'الكمية',

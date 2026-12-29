@@ -7,13 +7,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <title>{{ $title ? $title . ' · ' : '' }}{{ __('crm.portal.title') }} · Persomy</title>
-    <link rel="stylesheet" href="{{ asset('css/crm.css') }}?v=3">
-    <script src="{{ asset('js/crm.js') }}?v=3" defer></script>
+    @include('partials.head-brand')
 </head>
 <body class="portal">
 <a class="skip" href="#main">{{ __('crm.skip') }}</a>
 <header class="portal-top">
-    <a class="brand" href="{{ route('portal.home') }}"><span class="brand-mark">P</span> Persomy <small>{{ __('crm.portal.title') }}</small></a>
+    @php($logo = \App\Http\Controllers\BrandAssetController::url('logo-light.webp'))
+    <a class="portal-brand" href="{{ route('portal.home') }}">@if ($logo)<img src="{{ $logo }}" alt="Persomy" width="140" height="39">@else<strong>Persomy</strong>@endif <span class="side-tag">{{ __('crm.portal.title') }}</span></a>
     <nav aria-label="{{ __('crm.nav.main') }}" class="portal-nav">
         <a href="{{ route('portal.home') }}" @if (request()->routeIs('portal.home')) aria-current="page" @endif>{{ __('crm.portal.home') }}</a>
         <a href="{{ route('portal.quotes') }}" @if (request()->routeIs('portal.quotes*')) aria-current="page" @endif>{{ __('crm.portal.quotes') }}</a>

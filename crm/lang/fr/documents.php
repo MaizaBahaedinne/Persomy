@@ -6,6 +6,8 @@ return [
     'date' => 'Date',
     'valid_until' => 'Valable jusqu’au',
     'client' => 'Client',
+    'issuer' => 'Émetteur',
+    'currency' => 'Devise',
     'subject' => 'Objet',
     'description' => 'Désignation',
     'quantity' => 'Qté',

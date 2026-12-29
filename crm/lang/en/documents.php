@@ -6,6 +6,8 @@ return [
     'date' => 'Date',
     'valid_until' => 'Valid until',
     'client' => 'Client',
+    'issuer' => 'From',
+    'currency' => 'Currency',
     'subject' => 'Subject',
     'description' => 'Description',
     'quantity' => 'Qty',

@@ -1,0 +1,67 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Event;
+use App\Models\Invoice;
+use App\Models\Lead;
+use App\Models\PipelineStage;
+use App\Models\Quote;
+use App\Models\Setting;
+use App\Models\User;
+use Illuminate\Support\Carbon;
+
+/**
+ * Éléments « à traiter » de la cloche de la barre du haut, calculés à chaque page selon les droits de
+ * l'utilisateur (pas de table : rien à marquer comme lu, l'élément disparaît une fois traité).
+ */
+final class Notifications
+{
+    /** @return list<array{icon:string,text:string,url:string,tone:string,at:?Carbon}> */
+    public static function for(User $user): array
+    {
+        $items = [];
+
+        if ($user->can('leads.view') && ($first = PipelineStage::firstOpen())) {
+            $n = Lead::query()->where('stage_id', $first->id)->count();
+            if ($n > 0) {
+                $items[] = ['icon' => 'leads', 'text' => trans_choice('crm.notifications.new_leads', $n, ['n' => $n]), 'url' => route('leads.index'), 'tone' => 'info', 'at' => null];
+            }
+        }
+        if ($user->can('quotes.approve')) {
+            $n = Quote::query()->where('status', 'pending')->count();
+            if ($n > 0) {
+                $items[] = ['icon' => 'quotes', 'text' => trans_choice('crm.notifications.quotes_pending', $n, ['n' => $n]), 'url' => route('quotes.index', ['status' => 'pending']), 'tone' => 'warn', 'at' => null];
+            }
+        }
+        if ($user->can('quotes.view')) {
+            $decided = Quote::query()->with('company:id,name')->whereIn('status', ['accepted', 'refused'])
+                ->where('decided_at', '>=', now()->subDays(7))->latest('decided_at')->limit(5)->get();
+            foreach ($decided as $q) {
+                $items[] = [
+                    'icon' => $q->status === 'accepted' ? 'check' : 'alert',
+                    'text' => __('crm.notifications.quote_' . $q->status, ['ref' => $q->reference(), 'client' => $q->company?->name]),
+                    'url' => route('quotes.show', $q), 'tone' => $q->status === 'accepted' ? 'ok' : 'err', 'at' => $q->decided_at,
+                ];
+            }
+        }
+        if ($user->can('invoices.view')) {
+            $n = Invoice::query()->whereIn('status', ['issued', 'partial'])->where('type', '!=', 'credit_note')
+                ->where('due_date', '<', today()->toDateString())->count();
+            if ($n > 0) {
+                $items[] = ['icon' => 'invoices', 'text' => trans_choice('crm.notifications.invoices_overdue', $n, ['n' => $n]), 'url' => route('invoices.index', ['status' => 'overdue']), 'tone' => 'err', 'at' => null];
+            }
+        }
+        if ($user->can('calendar.use')) {
+            $n = Event::query()->where('user_id', $user->id)->whereBetween('starts_at', [today(), today()->endOfDay()])->count();
+            if ($n > 0) {
+                $items[] = ['icon' => 'calendar', 'text' => trans_choice('crm.notifications.events_today', $n, ['n' => $n]), 'url' => route('calendar.index'), 'tone' => 'info', 'at' => null];
+            }
+        }
+        if ($user->can('settings.manage') && Setting::get('fiscal.validated') !== '1') {
+            $items[] = ['icon' => 'settings', 'text' => __('crm.notifications.fiscal'), 'url' => route('admin.settings.edit'), 'tone' => 'warn', 'at' => null];
+        }
+
+        return $items;
+    }
+}

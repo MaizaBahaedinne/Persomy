@@ -10,20 +10,66 @@
     document.querySelectorAll('input[data-select]').forEach(function (input) {
         input.addEventListener('focus', function () { input.select(); });
     });
-    // Menu latéral sur mobile.
-    document.querySelectorAll('[data-menu]').forEach(function (btn) {
-        var side = document.getElementById(btn.getAttribute('aria-controls'));
-        if (!side) return;
-        btn.addEventListener('click', function () {
-            var open = side.classList.toggle('open');
-            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-        });
-        document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape' && side.classList.contains('open')) {
-                side.classList.remove('open');
-                btn.setAttribute('aria-expanded', 'false');
-                btn.focus();
+    // Menu latéral : replié en rail d'icônes (écran large, mémorisé dans un cookie) ou panneau glissant (écran étroit).
+    var body = document.body;
+    var narrow = window.matchMedia('(max-width: 960px)');
+    var backdrop = document.querySelector('[data-side-close]');
+    function setMobileOpen(open, btn) {
+        body.classList.toggle('side-open', open);
+        if (backdrop) backdrop.hidden = !open;
+        if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    document.querySelectorAll('[data-side-toggle]').forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+            e.preventDefault();
+            if (narrow.matches) {
+                setMobileOpen(!body.classList.contains('side-open'), btn);
+                return;
             }
+            var collapsed = body.classList.toggle('side-collapsed');
+            btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+            document.cookie = 'crm_sidebar=' + (collapsed ? 'collapsed' : 'open') + '; path=/; max-age=31536000; samesite=lax' + (location.protocol === 'https:' ? '; secure' : '');
+        });
+        narrow.addEventListener('change', function () {
+            setMobileOpen(false);
+            btn.setAttribute('aria-expanded', narrow.matches ? 'false' : (body.classList.contains('side-collapsed') ? 'false' : 'true'));
+        });
+        if (narrow.matches) btn.setAttribute('aria-expanded', 'false');
+    });
+    if (backdrop) backdrop.addEventListener('click', function () { setMobileOpen(false, document.querySelector('[data-side-toggle]')); });
+
+    // Menus déroulants (details) : un seul ouvert, fermeture au clic extérieur et avec Échap.
+    var dropdowns = Array.prototype.slice.call(document.querySelectorAll('details[data-dropdown]'));
+    dropdowns.forEach(function (d) {
+        d.addEventListener('toggle', function () {
+            if (d.open) dropdowns.forEach(function (o) { if (o !== d) o.open = false; });
+        });
+    });
+    document.addEventListener('click', function (e) {
+        dropdowns.forEach(function (d) { if (d.open && !d.contains(e.target)) d.open = false; });
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        dropdowns.forEach(function (d) {
+            if (d.open) { d.open = false; var s = d.querySelector('summary'); if (s) s.focus(); }
+        });
+        if (body.classList.contains('side-open')) {
+            var t = document.querySelector('[data-side-toggle]');
+            setMobileOpen(false, t);
+            if (t) t.focus();
+        }
+    });
+
+    // Copie d'une valeur (codes couleur de la charte).
+    var copyStatus = document.querySelector('[data-copy-status]');
+    document.querySelectorAll('[data-copy]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            if (!navigator.clipboard) return;
+            navigator.clipboard.writeText(btn.getAttribute('data-copy')).then(function () {
+                btn.classList.add('copied');
+                if (copyStatus) copyStatus.textContent = copyStatus.getAttribute('data-copied') + ' ' + btn.getAttribute('data-copy');
+                setTimeout(function () { btn.classList.remove('copied'); }, 1400);
+            });
         });
     });
     // Confirmation avant les actions sensibles : <form data-confirm="Message">.

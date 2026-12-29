@@ -1,4 +1,39 @@
-@php($rtl = app()->getLocale() === 'ar')
+@php
+    $rtl = app()->getLocale() === 'ar';
+    $user = auth()->user();
+    $collapsed = request()->cookie(\App\Http\Controllers\Prefs\SidebarController::COOKIE) === 'collapsed';
+    $logoLight = \App\Http\Controllers\BrandAssetController::url('logo-light.webp');
+    $logoIcon = \App\Http\Controllers\BrandAssetController::url('icon-192.png');
+    $notifications = \App\Services\Notifications::for($user);
+    $initials = collect(preg_split('/\s+/u', trim((string) $user->name)) ?: [])->filter()->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->join('') ?: '?';
+    // Menu : [route, motif de route actif, permission(s), icône, libellé]
+    $sections = [
+        null => [
+            ['dashboard', 'dashboard', null, 'dashboard', 'crm.nav.dashboard'],
+        ],
+        'crm.nav.crm' => [
+            ['leads.index', 'leads.*', 'leads.view', 'leads', 'crm.nav.leads'],
+            ['companies.index', ['companies.*', 'contacts.*'], 'companies.view', 'companies', 'crm.nav.companies'],
+            ['calendar.index', 'calendar.*', 'calendar.use', 'calendar', 'crm.nav.calendar'],
+        ],
+        'crm.nav.sales' => [
+            ['quotes.index', 'quotes.*', 'quotes.view', 'quotes', 'crm.nav.quotes'],
+            ['invoices.index', 'invoices.*', 'invoices.view', 'invoices', 'crm.nav.invoices'],
+            ['products.index', 'products.*', 'products.view', 'products', 'crm.nav.products'],
+        ],
+        'crm.nav.admin' => [
+            ['admin.users.index', 'admin.users.*', 'users.manage', 'users', 'crm.nav.users'],
+            ['admin.settings.edit', 'admin.settings.*', 'settings.manage', 'settings', 'crm.nav.settings'],
+            ['admin.tax-rates.index', 'admin.tax-rates.*', 'settings.manage', 'tax', 'crm.nav.tax_rates'],
+            ['admin.currencies.index', 'admin.currencies.*', 'settings.manage', 'currencies', 'crm.nav.currencies'],
+            ['admin.sequences.index', 'admin.sequences.*', 'settings.manage', 'sequences', 'crm.nav.sequences'],
+            ['admin.audit.index', 'admin.audit.*', 'audit.view', 'audit', 'crm.nav.audit'],
+        ],
+        'crm.nav.resources' => [
+            ['brand', 'brand', null, 'brand', 'crm.nav.brand'],
+        ],
+    ];
+@endphp
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}" dir="{{ $rtl ? 'rtl' : 'ltr' }}">
 <head>
@@ -6,55 +41,77 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <title>{{ $title ?? __('crm.app') }} · {{ config('app.name') }}</title>
-    <link rel="stylesheet" href="{{ asset('css/crm.css') }}?v=3">
-    <script src="{{ asset('js/crm.js') }}?v=3" defer></script>
+    @include('partials.head-brand')
 </head>
-<body class="app">
+<body @class(['app', 'side-collapsed' => $collapsed])>
 <a class="skip" href="#main">{{ __('crm.skip') }}</a>
 <aside class="side" id="side">
-    <a class="brand" href="{{ route('dashboard') }}"><span class="brand-mark">P</span> Persomy <small>CRM</small></a>
-    <nav aria-label="{{ __('crm.nav.main') }}">
-        <ul>
-            <li><a href="{{ route('dashboard') }}" @class(['on' => request()->routeIs('dashboard')])>{{ __('crm.nav.dashboard') }}</a></li>
-        </ul>
-        @canany(['companies.view', 'leads.view', 'calendar.use'])
-            <p class="nav-title">{{ __('crm.nav.crm') }}</p>
-            <ul>
-                @can('leads.view')<li><a href="{{ route('leads.index') }}" @class(['on' => request()->routeIs('leads.*')])>{{ __('crm.nav.leads') }}</a></li>@endcan
-                @can('companies.view')<li><a href="{{ route('companies.index') }}" @class(['on' => request()->routeIs('companies.*', 'contacts.*')])>{{ __('crm.nav.companies') }}</a></li>@endcan
-                @can('calendar.use')<li><a href="{{ route('calendar.index') }}" @class(['on' => request()->routeIs('calendar.*')])>{{ __('crm.nav.calendar') }}</a></li>@endcan
-            </ul>
-        @endcanany
-        @canany(['quotes.view', 'products.view', 'invoices.view'])
-            <p class="nav-title">{{ __('crm.nav.sales') }}</p>
-            <ul>
-                @can('quotes.view')<li><a href="{{ route('quotes.index') }}" @class(['on' => request()->routeIs('quotes.*')])>{{ __('crm.nav.quotes') }}</a></li>@endcan
-                @can('invoices.view')<li><a href="{{ route('invoices.index') }}" @class(['on' => request()->routeIs('invoices.*')])>{{ __('crm.nav.invoices') }}</a></li>@endcan
-                @can('products.view')<li><a href="{{ route('products.index') }}" @class(['on' => request()->routeIs('products.*')])>{{ __('crm.nav.products') }}</a></li>@endcan
-            </ul>
-        @endcanany
-        @canany(['users.manage', 'settings.manage', 'audit.view'])
-            <p class="nav-title">{{ __('crm.nav.admin') }}</p>
-            <ul>
-                @can('users.manage')<li><a href="{{ route('admin.users.index') }}" @class(['on' => request()->routeIs('admin.users.*')])>{{ __('crm.nav.users') }}</a></li>@endcan
-                @can('settings.manage')
-                    <li><a href="{{ route('admin.settings.edit') }}" @class(['on' => request()->routeIs('admin.settings.*')])>{{ __('crm.nav.settings') }}</a></li>
-                    <li><a href="{{ route('admin.tax-rates.index') }}" @class(['on' => request()->routeIs('admin.tax-rates.*')])>{{ __('crm.nav.tax_rates') }}</a></li>
-                    <li><a href="{{ route('admin.currencies.index') }}" @class(['on' => request()->routeIs('admin.currencies.*')])>{{ __('crm.nav.currencies') }}</a></li>
-                    <li><a href="{{ route('admin.sequences.index') }}" @class(['on' => request()->routeIs('admin.sequences.*')])>{{ __('crm.nav.sequences') }}</a></li>
-                @endcan
-                @can('audit.view')<li><a href="{{ route('admin.audit.index') }}" @class(['on' => request()->routeIs('admin.audit.*')])>{{ __('crm.nav.audit') }}</a></li>@endcan
-            </ul>
-        @endcanany
+    <a class="side-brand" href="{{ route('dashboard') }}">
+        @if ($logoLight)<img class="logo-full" src="{{ $logoLight }}" alt="Persomy" width="150" height="42">@else<span class="logo-full">Persomy</span>@endif
+        @if ($logoIcon)<img class="logo-icon" src="{{ $logoIcon }}" alt="" width="36" height="36">@endif
+        <span class="side-tag">CRM</span>
+    </a>
+    <nav aria-label="{{ __('crm.nav.main') }}" class="side-nav">
+        @foreach ($sections as $sectionTitle => $items)
+            @php($visible = array_filter($items, fn ($i) => $i[2] === null || $user->can($i[2])))
+            @if ($visible)
+                @if ($sectionTitle)<p class="nav-title">{{ __($sectionTitle) }}</p>@endif
+                <ul>
+                    @foreach ($visible as [$route, $pattern, , $icon, $label])
+                        @php($on = request()->routeIs(...(array) $pattern))
+                        <li><a href="{{ route($route) }}" @class(['on' => $on]) @if ($on) aria-current="page" @endif title="{{ __($label) }}"><x-icon :name="$icon" /><span class="nav-label">{{ __($label) }}</span></a></li>
+                    @endforeach
+                </ul>
+            @endif
+        @endforeach
     </nav>
 </aside>
+<div class="side-backdrop" data-side-close hidden></div>
 <div class="main-wrap">
-    <header class="top">
-        <button class="menu-btn" type="button" aria-controls="side" aria-expanded="false" data-menu>{{ __('crm.menu') }}</button>
+    <header class="topbar">
+        <form method="post" action="{{ route('prefs.sidebar') }}" class="topbar-toggle">@csrf
+            <button class="icon-btn" type="submit" aria-controls="side" aria-expanded="{{ $collapsed ? 'false' : 'true' }}" data-side-toggle title="{{ __('crm.menu_toggle') }}"><x-icon name="sidebar" /><span class="sr-only">{{ __('crm.menu_toggle') }}</span></button>
+        </form>
         <h1 class="page-title">{{ $title ?? '' }}</h1>
-        <div class="top-user">
-            <a href="{{ route('profile.edit') }}">{{ auth()->user()->name }}</a>
-            <form method="post" action="{{ route('logout') }}">@csrf<button class="link" type="submit">{{ __('crm.logout') }}</button></form>
+        <div class="topbar-end">
+            <details class="dropdown" data-dropdown>
+                <summary class="icon-btn" title="{{ __('crm.notifications.title') }}">
+                    <x-icon name="bell" /><span class="sr-only">{{ __('crm.notifications.title') }} ({{ count($notifications) }})</span>
+                    @if (count($notifications))<span class="dot-count" aria-hidden="true">{{ count($notifications) > 9 ? '9+' : count($notifications) }}</span>@endif
+                </summary>
+                <div class="dropdown-panel notif-panel">
+                    <p class="dropdown-title">{{ __('crm.notifications.title') }}</p>
+                    @forelse ($notifications as $n)
+                        <a class="notif {{ $n['tone'] }}" href="{{ $n['url'] }}">
+                            <span class="notif-icon"><x-icon :name="$n['icon']" :size="18" /></span>
+                            <span><span class="notif-text">{{ $n['text'] }}</span>@if ($n['at'])<span class="notif-at">{{ $n['at']->diffForHumans() }}</span>@endif</span>
+                        </a>
+                    @empty
+                        <p class="notif-empty"><x-icon name="check" /> {{ __('crm.notifications.empty') }}</p>
+                    @endforelse
+                </div>
+            </details>
+            <details class="dropdown" data-dropdown>
+                <summary class="user-btn">
+                    <span class="avatar" aria-hidden="true">{{ $initials }}</span>
+                    <span class="user-name">{{ $user->name }}</span>
+                    <x-icon name="chevron" :size="16" />
+                </summary>
+                <div class="dropdown-panel user-panel">
+                    <div class="user-card">
+                        <span class="avatar lg" aria-hidden="true">{{ $initials }}</span>
+                        <div>
+                            <p class="user-card-name">{{ $user->name }}</p>
+                            <p class="user-card-mail" dir="ltr">{{ $user->email }}</p>
+                            <p class="user-card-roles">{{ $user->getRoleNames()->map(fn ($r) => __('crm.roles.' . $r))->join(' · ') }}</p>
+                        </div>
+                    </div>
+                    <a class="menu-item" href="{{ route('profile.edit') }}"><x-icon name="user" :size="18" /> {{ __('crm.user_menu.profile') }}</a>
+                    <a class="menu-item" href="{{ route('profile.edit') }}#security"><x-icon name="shield" :size="18" /> {{ __('crm.user_menu.security') }}</a>
+                    <a class="menu-item" href="{{ route('brand') }}"><x-icon name="brand" :size="18" /> {{ __('crm.nav.brand') }}</a>
+                    <form method="post" action="{{ route('logout') }}">@csrf<button class="menu-item danger" type="submit"><x-icon name="logout" :size="18" /> {{ __('crm.logout') }}</button></form>
+                </div>
+            </details>
         </div>
     </header>
     <main id="main" class="content">

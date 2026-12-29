@@ -21,6 +21,9 @@ use App\Http\Controllers\Portal\PortalController;
 use App\Http\Controllers\Portal\PortalQuoteController;
 use App\Http\Controllers\Portal\PortalInvoiceController;
 use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\BrandAssetController;
+use App\Http\Controllers\BrandController;
+use App\Http\Controllers\Prefs\SidebarController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\QuoteController;
 use App\Http\Controllers\ProfileController;
@@ -36,6 +39,8 @@ Route::middleware('guest')->group(function () {
     Route::post('/reset-password', [PasswordController::class, 'update'])->middleware('throttle:5,1')->name('password.update');
 });
 Route::post('/locale', [ProfileController::class, 'guestLocale'])->name('locale.guest');
+// Logos et polices de la marque (aussi utilisés par les écrans de connexion).
+Route::get('/brand/assets/{file}', BrandAssetController::class)->where('file', '[A-Za-z0-9._-]+')->name('brand.asset');
 
 // --- Connecté, avant la double authentification ---
 Route::middleware(['auth:web', 'active'])->group(function () {
@@ -52,6 +57,8 @@ Route::middleware(['auth:web', 'active', '2fa'])->group(function () {
     Route::get('/two-factor/recovery-codes', [TwoFactorController::class, 'recovery'])->name('two-factor.recovery');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::get('/brand', BrandController::class)->name('brand');
+    Route::post('/prefs/sidebar', SidebarController::class)->name('prefs.sidebar');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('/profile/password', [ProfileController::class, 'password'])->name('profile.password');
 

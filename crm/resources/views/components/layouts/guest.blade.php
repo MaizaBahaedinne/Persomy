@@ -6,11 +6,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <title>{{ $title ?? __('crm.login.title') }} · {{ config('app.name') }}</title>
-    <link rel="stylesheet" href="{{ asset('css/crm.css') }}?v=3">
+    @include('partials.head-brand')
 </head>
 <body class="guest">
 <main class="guest-card">
-    <p class="brand"><span class="brand-mark">P</span> Persomy <small>CRM</small></p>
+    @php($logo = \App\Http\Controllers\BrandAssetController::url('logo.webp'))
+    <p class="guest-brand">@if ($logo)<img src="{{ $logo }}" alt="Persomy" width="190" height="53">@else<strong>Persomy</strong>@endif <span class="side-tag">CRM</span></p>
     @if (session('status'))<div class="alert ok" role="status">{{ session('status') }}</div>@endif
     @if ($errors->any())
         <div class="alert err" role="alert"><ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
