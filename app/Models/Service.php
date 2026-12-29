@@ -142,12 +142,23 @@ final class Service extends TranslatedModel
      */
     public static function movedPath(string $slug): ?string
     {
-        $row = Db::one(
+        $rows = Db::all(
             'SELECT c.slug, p.slug AS parent_slug FROM services c JOIN services p ON p.id = c.parent_id
              WHERE c.slug = :slug AND c.is_active = 1 AND p.is_active = 1 AND p.parent_id IS NULL',
             ['slug' => $slug]
         );
-        return $row === null ? null : 'services/' . $row['parent_slug'] . '/' . $row['slug'];
+        // Ambigu si plusieurs services ont un sous-service de ce nom : pas de redirection.
+        return count($rows) === 1 ? 'services/' . $rows[0]['parent_slug'] . '/' . $rows[0]['slug'] : null;
+    }
+
+    /** Identifiant d'URL unique parmi les services de même niveau (même parent). */
+    public static function slugExists(string $slug, ?int $exceptId = null): bool
+    {
+        $parent = $exceptId ? Db::val('SELECT parent_id FROM services WHERE id = :id', ['id' => $exceptId]) : null;
+        return Db::val(
+            'SELECT id FROM services WHERE slug = :slug AND id <> :id AND ' . ($parent === null ? 'parent_id IS NULL' : 'parent_id = :parent') . ' LIMIT 1',
+            ['slug' => $slug, 'id' => (int) $exceptId] + ($parent === null ? [] : ['parent' => (int) $parent])
+        ) !== null;
     }
 
     /** Liste d'administration avec le titre dans la langue par défaut. */

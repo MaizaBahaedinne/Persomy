@@ -20,12 +20,15 @@ class Product extends Model
 
     protected $fillable = [
         'sku', 'type', 'site_service_id', 'name_fr', 'name_en', 'name_ar', 'description_fr', 'description_en', 'description_ar',
-        'unit', 'price', 'purchase_price', 'tax_rate_id', 'is_active',
+        'unit', 'price', 'purchase_price', 'market_min', 'market_max', 'price_basis', 'internal_notes', 'tax_rate_id', 'is_active',
     ];
+
+    /** Base du prix de vente : votre prix actuel, prix relevé sur le marché, estimation (jours × taux). */
+    public const PRICE_BASES = ['current', 'market', 'estimate'];
 
     protected function casts(): array
     {
-        return ['price' => 'decimal:3', 'purchase_price' => 'decimal:3', 'is_active' => 'boolean', 'site_service_id' => 'integer'];
+        return ['price' => 'decimal:3', 'purchase_price' => 'decimal:3', 'market_min' => 'decimal:3', 'market_max' => 'decimal:3', 'is_active' => 'boolean', 'site_service_id' => 'integer'];
     }
 
     public function taxRate(): BelongsTo

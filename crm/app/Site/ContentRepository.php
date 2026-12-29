@@ -269,7 +269,10 @@ final class ContentRepository
                     }
                     if (!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug) || strlen($slug) > 120 || in_array($slug, $def['reserved'], true)) {
                         $errors[] = __('site.errors.slug');
-                    } elseif (self::db()->table($def['table'])->where('slug', $slug)->where('id', '<>', $existing->id ?? 0)->exists()) {
+                    } elseif (self::db()->table($def['table'])->where('slug', $slug)->where('id', '<>', $existing->id ?? 0)
+                        // Services : identifiant unique parmi les services de même parent.
+                        ->when(isset($def['fields']['parent_id']), fn ($q) => ($p = (int) $request->input('parent_id')) > 0 ? $q->where('parent_id', $p) : $q->whereNull('parent_id'))
+                        ->exists()) {
                         $errors[] = __('site.errors.slug_taken');
                     }
                     $data[$name] = $slug;

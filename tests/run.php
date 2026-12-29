@@ -221,12 +221,12 @@ $check('csp: pas de script/style en ligne (' . implode(', ', $offenders) . ')', 
 
 // --- Sous-services (base SQLite en mémoire branchée sur Db) ---
 $subSql = SqlSplitter::split((string) file_get_contents(BASE_PATH . '/database/migrations/007_sub_services.sql'));
-$check('sous-services: migration (parent_id, clé étrangère SET NULL)', count($subSql) === 1 && str_contains($subSql[0], 'parent_id') && str_contains($subSql[0], 'ON DELETE SET NULL'));
+$check('sous-services: migration (parent_id, clé étrangère SET NULL)', count($subSql) === 1 && str_contains($subSql[0], 'parent_id') && str_contains($subSql[0], 'ON DELETE SET NULL') && str_contains($subSql[0], 'UNIQUE KEY uq_services_parent_slug (parent_id, slug)'));
 if (in_array('sqlite', PDO::getAvailableDrivers(), true)) {
     $sqlite = new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
     $sqlite->exec("CREATE TABLE services (id INTEGER PRIMARY KEY, parent_id INTEGER NULL, slug TEXT, icon TEXT DEFAULT 'code', project_id INTEGER NULL, sort_order INTEGER DEFAULT 0, is_active INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT DEFAULT '2026-12-29 10:00:00')");
     $sqlite->exec("CREATE TABLE service_translations (id INTEGER PRIMARY KEY, service_id INTEGER, locale TEXT, title TEXT DEFAULT '', summary TEXT DEFAULT '', meta_title TEXT DEFAULT '', meta_description TEXT DEFAULT '', content TEXT NULL, faq TEXT NULL)");
-    $sqlite->exec("INSERT INTO services (id, parent_id, slug, sort_order, is_active) VALUES (1, NULL, 'sites-web', 1, 1), (2, 1, 'e-commerce', 2, 1), (3, 1, 'vitrine', 1, 1), (4, 1, 'masque', 3, 0), (5, NULL, 'conseil', 2, 0), (6, 5, 'audit', 1, 1)");
+    $sqlite->exec("INSERT INTO services (id, parent_id, slug, sort_order, is_active) VALUES (1, NULL, 'sites-web', 1, 1), (2, 1, 'e-commerce', 2, 1), (3, 1, 'vitrine', 1, 1), (4, 1, 'masque', 3, 0), (5, NULL, 'conseil', 2, 0), (6, 5, 'audit', 1, 1), (7, 5, 'vitrine', 2, 1)");
     $sqlite->exec("INSERT INTO service_translations (service_id, locale, title, summary, content) VALUES (1, 'fr', 'Sites web', 'R', 'Contenu'), (2, 'fr', 'E-commerce', '', 'Contenu boutique'), (3, 'fr', 'Vitrine', '', ''), (4, 'fr', 'Masqué', '', 'x'), (5, 'fr', 'Conseil', '', 'x'), (6, 'fr', 'Audit', '', 'x')");
     $dbPdo = new ReflectionProperty(\App\Core\Db::class, 'pdo');
     $previousPdo = $dbPdo->getValue();
@@ -241,6 +241,8 @@ if (in_array('sqlite', PDO::getAvailableDrivers(), true)) {
         $check('sous-services: page sous le bon parent', $page !== null && $page['parent']['title'] === 'Sites web' && $page['parent']['has_page']);
         $check('sous-services: mauvais parent ou adresse courte refusés', \App\Models\Service::pageBySlug('e-commerce', 'fr', 'conseil') === null && \App\Models\Service::pageBySlug('e-commerce', 'fr') === null);
         $check('sous-services: parent inactif => pas de page', \App\Models\Service::pageBySlug('audit', 'fr', 'conseil') === null && \App\Models\Service::movedPath('audit') === null);
+        $check('sous-services: identifiant unique par parent', \App\Models\Service::slugExists('e-commerce', 3) && !\App\Models\Service::slugExists('audit', 3) && !\App\Models\Service::slugExists('audit') && \App\Models\Service::slugExists('sites-web'));
+        $check('sous-services: nom partagé => pas de redirection ambiguë', \App\Models\Service::movedPath('vitrine') === 'services/sites-web/vitrine');
         $check('sous-services: ancienne adresse redirigée', \App\Models\Service::movedPath('e-commerce') === 'services/sites-web/e-commerce' && \App\Models\Service::movedPath('sites-web') === null);
         $parentPage = \App\Models\Service::pageBySlug('sites-web', 'fr');
         $check('sous-services: listés sur la page du parent', $parentPage !== null && array_column($parentPage['children'], 'slug') === ['vitrine', 'e-commerce']);

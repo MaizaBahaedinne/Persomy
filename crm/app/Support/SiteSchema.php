@@ -73,7 +73,8 @@ final class SiteSchema
             $schema->create('services', function (Blueprint $t): void {
                 $t->increments('id');
                 $t->unsignedInteger('parent_id')->nullable();
-                $t->string('slug', 120)->unique();
+                $t->string('slug', 120);
+                $t->unique(['parent_id', 'slug']);
                 $t->string('icon', 30)->default('code');
                 $t->unsignedInteger('project_id')->nullable();
                 $t->integer('sort_order')->default(0);

@@ -86,7 +86,8 @@ class ProductController extends Controller
     /** @return array<string,mixed> */
     private function validated(Request $request, ?Product $product): array
     {
-        $request->merge(['price' => Money::parse($request->input('price')), 'purchase_price' => Money::parse($request->input('purchase_price'))]);
+        $request->merge(['price' => Money::parse($request->input('price')), 'purchase_price' => Money::parse($request->input('purchase_price')),
+            'market_min' => Money::parse($request->input('market_min')), 'market_max' => Money::parse($request->input('market_max'))]);
         $data = $request->validate([
             'sku' => ['nullable', 'string', 'max:40', Rule::unique('products', 'sku')->ignore($product?->id)],
             'type' => ['required', Rule::in(Product::TYPES)],
@@ -100,6 +101,10 @@ class ProductController extends Controller
             'unit' => ['required', Rule::in(Product::UNITS)],
             'price' => ['required', 'decimal:0,3', 'min:0', 'max:999999999'],
             'purchase_price' => ['nullable', 'decimal:0,3', 'min:0', 'max:999999999'],
+            'market_min' => ['nullable', 'decimal:0,3', 'min:0', 'max:999999999'],
+            'market_max' => ['nullable', 'decimal:0,3', 'min:0', 'max:999999999', 'gte:market_min'],
+            'price_basis' => ['nullable', Rule::in(Product::PRICE_BASES)],
+            'internal_notes' => ['nullable', 'string', 'max:2000'],
             'tax_rate_id' => ['nullable', 'integer', Rule::exists('tax_rates', 'id')],
         ]);
         $data['is_active'] = $request->boolean('is_active');

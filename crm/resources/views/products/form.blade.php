@@ -48,6 +48,17 @@
                 <div class="check span-2"><input id="is_active" name="is_active" type="checkbox" value="1" @checked(old('is_active', $product->is_active))><label for="is_active">{{ __('crm.products.active') }}</label></div>
             </div>
         </fieldset>
+        <fieldset class="panel">
+            <legend>{{ __('crm.products.benchmark') }}</legend>
+            <p class="help">{{ __('crm.products.benchmark_help') }}</p>
+            <div class="grid-3">
+                <div class="field"><label for="price_basis">{{ __('crm.products.price_basis') }}</label>
+                    <select id="price_basis" name="price_basis"><option value="">—</option>@foreach (\App\Models\Product::PRICE_BASES as $b)<option value="{{ $b }}" @selected(old('price_basis', $product->price_basis) === $b)>{{ __('crm.products.bases.' . $b) }}</option>@endforeach</select></div>
+                <div class="field"><label for="market_min">{{ __('crm.products.market_min') }}</label><input id="market_min" name="market_min" inputmode="decimal" value="{{ old('market_min', $product->market_min) }}" dir="ltr"></div>
+                <div class="field"><label for="market_max">{{ __('crm.products.market_max') }}</label><input id="market_max" name="market_max" inputmode="decimal" value="{{ old('market_max', $product->market_max) }}" dir="ltr"></div>
+                <div class="field span-3"><label for="internal_notes">{{ __('crm.products.internal_notes') }}</label><textarea id="internal_notes" name="internal_notes" rows="3" maxlength="2000">{{ old('internal_notes', $product->internal_notes) }}</textarea></div>
+            </div>
+        </fieldset>
         <p><button class="btn primary" type="submit">{{ __('crm.save') }}</button> <a class="btn" href="{{ route('products.index') }}">{{ __('crm.cancel') }}</a></p>
     </form>
 </x-layouts.app>
