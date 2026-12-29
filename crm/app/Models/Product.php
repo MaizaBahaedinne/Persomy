@@ -39,6 +39,10 @@ class Product extends Model
     public function name(?string $locale = null): string
     {
         $locale = $this->locale($locale);
+        // La désignation saisie dans l'article prime ; sinon le titre du service du site.
+        if (($own = trim((string) $this->{'name_' . $locale})) !== '') {
+            return $own;
+        }
         if ($this->site_service_id && ($t = Service::translation($this->site_service_id, $locale)) && $t['title'] !== '') {
             // Sous-service : « Service – Sous-service », pour qu'une ligne de devis reste explicite.
             $parent = Service::rows()[$this->site_service_id]->parent_id ?? null;
@@ -51,6 +55,9 @@ class Product extends Model
     public function description(?string $locale = null): string
     {
         $locale = $this->locale($locale);
+        if (($own = trim((string) $this->{'description_' . $locale})) !== '') {
+            return $own;
+        }
         if ($this->site_service_id && ($t = Service::translation($this->site_service_id, $locale))) {
             return $t['summary'];
         }

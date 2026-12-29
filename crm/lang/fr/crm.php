@@ -406,7 +406,7 @@ return [
         'without_service' => 'Articles sans service du site',
         'count' => '{0} Aucun article|{1} 1 article|[2,*] :n articles',
         'no_site_service' => 'Aucun (article propre au CRM)',
-        'site_service_help' => 'Relié à un service du site, l’article en reprend le titre et le résumé dans les trois langues ; les textes ci-dessous ne servent alors que si le site n’a pas de traduction.',
+        'site_service_help' => 'Relié à un service du site, l’article est classé sous ce service. Les désignations et descriptions saisies ci-dessous priment ; laissées vides, le titre et le résumé du site sont repris.',
         'texts' => 'Textes imprimés',
         'texts_help' => 'Le devis utilise la langue choisie pour le document.',
         'pricing' => 'Prix et TVA',

@@ -111,8 +111,8 @@ class CrmPricingImportTest extends CrmTestCase
         $toDefine->refresh();
         $this->assertSame(['140.000', 'year', null], [$toDefine->price, $toDefine->unit, $toDefine->tax_rate_id], 'prix de la grille, TVA inchangée');
         Service::flush();
-        $this->assertSame('Sites web sur mesure – Hébergement', $toDefine->name('fr'));
-        $this->assertSame('الاستضافة', explode(' – ', $toDefine->name('ar'))[1]);
+        $this->assertSame('Site web – Hébergement', $toDefine->name('fr'), 'la désignation saisie prime');
+        $this->assertSame('الاستضافة', explode(' – ', $toDefine->name('ar'))[1], 'sans désignation arabe : titre du site');
         $dev = DB::connection('site')->table('services')->where('parent_id', $web)->where('slug', 'developpement')->value('id');
         $manual->refresh();
         $this->assertSame((int) $dev, $manual->site_service_id);

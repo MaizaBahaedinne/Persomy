@@ -406,7 +406,7 @@ return [
         'without_service' => 'Items without a website service',
         'count' => '{0} No items|{1} 1 item|[2,*] :n items',
         'no_site_service' => 'None (CRM-only item)',
-        'site_service_help' => 'When linked to a website service, the item uses its title and summary in all three languages; the texts below are only used where the website has no translation.',
+        'site_service_help' => 'When linked to a website service, the item is filed under that service. The names and descriptions entered below take priority; left empty, the website title and summary are used.',
         'texts' => 'Printed texts',
         'texts_help' => 'The quote uses the language chosen for the document.',
         'pricing' => 'Price and VAT',
