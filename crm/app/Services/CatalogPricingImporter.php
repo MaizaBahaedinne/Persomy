@@ -18,7 +18,8 @@ use InvalidArgumentException;
  * - Ligne sans sous-service : article du service principal. Base « Votre prix actuel » : le prix du CRM n'est
  *   pas modifié (seuls les repères vides sont remplis) ; sinon le prix est mis à jour.
  * - Ligne avec sous-service : le sous-service est créé sur le site (masqué, à publier depuis Site web) s'il
- *   n'existe pas, puis son article ; un article existant n'est jamais modifié.
+ *   n'existe pas, puis son article. Un article qui porte déjà la référence est rattaché au sous-service (prix
+ *   conservé, repères vides complétés) ; un article déjà rattaché n'est jamais modifié.
  * Sans $apply, rien n'est écrit : le plan est seulement renvoyé.
  */
 class CatalogPricingImporter
@@ -77,9 +78,26 @@ class CatalogPricingImporter
                 $report[] = "= article « {$r['sub']} » déjà au catalogue : inchangé";
                 continue;
             }
-            $sku = $r['sku'] !== '' && !Product::query()->where('sku', $r['sku'])->exists() ? $r['sku'] : null;
+            // Article déjà saisi avec cette référence : rattaché au sous-service, sans doublon ni changement de prix.
+            $existing = $r['sku'] !== '' ? Product::query()->where('sku', $r['sku'])->first() : null;
+            if ($existing !== null) {
+                $label = $existing->name('fr') ?: '#' . $existing->id;
+                if ($existing->site_service_id && ($sub === null || (int) $existing->site_service_id !== (int) $sub->id)) {
+                    $counts['skipped']++;
+                    $report[] = "! article {$r['sku']} « {$label} » déjà rattaché à un autre service : inchangé";
+                    continue;
+                }
+                $counts['updated']++;
+                $gap = Money::parse((string) $existing->price) == $r['price'] && $existing->unit === $r['unit'] ? '' : " (grille : {$r['price']} / {$r['unit']})";
+                $report[] = "~ article {$r['sku']} « {$label} » existant, rattaché à « {$r['service']} › {$r['sub']} » : prix conservé {$existing->price} / {$existing->unit}{$gap}";
+                if ($apply) {
+                    $existing->update(['site_service_id' => $sub->id] + $this->emptyBenchmarks($existing, $r));
+                }
+                continue;
+            }
             $counts['products']++;
-            $report[] = "+ article {$r['sku']} « {$r['service']} › {$r['sub']} » : {$r['price']} / {$r['unit']}" . ($r['sku'] !== '' && $sku === null ? ' (référence déjà prise : laissée vide)' : '');
+            $report[] = "+ article {$r['sku']} « {$r['service']} › {$r['sub']} » : {$r['price']} / {$r['unit']}";
+            $sku = $r['sku'] !== '' ? $r['sku'] : null;
             if ($apply) {
                 Service::flush();
                 Product::query()->create($this->attributes($r) + ['type' => 'service', 'site_service_id' => $sub->id, 'sku' => $sku, 'tax_rate_id' => $tax, 'is_active' => true]);
@@ -130,13 +148,7 @@ class CatalogPricingImporter
             }
             return "+ article « {$r['service']} » : {$r['price']} / {$r['unit']}";
         }
-        // Repères internes : seulement ceux qui sont vides.
-        $fill = array_filter([
-            'market_min' => $product->market_min === null ? $r['min'] : null,
-            'market_max' => $product->market_max === null ? $r['max'] : null,
-            'price_basis' => $product->price_basis === null ? $r['basis'] : null,
-            'internal_notes' => blank($product->internal_notes) && $r['note'] !== '' ? $r['note'] : null,
-        ], fn ($v) => $v !== null);
+        $fill = $this->emptyBenchmarks($product, $r);
         if ($r['basis'] !== 'current') {
             $fill += ['price' => $r['price'], 'unit' => $r['unit']];
         }
@@ -151,6 +163,17 @@ class CatalogPricingImporter
         return isset($fill['price'])
             ? "~ article « {$r['service']} » : prix " . $product->price . ' → ' . $r['price'] . " / {$r['unit']}"
             : "~ article « {$r['service']} » : prix inchangé (" . $product->price . '), repères internes complétés';
+    }
+
+    /** Repères internes de la grille, seulement pour ceux qui sont vides dans l'article. @return array<string,mixed> */
+    private function emptyBenchmarks(Product $product, array $r): array
+    {
+        return array_filter([
+            'market_min' => $product->market_min === null ? $r['min'] : null,
+            'market_max' => $product->market_max === null ? $r['max'] : null,
+            'price_basis' => $product->price_basis === null ? $r['basis'] : null,
+            'internal_notes' => blank($product->internal_notes) && $r['note'] !== '' ? $r['note'] : null,
+        ], fn ($v) => $v !== null);
     }
 
     /** @return array<string,mixed> */

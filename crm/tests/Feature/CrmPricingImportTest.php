@@ -88,4 +88,27 @@ class CrmPricingImportTest extends CrmTestCase
         $this->assertSame(1, Product::query()->count());
         unlink($file);
     }
+
+    public function test_existing_products_with_the_same_reference_are_linked_not_duplicated(): void
+    {
+        $web = $this->siteService('sites-web', 'Sites web sur mesure');
+        $other = $this->siteService('conseil', 'Conseil et intégration');
+        Service::flush();
+        $manual = Product::query()->create(['type' => 'service', 'sku' => 'WEB-DEV', 'name_fr' => 'Développement site', 'unit' => 'flat', 'price' => 1000, 'is_active' => true]);
+        $taken = Product::query()->create(['type' => 'service', 'sku' => 'WEB-SEO', 'site_service_id' => $other, 'unit' => 'month', 'price' => 400, 'is_active' => true]);
+        $grid = "Sites web sur mesure;Développement;1 100;forfait;800;3 000;Marché;WEB-DEV;À partir de;Development;التطوير\n"
+            . "Sites web sur mesure;SEO;400;mois;349;949;Marché;WEB-SEO;Entrée;SEO;SEO\n";
+
+        $plan = implode("\n", app(CatalogPricingImporter::class)->run($grid, false));
+        $this->assertStringContainsString('prix conservé 1000.000 / flat (grille : 1100 / flat)', $plan);
+        $this->assertStringContainsString('déjà rattaché à un autre service', $plan);
+
+        app(CatalogPricingImporter::class)->run($grid, true);
+        $this->assertSame(2, Product::query()->count(), 'aucun doublon');
+        $dev = DB::connection('site')->table('services')->where('parent_id', $web)->where('slug', 'developpement')->value('id');
+        $manual->refresh();
+        $this->assertSame((int) $dev, $manual->site_service_id);
+        $this->assertSame(['1000.000', '800.000', 'market'], [$manual->price, $manual->market_min, $manual->price_basis]);
+        $this->assertSame($other, $taken->fresh()->site_service_id);
+    }
 }
