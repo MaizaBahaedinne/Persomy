@@ -1,0 +1,55 @@
+<?php
+
+// الرسائل الأكثر استعمالًا؛ القواعد غير المذكورة تعود إلى lang/en/validation.php.
+return [
+    'accepted' => 'يجب قبول الحقل :attribute.',
+    'array' => 'الحقل :attribute غير صالح.',
+    'boolean' => 'يجب أن تكون قيمة الحقل :attribute صحيحة أو خاطئة.',
+    'confirmed' => 'تأكيد الحقل :attribute غير مطابق.',
+    'current_password' => 'كلمة المرور غير صحيحة.',
+    'date' => 'الحقل :attribute ليس تاريخًا صالحًا.',
+    'decimal' => 'يجب أن يحتوي الحقل :attribute على :decimal خانات عشرية.',
+    'dimensions' => 'أبعاد الصورة :attribute غير صالحة.',
+    'email' => 'يجب أن يكون الحقل :attribute بريدًا إلكترونيًا صالحًا.',
+    'exists' => 'قيمة الحقل :attribute غير صالحة.',
+    'file' => 'يجب أن يكون الحقل :attribute ملفًا.',
+    'image' => 'يجب أن يكون الحقل :attribute صورة.',
+    'in' => 'قيمة الحقل :attribute غير صالحة.',
+    'integer' => 'يجب أن يكون الحقل :attribute عددًا صحيحًا.',
+    'max' => [
+        'file' => 'يجب ألا يتجاوز الملف :attribute :max كيلوبايت.',
+        'numeric' => 'يجب ألا تتجاوز قيمة الحقل :attribute :max.',
+        'string' => 'يجب ألا يتجاوز الحقل :attribute :max حرفًا.',
+        'array' => 'يجب ألا يحتوي الحقل :attribute على أكثر من :max عناصر.',
+    ],
+    'mimes' => 'يجب أن يكون الملف :attribute من نوع: :values.',
+    'min' => [
+        'file' => 'يجب أن يكون حجم الملف :attribute :min كيلوبايت على الأقل.',
+        'numeric' => 'يجب أن تكون قيمة الحقل :attribute :min على الأقل.',
+        'string' => 'يجب أن يحتوي الحقل :attribute على :min حرفًا على الأقل.',
+        'array' => 'يجب أن يحتوي الحقل :attribute على :min عناصر على الأقل.',
+    ],
+    'numeric' => 'يجب أن يكون الحقل :attribute رقمًا.',
+    'password' => [
+        'letters' => 'يجب أن يحتوي الحقل :attribute على حرف واحد على الأقل.',
+        'mixed' => 'يجب أن يحتوي الحقل :attribute على حرف كبير وحرف صغير على الأقل.',
+        'numbers' => 'يجب أن يحتوي الحقل :attribute على رقم واحد على الأقل.',
+        'symbols' => 'يجب أن يحتوي الحقل :attribute على رمز واحد على الأقل.',
+        'uncompromised' => 'ظهرت :attribute هذه في تسريب بيانات. اختر غيرها.',
+    ],
+    'regex' => 'صيغة الحقل :attribute غير صالحة.',
+    'required' => 'الحقل :attribute مطلوب.',
+    'size' => [
+        'string' => 'يجب أن يحتوي الحقل :attribute على :size أحرف.',
+        'numeric' => 'يجب أن تكون قيمة الحقل :attribute :size.',
+    ],
+    'string' => 'يجب أن يكون الحقل :attribute نصًا.',
+    'unique' => 'قيمة :attribute هذه مستخدمة مسبقًا.',
+    'uploaded' => 'فشل رفع :attribute.',
+    'url' => 'يجب أن يكون الحقل :attribute رابطًا صالحًا.',
+    'attributes' => [
+        'name' => 'الاسم', 'email' => 'البريد الإلكتروني', 'password' => 'كلمة المرور',
+        'current_password' => 'كلمة المرور الحالية', 'locale' => 'اللغة', 'roles' => 'الأدوار',
+        'code' => 'الرمز', 'rate' => 'النسبة', 'logo' => 'الشعار',
+    ],
+];

@@ -1,0 +1,115 @@
+# Mise en production du CRM — crm.persomy.com
+
+Serveur : le même CyberPanel / OpenLiteSpeed que le site. Le code vit dans le même dépôt, dossier `crm/`.
+**Rien de ce guide n'est exécuté sans l'accord explicite du propriétaire.**
+
+## 0. Pré-requis
+
+- PHP 8.3 (déjà en production : 8.3.30) avec les extensions `pdo_mysql`, `mbstring`, `openssl`, `tokenizer`, `xml`, `ctype`, `fileinfo`, `gd`, `bcmath`, `intl`.
+  Vérifier : `php -m | grep -Ei 'pdo_mysql|mbstring|fileinfo|gd|bcmath|intl'`
+- Composer 2 en ligne de commande.
+- Toutes les commandes se lancent **avec l'utilisateur du site, jamais en root** (sinon `.env` et `storage/` deviennent illisibles par le serveur web : c'est la panne « No database selected » déjà rencontrée).
+
+```bash
+cd /home/persomy.com/public_html
+U=$(stat -c %U public/index.php)   # propriétaire des fichiers du site
+echo "$U"                           # ne doit pas être root
+```
+
+## 1. Sous-domaine
+
+CyberPanel → Websites → *persomy.com* → **Add Sub Domain / Child Domain** :
+
+- Domaine : `crm.persomy.com`
+- Path (racine web) : `/home/persomy.com/public_html/crm/public`
+- PHP : 8.3
+- Puis **Issue SSL** pour `crm.persomy.com` (le DNS `crm` doit pointer vers le serveur avant).
+
+La racine web est `crm/public` : `.env`, `vendor/`, `storage/` ne sont jamais servis.
+Le `.htaccess` racine du site interdit en plus toute URL `www.persomy.com/crm/...` (réponse 403).
+
+## 2. Base de données
+
+CyberPanel → Databases → **Create Database** : base `persomy_crm`, utilisateur dédié, mot de passe long généré.
+Base distincte de celle du site : aucun droit croisé.
+
+## 3. Installation
+
+```bash
+cd /home/persomy.com/public_html
+sudo -u "$U" git pull origin main
+cd crm
+sudo -u "$U" composer install --no-dev --optimize-autoloader
+sudo -u "$U" cp .env.example .env
+sudo -u "$U" php artisan key:generate
+```
+
+Éditer `crm/.env` (avec l'utilisateur du site) :
+
+```
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://crm.persomy.com
+DB_DATABASE=persomy_crm
+DB_USERNAME=…        # utilisateur créé à l'étape 2
+DB_PASSWORD=…
+MAIL_USERNAME=…      # boîte OVH MX Plan utilisée pour les envois (ex. réinitialisation de mot de passe)
+MAIL_PASSWORD=…
+MAIL_FROM_ADDRESS=…
+```
+
+Puis :
+
+```bash
+chmod 640 .env
+sudo -u "$U" php artisan migrate --force --seed
+sudo -u "$U" php artisan crm:create-admin        # demande nom, e-mail et mot de passe (saisie masquée)
+sudo -u "$U" php artisan config:cache
+sudo -u "$U" php artisan route:cache
+sudo -u "$U" php artisan view:cache
+```
+
+`--seed` crée les rôles, les devises (TND, EUR, USD), les taux de TVA **proposés** et la numérotation. Il ne crée aucun utilisateur.
+
+## 4. Premier accès
+
+1. Ouvrir `https://crm.persomy.com`, se connecter avec le compte créé.
+2. Activer la double authentification (obligatoire pour super admin, admin et finance) et **conserver les codes de secours**.
+3. Administration → Paramètres : raison sociale, matricule fiscal, RNE, adresse, banque (RIB/IBAN).
+4. Administration → Utilisateurs : créer le second compte avec ses rôles.
+5. Administration → Numérotation : si des factures ont déjà été émises cette année hors CRM, fixer le prochain numéro (il ne pourra plus redescendre).
+
+**Fiscalité** : les taux 19 / 13 / 7 / exonéré et le droit de timbre à 1,000 TND sont des valeurs par défaut à faire valider par un expert-comptable. Tant que la case « Paramètres fiscaux validés » n'est pas cochée, le tableau de bord affiche un avertissement.
+
+## 5. Tâches planifiées
+
+À ajouter dès la phase 2 (factures récurrentes, relances). CyberPanel → Cron Jobs, avec l'utilisateur du site :
+
+```
+* * * * * cd /home/persomy.com/public_html/crm && php artisan schedule:run >> /dev/null 2>&1
+```
+
+## 6. Mises à jour suivantes
+
+```bash
+cd /home/persomy.com/public_html
+sudo -u "$U" git pull origin main
+cd crm
+sudo -u "$U" composer install --no-dev --optimize-autoloader
+sudo -u "$U" php artisan migrate --force
+sudo -u "$U" php artisan optimize:clear && sudo -u "$U" php artisan optimize
+```
+
+## 7. Sauvegardes
+
+- Base `persomy_crm` : sauvegarde quotidienne (CyberPanel → Backup, ou `mysqldump` en cron) conservée hors du serveur.
+- Dossier `crm/storage/app/` (logo, futures pièces jointes et PDF).
+- Le fichier `crm/.env` (contient `APP_KEY` : sans elle, les secrets de double authentification chiffrés sont perdus).
+
+## 8. Vérifications après déploiement
+
+- `https://crm.persomy.com/login` s'affiche en HTTPS, en-têtes `Content-Security-Policy` et `Strict-Transport-Security` présents.
+- `https://www.persomy.com/crm/.env` → 403.
+- `https://crm.persomy.com/.env` → 404.
+- Le site `www.persomy.com` répond toujours normalement.
+- Journal d'erreurs : `crm/storage/logs/laravel.log`.

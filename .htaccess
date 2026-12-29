@@ -13,6 +13,9 @@ Options -Indexes
     RewriteRule ^(.*)$ https://www.persomy.com/$1 [R=301,L]
 
 
+    # Le CRM (dossier crm/) n'est jamais servi par le site : il a son propre domaine (crm.persomy.com).
+    RewriteRule ^crm(/|$) - [F,L]
+
     # Interdit l'accès direct via /public/... (évite les doublons d'URL)
     RewriteCond %{THE_REQUEST} \s/public(/|\s|\?)
     RewriteRule ^ - [F]
