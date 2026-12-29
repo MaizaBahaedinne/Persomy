@@ -1,0 +1,1 @@
+<span @class(['badge', 'ok' => $status === 'received', 'warn' => $status === 'pending', 'info' => in_array($status, ['approved', 'sent'], true), 'err' => $status === 'cancelled'])>{{ __('crm.purchases.statuses.' . $status) }}</span>

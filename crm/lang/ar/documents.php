@@ -2,6 +2,12 @@
 
 // Libellés imprimés sur les devis et factures (langue du document).
 return [
+    'purchase_order' => 'أمر شراء',
+    'supplier' => 'المورّد',
+    'expected_on' => 'تاريخ التسليم المطلوب',
+    'project_ref' => 'المشروع',
+    'po_signature' => 'عن الشركة (التاريخ، الاسم، التوقيع)',
+    'po_reference_note' => 'يُرجى ذكر رقم أمر الشراء هذا في فاتورتكم.',
     'quote' => 'عرض سعر',
     'date' => 'التاريخ',
     'valid_until' => 'صالح إلى غاية',

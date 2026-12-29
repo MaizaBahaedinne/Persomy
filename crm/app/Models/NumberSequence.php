@@ -14,7 +14,7 @@ class NumberSequence extends Model
 {
     use Auditable;
 
-    public const TYPES = ['quote' => 'DEV', 'invoice' => 'FAC', 'credit_note' => 'AV', 'project' => 'PRJ'];
+    public const TYPES = ['quote' => 'DEV', 'invoice' => 'FAC', 'credit_note' => 'AV', 'project' => 'PRJ', 'purchase_order' => 'BC'];
 
     protected $fillable = ['type', 'year', 'prefix', 'padding', 'next_number'];
 

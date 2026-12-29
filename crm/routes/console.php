@@ -15,5 +15,8 @@ Schedule::call(fn () => app(QuoteService::class)->expireOutdated())->dailyAt('00
 // Factures périodiques arrivées à échéance → brouillons (jamais émis ni envoyés sans validation).
 Schedule::call(fn () => app(RecurringInvoiceService::class)->generateDue())->dailyAt('06:00')->name('crm:recurring-invoices')->withoutOverlapping();
 
+// Coûts récurrents : une facture fournisseur « à vérifier » par échéance arrivée.
+Schedule::call(fn () => app(\App\Services\RecurringCostService::class)->generateDue())->dailyAt('06:10')->name('crm:recurring-costs')->withoutOverlapping();
+
 // Factures en retard → relances préparées (envoyées seulement si l'option d'envoi automatique est activée).
 Schedule::call(fn () => app(ReminderService::class)->plan())->dailyAt('08:00')->name('crm:reminders')->withoutOverlapping();

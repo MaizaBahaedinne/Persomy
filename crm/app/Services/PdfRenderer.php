@@ -19,6 +19,14 @@ class PdfRenderer
         return $this->render('pdf.quote', ['quote' => $quote], $quote->locale, $quote->reference());
     }
 
+    /** Bon de commande fournisseur ; un brouillon ou une commande non validée porte un filigrane. */
+    public function purchaseOrder(\App\Models\PurchaseOrder $order): string
+    {
+        $order->loadMissing(['lines', 'supplier', 'project']);
+        $watermark = in_array($order->status, ['draft', 'pending'], true) ? trans('documents.draft', [], $order->locale) : null;
+        return $this->render('pdf.purchase-order', ['order' => $order], $order->locale, $order->reference(), $watermark);
+    }
+
     /** Facture, acompte ou avoir. Un brouillon porte un filigrane ; une pièce émise est servie depuis son archive. */
     public function invoice(\App\Models\Invoice $invoice): string
     {

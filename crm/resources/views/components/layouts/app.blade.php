@@ -30,6 +30,12 @@
             ['projects.index', ['projects.*', 'tasks.edit'], 'projects.view', 'projects', 'crm.nav.projects'],
             ['tasks.mine', 'tasks.mine', 'projects.view', 'tasks', 'crm.nav.my_tasks'],
         ],
+        'crm.nav.purchasing' => [
+            ['suppliers.index', 'suppliers.*', 'suppliers.view', 'truck', 'crm.nav.suppliers'],
+            ['purchase-orders.index', 'purchase-orders.*', 'suppliers.view', 'cart', 'crm.nav.purchase_orders'],
+            ['supplier-invoices.index', 'supplier-invoices.*', 'supplier-invoices.edit', 'receipt', 'crm.nav.supplier_invoices'],
+            ['recurring-costs.index', 'recurring-costs.*', 'supplier-invoices.edit', 'repeat', 'crm.nav.recurring_costs'],
+        ],
         'crm.nav.site' => [
             ['site.index:realisations', $siteOn(['realisations', 'project-categories']), 'site.manage', 'image', 'crm.nav.site_realisations'],
             ['site.index:services', $siteOn(['services']), 'site.manage', 'layers', 'crm.nav.site_services'],

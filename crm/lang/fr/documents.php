@@ -2,6 +2,12 @@
 
 // Libellés imprimés sur les devis et factures (langue du document).
 return [
+    'purchase_order' => 'Bon de commande',
+    'supplier' => 'Fournisseur',
+    'expected_on' => 'Livraison souhaitée',
+    'project_ref' => 'Projet',
+    'po_signature' => 'Pour la société (date, nom, signature)',
+    'po_reference_note' => 'Merci de rappeler le numéro de ce bon de commande sur votre facture.',
     'quote' => 'Devis',
     'date' => 'Date',
     'valid_until' => 'Valable jusqu’au',

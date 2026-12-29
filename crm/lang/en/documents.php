@@ -2,6 +2,12 @@
 
 // Libellés imprimés sur les devis et factures (langue du document).
 return [
+    'purchase_order' => 'Purchase order',
+    'supplier' => 'Supplier',
+    'expected_on' => 'Requested delivery',
+    'project_ref' => 'Project',
+    'po_signature' => 'For the company (date, name, signature)',
+    'po_reference_note' => 'Please quote this purchase order number on your invoice.',
     'quote' => 'Quote',
     'date' => 'Date',
     'valid_until' => 'Valid until',

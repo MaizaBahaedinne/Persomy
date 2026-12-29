@@ -16,7 +16,15 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class ExportController extends Controller
 {
-    public const JOURNALS = ['sales', 'payments'];
+    /** Journal => permission supplémentaire requise (en plus de invoices.view). */
+    public const JOURNALS = ['sales' => null, 'payments' => null, 'purchases' => 'supplier-invoices.edit', 'disbursements' => 'supplier-invoices.edit'];
+    private const FILE_NAMES = ['sales' => 'journal-ventes', 'payments' => 'journal-encaissements', 'purchases' => 'journal-achats', 'disbursements' => 'journal-decaissements'];
+
+    /** @return list<string> */
+    public static function available(\App\Models\User $user): array
+    {
+        return array_keys(array_filter(self::JOURNALS, fn ($perm) => $perm === null || $user->can($perm)));
+    }
 
     public function index(Request $request): View
     {
@@ -28,14 +36,15 @@ class ExportController extends Controller
 
     public function download(Request $request, string $journal): StreamedResponse
     {
-        abort_unless(in_array($journal, self::JOURNALS, true), 404);
+        abort_unless(array_key_exists($journal, self::JOURNALS), 404);
+        abort_unless(in_array($journal, self::available($request->user()), true), 403);
         $data = $request->validate(['from' => ['required', 'date'], 'to' => ['required', 'date', 'after_or_equal:from']]);
         $from = Carbon::parse($data['from'])->startOfDay();
         $to = Carbon::parse($data['to'])->endOfDay();
-        [$head, $rows] = $journal === 'sales' ? $this->sales($from, $to) : $this->payments($from, $to);
+        [$head, $rows] = $this->{$journal}($from, $to);
         AuditLog::record('exports.' . $journal, null, [], ['from' => $from->toDateString(), 'to' => $to->toDateString(), 'rows' => count($rows)]);
 
-        $name = sprintf('%s-%s-%s.csv', $journal === 'sales' ? 'journal-ventes' : 'journal-encaissements', $from->format('Ymd'), $to->format('Ymd'));
+        $name = sprintf('%s-%s-%s.csv', self::FILE_NAMES[$journal], $from->format('Ymd'), $to->format('Ymd'));
         return response()->streamDownload(function () use ($head, $rows): void {
             $out = fopen('php://output', 'w');
             fwrite($out, "\u{FEFF}");
@@ -77,6 +86,41 @@ class ExportController extends Controller
             ->orderBy('paid_on')->orderBy('id')->get()
             ->map(fn (Payment $p) => [
                 $p->paid_on->format('d/m/Y'), $p->invoice?->number ?? '', $p->invoice?->company?->name ?? '', $p->invoice?->currency ?? '',
+                __('crm.invoices.methods.' . $p->method), self::num($p->amount), self::num($p->withholding_amount), $p->withholding_ref ?? '', $p->reference ?? '',
+            ])->all();
+        return [$head, $rows];
+    }
+
+    /** Journal des achats : factures fournisseurs (hors « à vérifier »), une ligne par taux de TVA. @return array{0:list<string>,1:list<list<string>>} */
+    private function purchases(Carbon $from, Carbon $to): array
+    {
+        $head = array_map(fn ($k) => __('crm.exports.columns.' . $k), ['date', 'supplier_ref', 'supplier', 'supplier_tax_id', 'category', 'currency', 'vat_rate', 'base', 'vat', 'stamp', 'total', 'project', 'order']);
+        $rows = [];
+        $invoices = \App\Models\SupplierInvoice::query()->where('status', '!=', 'draft')
+            ->whereDate('issue_date', '>=', $from->toDateString())->whereDate('issue_date', '<=', $to->toDateString())
+            ->with(['supplier', 'project:id,code', 'order:id,number'])->orderBy('issue_date')->orderBy('id')->get();
+        foreach ($invoices as $inv) {
+            $breakdown = $inv->tax_breakdown ?: [['rate' => 0, 'base' => $inv->net_total, 'tax' => 0]];
+            foreach (array_values($breakdown) as $i => $row) {
+                $rows[] = [
+                    $inv->issue_date->format('d/m/Y'), $inv->reference ?? '', $inv->supplier?->name ?? '', $inv->supplier?->tax_id ?? '',
+                    $inv->category ? __('crm.suppliers.categories.' . $inv->category) : '', $inv->currency, self::num($row['rate'], 3, true),
+                    self::num($row['base']), self::num($row['tax']), $i === 0 ? self::num($inv->stamp_amount) : '', $i === 0 ? self::num($inv->total) : '',
+                    $inv->project?->code ?? '', $inv->order?->number ?? '',
+                ];
+            }
+        }
+        return [$head, $rows];
+    }
+
+    /** Journal des décaissements : règlements fournisseurs, avec retenue à la source et n° de certificat. @return array{0:list<string>,1:list<list<string>>} */
+    private function disbursements(Carbon $from, Carbon $to): array
+    {
+        $head = array_map(fn ($k) => __('crm.exports.columns.' . $k), ['date', 'supplier_ref', 'supplier', 'currency', 'method', 'paid_out', 'withholding', 'certificate', 'reference']);
+        $rows = \App\Models\SupplierPayment::query()->whereDate('paid_on', '>=', $from->toDateString())->whereDate('paid_on', '<=', $to->toDateString())
+            ->with('invoice.supplier')->orderBy('paid_on')->orderBy('id')->get()
+            ->map(fn (\App\Models\SupplierPayment $p) => [
+                $p->paid_on->format('d/m/Y'), $p->invoice?->reference ?? '', $p->invoice?->supplier?->name ?? '', $p->invoice?->currency ?? '',
                 __('crm.invoices.methods.' . $p->method), self::num($p->amount), self::num($p->withholding_amount), $p->withholding_ref ?? '', $p->reference ?? '',
             ])->all();
         return [$head, $rows];

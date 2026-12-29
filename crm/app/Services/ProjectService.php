@@ -89,8 +89,16 @@ class ProjectService
             $invoiced = (float) Invoice::query()->where('quote_id', $project->quote_id)->whereNotNull('number')->get()
                 ->sum(fn (Invoice $i) => ($i->isCreditNote() ? -1 : 1) * (float) $i->net_total);
         }
+        // Coûts : factures fournisseurs imputées au projet (hors « à vérifier »), HT, en devise du projet.
+        $costs = (float) \App\Models\SupplierInvoice::query()->where('project_id', $project->id)->where('status', '!=', 'draft')
+            ->where('currency', $project->currency)->sum('net_total');
+        $committed = (float) \App\Models\PurchaseOrder::query()->where('project_id', $project->id)->whereIn('status', ['approved', 'sent', 'received'])
+            ->where('currency', $project->currency)->whereDoesntHave('invoices')->sum('net_total');
         return [
             'invoiced' => round($invoiced, 3),
+            'costs' => round($costs, 3),
+            'committed' => round($committed, 3),
+            'margin' => round($invoiced - $costs, 3),
             'hours' => round((float) $project->timeEntries()->sum('hours'), 2),
             'estimate' => round((float) $project->tasks()->sum('estimate_hours'), 2),
         ];

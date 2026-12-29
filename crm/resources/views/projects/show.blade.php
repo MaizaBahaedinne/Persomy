@@ -185,7 +185,21 @@
                     <dt>{{ __('crm.projects.estimated') }}</dt><dd dir="ltr">{{ $h($figures['estimate']) }}</dd>
                     <dt>{{ __('crm.projects.hours_logged') }}</dt><dd dir="ltr">{{ $h($figures['hours']) }}@if ((float) $project->budget_hours > 0 && $figures['hours'] > (float) $project->budget_hours) <span class="badge err">{{ __('crm.projects.over_budget') }}</span>@endif</dd>
                 </dl>
-                <p class="help">{{ __('crm.projects.costs_later') }}</p>
+                @if (auth()->user()->can('suppliers.view') || auth()->user()->can('supplier-invoices.edit'))
+                    <h3>{{ __('crm.projects.costs') }}</h3>
+                    <dl class="facts">
+                        <dt>{{ __('crm.projects.costs_invoiced') }}</dt><dd dir="ltr">{{ $m($figures['costs']) }}</dd>
+                        @if ($figures['committed'] > 0)<dt>{{ __('crm.projects.costs_committed') }}</dt><dd dir="ltr">{{ $m($figures['committed']) }}</dd>@endif
+                        @can('invoices.view')
+                            <dt><strong>{{ __('crm.projects.margin') }}</strong></dt><dd dir="ltr"><strong @class(['neg' => $figures['margin'] < 0])>{{ $m($figures['margin']) }}</strong>@if ($figures['invoiced'] > 0) <span class="muted">({{ (int) round($figures['margin'] / $figures['invoiced'] * 100) }} %)</span>@endif</dd>
+                        @endcan
+                    </dl>
+                    <p class="help">{{ __('crm.projects.costs_help') }}</p>
+                    <p class="actions">
+                        @can('suppliers.edit')<a class="btn small" href="{{ route('purchase-orders.create', ['project' => $project->id]) }}">{{ __('crm.purchases.new') }}</a>@endcan
+                        @can('suppliers.view')<a class="btn small" href="{{ route('purchase-orders.index', ['q' => $project->code]) }}">{{ __('crm.nav.purchase_orders') }}</a>@endcan
+                    </p>
+                @endif
             </section>
         </div>
     @endif

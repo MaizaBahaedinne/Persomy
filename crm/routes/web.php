@@ -39,6 +39,10 @@ use App\Http\Controllers\Site\ContentController as SiteContentController;
 use App\Http\Controllers\Site\MessageController as SiteMessageController;
 use App\Http\Controllers\Site\SettingController as SiteSettingController;
 use App\Site\ContentTypes;
+use App\Http\Controllers\Purchasing\PurchaseOrderController;
+use App\Http\Controllers\Purchasing\RecurringCostController;
+use App\Http\Controllers\Purchasing\SupplierController;
+use App\Http\Controllers\Purchasing\SupplierInvoiceController;
 use Illuminate\Support\Facades\Route;
 
 // --- Invités ---
@@ -195,6 +199,55 @@ Route::middleware(['auth:web', 'active', '2fa'])->group(function () {
         Route::post('projects/{project}/time', [TimeEntryController::class, 'store'])->name('time.store');
         Route::delete('projects/{project}/time/{entry}', [TimeEntryController::class, 'destroy'])->name('time.destroy');
     });
+    // Achats (phase 4) : « suppliers.view » consulte fournisseurs et commandes ; « suppliers.edit » les gère ;
+    // « purchases.approve » valide les commandes au-delà du seuil ; « supplier-invoices.edit » saisit factures, règlements et coûts récurrents.
+    Route::middleware('permission:suppliers.view')->group(function () {
+        Route::get('suppliers', [SupplierController::class, 'index'])->name('suppliers.index');
+        Route::get('suppliers/{supplier}', [SupplierController::class, 'show'])->whereNumber('supplier')->name('suppliers.show');
+        Route::get('purchase-orders', [PurchaseOrderController::class, 'index'])->name('purchase-orders.index');
+        Route::get('purchase-orders/{order}', [PurchaseOrderController::class, 'show'])->whereNumber('order')->name('purchase-orders.show');
+        Route::get('purchase-orders/{order}/pdf', [PurchaseOrderController::class, 'pdf'])->name('purchase-orders.pdf');
+    });
+    Route::middleware('permission:suppliers.edit')->group(function () {
+        Route::get('suppliers/create', [SupplierController::class, 'create'])->name('suppliers.create');
+        Route::post('suppliers', [SupplierController::class, 'store'])->name('suppliers.store');
+        Route::get('suppliers/{supplier}/edit', [SupplierController::class, 'edit'])->name('suppliers.edit');
+        Route::put('suppliers/{supplier}', [SupplierController::class, 'update'])->name('suppliers.update');
+        Route::delete('suppliers/{supplier}', [SupplierController::class, 'destroy'])->name('suppliers.destroy');
+        Route::get('purchase-orders/create', [PurchaseOrderController::class, 'create'])->name('purchase-orders.create');
+        Route::post('purchase-orders', [PurchaseOrderController::class, 'store'])->name('purchase-orders.store');
+        Route::get('purchase-orders/{order}/edit', [PurchaseOrderController::class, 'edit'])->name('purchase-orders.edit');
+        Route::put('purchase-orders/{order}', [PurchaseOrderController::class, 'update'])->name('purchase-orders.update');
+        Route::delete('purchase-orders/{order}', [PurchaseOrderController::class, 'destroy'])->name('purchase-orders.destroy');
+        Route::post('purchase-orders/{order}/finalize', [PurchaseOrderController::class, 'finalize'])->name('purchase-orders.finalize');
+        Route::post('purchase-orders/{order}/transition', [PurchaseOrderController::class, 'transition'])->name('purchase-orders.transition');
+    });
+    Route::middleware('permission:purchases.approve')->group(function () {
+        Route::post('purchase-orders/{order}/approve', [PurchaseOrderController::class, 'approve'])->name('purchase-orders.approve');
+        Route::post('purchase-orders/{order}/reject', [PurchaseOrderController::class, 'reject'])->name('purchase-orders.reject');
+    });
+    Route::middleware('permission:supplier-invoices.edit')->group(function () {
+        Route::get('supplier-invoices', [SupplierInvoiceController::class, 'index'])->name('supplier-invoices.index');
+        Route::get('supplier-invoices/create', [SupplierInvoiceController::class, 'create'])->name('supplier-invoices.create');
+        Route::post('supplier-invoices', [SupplierInvoiceController::class, 'store'])->name('supplier-invoices.store');
+        Route::get('supplier-invoices/{invoice}', [SupplierInvoiceController::class, 'show'])->whereNumber('invoice')->name('supplier-invoices.show');
+        Route::get('supplier-invoices/{invoice}/edit', [SupplierInvoiceController::class, 'edit'])->name('supplier-invoices.edit');
+        Route::put('supplier-invoices/{invoice}', [SupplierInvoiceController::class, 'update'])->name('supplier-invoices.update');
+        Route::delete('supplier-invoices/{invoice}', [SupplierInvoiceController::class, 'destroy'])->name('supplier-invoices.destroy');
+        Route::post('supplier-invoices/{invoice}/confirm', [SupplierInvoiceController::class, 'confirm'])->name('supplier-invoices.confirm');
+        Route::get('supplier-invoices/{invoice}/file', [SupplierInvoiceController::class, 'file'])->name('supplier-invoices.file');
+        Route::post('supplier-invoices/{invoice}/payments', [SupplierInvoiceController::class, 'storePayment'])->name('supplier-invoices.payments.store');
+        Route::delete('supplier-payments/{payment}', [SupplierInvoiceController::class, 'destroyPayment'])->name('supplier-payments.destroy');
+        Route::get('recurring-costs', [RecurringCostController::class, 'index'])->name('recurring-costs.index');
+        Route::get('recurring-costs/create', [RecurringCostController::class, 'create'])->name('recurring-costs.create');
+        Route::post('recurring-costs', [RecurringCostController::class, 'store'])->name('recurring-costs.store');
+        Route::get('recurring-costs/{cost}/edit', [RecurringCostController::class, 'edit'])->name('recurring-costs.edit');
+        Route::put('recurring-costs/{cost}', [RecurringCostController::class, 'update'])->name('recurring-costs.update');
+        Route::delete('recurring-costs/{cost}', [RecurringCostController::class, 'destroy'])->name('recurring-costs.destroy');
+        Route::post('recurring-costs/{cost}/toggle', [RecurringCostController::class, 'toggle'])->name('recurring-costs.toggle');
+        Route::post('recurring-costs/{cost}/generate', [RecurringCostController::class, 'generate'])->name('recurring-costs.generate');
+    });
+
     // Site web : contenus du site vitrine, messages du formulaire, réglages (remplace l'ancien /admin du site).
     Route::middleware('permission:site.manage')->prefix('site')->name('site.')->group(function () {
         Route::get('messages', [SiteMessageController::class, 'index'])->name('messages.index');

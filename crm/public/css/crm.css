@@ -482,3 +482,4 @@ tr.section-row th { text-align: start; background: #f6f8fc; }
 .message-body { white-space: normal; line-height: 1.65; overflow-wrap: anywhere; }
 .inline-form { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .tabs a .count { font-weight: 500; opacity: .75; }
+.neg { color: var(--err, #b42318); }

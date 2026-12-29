@@ -71,6 +71,23 @@ final class Notifications
                 $items[] = ['icon' => 'tasks', 'text' => trans_choice('crm.notifications.tasks_due', $mine, ['n' => $mine]), 'url' => route('tasks.mine'), 'tone' => 'warn', 'at' => null];
             }
         }
+        if ($user->can('purchases.approve')) {
+            $n = \App\Models\PurchaseOrder::query()->where('status', 'pending')->count();
+            if ($n > 0) {
+                $items[] = ['icon' => 'cart', 'text' => trans_choice('crm.notifications.purchases_pending', $n, ['n' => $n]), 'url' => route('purchase-orders.index', ['status' => 'pending']), 'tone' => 'warn', 'at' => null];
+            }
+        }
+        if ($user->can('supplier-invoices.edit')) {
+            $n = \App\Models\SupplierInvoice::query()->whereIn('status', ['to_pay', 'partial'])->whereNotNull('due_date')
+                ->whereDate('due_date', '<=', today()->addDays(7))->count();
+            if ($n > 0) {
+                $items[] = ['icon' => 'receipt', 'text' => trans_choice('crm.notifications.supplier_invoices_due', $n, ['n' => $n]), 'url' => route('supplier-invoices.index', ['status' => 'open']), 'tone' => 'warn', 'at' => null];
+            }
+            $n = \App\Models\SupplierInvoice::query()->where('status', 'draft')->count();
+            if ($n > 0) {
+                $items[] = ['icon' => 'repeat', 'text' => trans_choice('crm.notifications.supplier_invoices_draft', $n, ['n' => $n]), 'url' => route('supplier-invoices.index', ['status' => 'draft']), 'tone' => 'info', 'at' => null];
+            }
+        }
         if ($user->can('calendar.use')) {
             $n = Event::query()->where('user_id', $user->id)->whereBetween('starts_at', [today(), today()->endOfDay()])->count();
             if ($n > 0) {

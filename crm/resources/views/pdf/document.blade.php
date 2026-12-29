@@ -45,7 +45,7 @@
     <tr>
         <td style="width:49%" class="party">@include('pdf.partials.company')</td>
         <td style="width:2%"></td>
-        <td style="width:49%" class="party party-client">@include('pdf.partials.client')</td>
+        <td style="width:49%" class="party party-client">@include($partyView ?? 'pdf.partials.client')</td>
     </tr>
 </table>
 

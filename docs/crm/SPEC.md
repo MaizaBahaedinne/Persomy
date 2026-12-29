@@ -238,8 +238,8 @@ Aucune reprise : la base démarre vide. Le premier numéro de chaque séquence e
 | **0. Socle** | Projet Laravel dans `crm/`, vHost, base, connexion + 2FA, rôles, paramètres société, taxes, devises, séquences, journal d'audit, sauvegardes, déploiement documenté | Un utilisateur se connecte avec 2FA ; les paramètres sont modifiables ; tests verts |
 | **1. CRM** ✅ | Sociétés, contacts, prospects + pipeline (Kanban), activités, calendrier + iCal, import des demandes du site, espace client (connexion) | Une demande du site devient un prospect, converti en client |
 | **2. Ventes** (2a ✅, 2b ✅) | Catalogue, devis (versions, validation, PDF FR/EN/AR, acceptation dans l'espace client), factures, acomptes, avoirs, droit de timbre, paiements et retenue à la source, périodiques, relances, export comptable CSV | Cycle complet devis → facture → paiement, numérotation continue vérifiée par des tests |
-| 3. Projets | Projets liés au client et au devis, tâches (Kanban / liste), jalons, avancement, temps passé, budget, visibilité client | |
-| 4. Achats | Fournisseurs, produits et services achetés, bons de commande avec validation, factures fournisseurs, coûts récurrents, coûts imputés aux projets | |
+| **3. Projets** ✅ | Projets liés au client et au devis, tâches (Kanban / liste), jalons, avancement, temps passé, budget, visibilité client | |
+| **4. Achats** ✅ | Fournisseurs, produits et services achetés, bons de commande avec validation, factures fournisseurs, coûts récurrents, coûts imputés aux projets | |
 | 5. Espace client complet | Avancement des projets, documents, demandes (tickets) | |
 | 6. Pilotage | CA, encaissements, impayés, pipeline, rentabilité par projet, charge | |
 
@@ -326,7 +326,42 @@ par l'estimation quand toutes en ont une.
 Droits : « projects.view » consulte, saisit son temps et avance les tâches qui lui sont attribuées ;
 « projects.edit » (chef de projet, admin) crée et modifie projets, tâches et jalons.
 
-Reporté : coûts d'achat imputés aux projets (phase 4), vue client de l'avancement (phase 5), rentabilité (phase 6).
+Reporté : vue client de l'avancement (phase 5), rentabilité (phase 6).
+
+### Phase 4 — achats, livré le 29/12/2026
+
+Livré :
+- **Fournisseurs** : identité, matricule fiscal, coordonnées, catégorie, devise, délai de paiement, banque (RIB,
+  IBAN), case « retenue à la source à opérer », actif / inactif. Un fournisseur utilisé ne se supprime pas, il se
+  désactive.
+- **Bons de commande** (`BC-AAAA-NNNN`) : lignes et catalogue comme les devis (prix d'achat proposé), projet
+  facultatif, livraison souhaitée, PDF aux couleurs Persomy avec filigrane « brouillon » tant que la commande
+  n'est pas validée. Le numéro n'est attribué qu'à la validation.
+- **Validation** : au-dessus du seuil `approval.purchase_threshold` (HT), la commande passe « à valider » ; seul
+  « purchases.approve » (finance, admin) valide ou refuse avec un motif, et un refus la renvoie en brouillon.
+  Ensuite : envoyée, reçue, ou annulée tant qu'aucune facture n'y est rattachée.
+- **Factures fournisseurs** : n° du fournisseur (unique par fournisseur), une base HT par taux de TVA, droit de
+  timbre, échéance par défaut égale à la date plus le délai du fournisseur. La pièce jointe (PDF ou image, 10 Mo)
+  est conservée hors du dossier public et n'est servie qu'aux personnes autorisées. Les règlements gèrent la
+  retenue à la source et le n° de certificat. Les états sont : à vérifier, à payer, payée en partie, payée, en
+  retard.
+- **Coûts récurrents** : abonnements et hébergement, même périodicité que les factures périodiques. Chaque matin à
+  6 h 10 (`crm:recurring-costs`), une facture « à vérifier » est créée par échéance passée, avec le montant prévu
+  et la période dans le libellé ; on la confirme après comparaison avec la facture reçue. Une facture « à
+  vérifier » n'est ni payable ni comptée.
+- **Projets** : la synthèse affiche les factures fournisseurs HT, les commandes validées non facturées et la
+  marge (facturé − coûts), dans la devise du projet.
+- **Cloche** : commandes à valider, factures à payer sous 7 jours ou en retard, factures à vérifier.
+- **Export comptable** : journal des achats (une ligne par taux) et journal des décaissements (avec la retenue),
+  réservés à « supplier-invoices.edit ».
+
+Droits :
+- « suppliers.view » consulte (achats, finance, chef de projet) ;
+- « suppliers.edit » crée les fournisseurs et les commandes (achats, admin) ;
+- « supplier-invoices.edit » saisit les factures, les règlements et les coûts récurrents (achats, finance, admin) ;
+- « purchases.approve » valide (finance, admin).
+
+À faire valider par l'expert-comptable : taux de retenue à la source sur les achats et forme des journaux d'achats.
 
 ### Site web — administration du site intégrée au CRM, livrée le 29/12/2026
 

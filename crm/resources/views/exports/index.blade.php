@@ -1,7 +1,7 @@
 <x-layouts.app :title="__('crm.nav.exports')">
     <p class="lead">{{ __('crm.exports.intro') }}</p>
     <div class="cols">
-        @foreach (\App\Http\Controllers\ExportController::JOURNALS as $journal)
+        @foreach (\App\Http\Controllers\ExportController::available(auth()->user()) as $journal)
             <section class="panel">
                 <h2>{{ __('crm.exports.journals.' . $journal) }}</h2>
                 <p class="muted">{{ __('crm.exports.help.' . $journal) }}</p>
