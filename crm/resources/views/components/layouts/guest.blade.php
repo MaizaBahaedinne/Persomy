@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <title>{{ $title ?? __('crm.login.title') }} · {{ config('app.name') }}</title>
-    <link rel="stylesheet" href="{{ asset('css/crm.css') }}?v=2">
+    <link rel="stylesheet" href="{{ asset('css/crm.css') }}?v=3">
 </head>
 <body class="guest">
 <main class="guest-card">

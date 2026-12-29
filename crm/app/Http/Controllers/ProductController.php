@@ -1,0 +1,101 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\AuditLog;
+use App\Models\Product;
+use App\Models\Site\Service;
+use App\Models\TaxRate;
+use App\Support\Money;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+
+class ProductController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $q = trim((string) $request->query('q', ''));
+        $products = Product::query()->with('taxRate')
+            ->when($q !== '', fn ($query) => $query->where(fn ($w) => $w->where('sku', 'like', "%{$q}%")->orWhere('name_fr', 'like', "%{$q}%")->orWhere('name_en', 'like', "%{$q}%")->orWhere('name_ar', 'like', "%{$q}%")))
+            ->orderByDesc('is_active')->orderBy('name_fr')->paginate(50)->withQueryString();
+        return view('products.index', ['products' => $products, 'q' => $q]);
+    }
+
+    public function create(): View
+    {
+        return view('products.form', $this->formData(new Product(['type' => 'service', 'unit' => 'unit', 'is_active' => true, 'tax_rate_id' => TaxRate::query()->where('is_default', true)->value('id')])));
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        Product::query()->create($this->validated($request, null));
+        return redirect()->route('products.index')->with('status', __('crm.saved'));
+    }
+
+    public function edit(Product $product): View
+    {
+        return view('products.form', $this->formData($product));
+    }
+
+    public function update(Request $request, Product $product): RedirectResponse
+    {
+        $product->update($this->validated($request, $product));
+        return redirect()->route('products.index')->with('status', __('crm.saved'));
+    }
+
+    /** Crée un article pour chaque service du site qui n'en a pas encore (prix à compléter). */
+    public function importFromSite(): RedirectResponse
+    {
+        $ids = DB::connection('site')->table('services')->where('is_active', 1)->orderBy('sort_order')->pluck('id');
+        $existing = Product::query()->whereNotNull('site_service_id')->pluck('site_service_id')->all();
+        $default = TaxRate::query()->where('is_default', true)->value('id');
+        $n = 0;
+        foreach ($ids as $id) {
+            if (in_array((int) $id, $existing, true)) {
+                continue;
+            }
+            Product::query()->create(['type' => 'service', 'site_service_id' => (int) $id, 'unit' => 'flat', 'price' => 0, 'tax_rate_id' => $default, 'is_active' => true]);
+            $n++;
+        }
+        if ($n > 0) {
+            AuditLog::record('products.imported_from_site', null, [], ['count' => $n]);
+        }
+        return back()->with('status', trans_choice('crm.products.imported', $n, ['n' => $n]));
+    }
+
+    /** @return array<string,mixed> */
+    private function formData(Product $product): array
+    {
+        return [
+            'product' => $product,
+            'taxRates' => TaxRate::query()->where('is_active', true)->orderBy('sort_order')->get(),
+            'siteServices' => collect(Service::all())->map(fn ($t, $id) => Service::translation($id, app()->getLocale())['title'] ?? '#' . $id),
+        ];
+    }
+
+    /** @return array<string,mixed> */
+    private function validated(Request $request, ?Product $product): array
+    {
+        $request->merge(['price' => Money::parse($request->input('price')), 'purchase_price' => Money::parse($request->input('purchase_price'))]);
+        $data = $request->validate([
+            'sku' => ['nullable', 'string', 'max:40', Rule::unique('products', 'sku')->ignore($product?->id)],
+            'type' => ['required', Rule::in(Product::TYPES)],
+            'site_service_id' => ['nullable', 'integer', Rule::unique('products', 'site_service_id')->ignore($product?->id)],
+            'name_fr' => ['nullable', 'required_without_all:site_service_id,name_en,name_ar', 'string', 'max:200'],
+            'name_en' => ['nullable', 'string', 'max:200'],
+            'name_ar' => ['nullable', 'string', 'max:200'],
+            'description_fr' => ['nullable', 'string', 'max:5000'],
+            'description_en' => ['nullable', 'string', 'max:5000'],
+            'description_ar' => ['nullable', 'string', 'max:5000'],
+            'unit' => ['required', Rule::in(Product::UNITS)],
+            'price' => ['required', 'decimal:0,3', 'min:0', 'max:999999999'],
+            'purchase_price' => ['nullable', 'decimal:0,3', 'min:0', 'max:999999999'],
+            'tax_rate_id' => ['nullable', 'integer', Rule::exists('tax_rates', 'id')],
+        ]);
+        $data['is_active'] = $request->boolean('is_active');
+        return $data;
+    }
+}

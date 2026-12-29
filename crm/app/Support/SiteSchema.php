@@ -64,5 +64,26 @@ final class SiteSchema
                 $t->dateTime('updated_at')->useCurrent();
             });
         }
+        if (!$schema->hasTable('services')) {
+            $schema->create('services', function (Blueprint $t): void {
+                $t->increments('id');
+                $t->string('slug', 120)->unique();
+                $t->string('icon', 30)->default('code');
+                $t->integer('sort_order')->default(0);
+                $t->boolean('is_active')->default(true);
+                $t->dateTime('created_at')->useCurrent();
+                $t->dateTime('updated_at')->useCurrent();
+            });
+        }
+        if (!$schema->hasTable('service_translations')) {
+            $schema->create('service_translations', function (Blueprint $t): void {
+                $t->increments('id');
+                $t->unsignedInteger('service_id');
+                $t->string('locale', 5);
+                $t->string('title', 200)->default('');
+                $t->string('summary', 600)->default('');
+                $t->unique(['service_id', 'locale']);
+            });
+        }
     }
 }

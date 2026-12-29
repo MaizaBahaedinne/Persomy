@@ -1,0 +1,36 @@
+<?php
+
+// Libellés imprimés sur les devis et factures (langue du document).
+return [
+    'quote' => 'Devis',
+    'date' => 'Date',
+    'valid_until' => 'Valable jusqu’au',
+    'client' => 'Client',
+    'subject' => 'Objet',
+    'description' => 'Désignation',
+    'quantity' => 'Qté',
+    'unit_price' => 'Prix unitaire HT',
+    'discount' => 'Remise',
+    'vat' => 'TVA',
+    'vat_short' => 'TVA',
+    'total_ht' => 'Total HT',
+    'subtotal' => 'Sous-total HT',
+    'global_discount' => 'Remise',
+    'net_total' => 'Total HT après remise',
+    'base' => 'base',
+    'total_ttc' => 'Total TTC',
+    'terms' => 'Conditions',
+    'bank_details' => 'Coordonnées bancaires',
+    'acceptance' => 'Bon pour accord (date, nom, signature)',
+    'accepted_on' => 'Accepté le :date par :name',
+    'tax_id' => 'MF',
+    'trade_register' => 'RNE',
+    'units' => [
+        'unit' => 'u.',
+        'hour' => 'h',
+        'day' => 'j',
+        'month' => 'mois',
+        'year' => 'an',
+        'flat' => 'forfait',
+    ],
+];

@@ -237,7 +237,7 @@ Aucune reprise : la base démarre vide. Le premier numéro de chaque séquence e
 |---|---|---|
 | **0. Socle** | Projet Laravel dans `crm/`, vHost, base, connexion + 2FA, rôles, paramètres société, taxes, devises, séquences, journal d'audit, sauvegardes, déploiement documenté | Un utilisateur se connecte avec 2FA ; les paramètres sont modifiables ; tests verts |
 | **1. CRM** ✅ | Sociétés, contacts, prospects + pipeline (Kanban), activités, calendrier + iCal, import des demandes du site, espace client (connexion) | Une demande du site devient un prospect, converti en client |
-| **2. Ventes** | Catalogue, devis (versions, validation, PDF FR/EN/AR, acceptation dans l'espace client), factures, acomptes, avoirs, droit de timbre, paiements et retenue à la source, périodiques, relances, export comptable CSV | Cycle complet devis → facture → paiement, numérotation continue vérifiée par des tests |
+| **2. Ventes** (2a ✅) | Catalogue, devis (versions, validation, PDF FR/EN/AR, acceptation dans l'espace client), factures, acomptes, avoirs, droit de timbre, paiements et retenue à la source, périodiques, relances, export comptable CSV | Cycle complet devis → facture → paiement, numérotation continue vérifiée par des tests |
 | 3. Projets | Projets liés au client et au devis, tâches (Kanban / liste), jalons, avancement, temps passé, budget, visibilité client | |
 | 4. Achats | Fournisseurs, produits et services achetés, bons de commande avec validation, factures fournisseurs, coûts récurrents, coûts imputés aux projets | |
 | 5. Espace client complet | Avancement des projets, documents, demandes (tickets) | |
@@ -256,6 +256,24 @@ motif), historique des échanges, calendrier mensuel avec échéances des prospe
 Reporté : rappels de rendez-vous par e-mail (attend la configuration SMTP), vues jour / semaine du calendrier,
 modification des étapes du pipeline depuis l'interface (étapes par défaut créées à l'installation),
 glisser-déposer dans le pipeline.
+
+### Phase 2a — catalogue et devis, livré le 29/12/2026
+
+Livré : catalogue (articles propres au CRM ou reliés aux services du site, dont ils reprennent titre et résumé
+dans les trois langues ; import des services du site, prix à compléter), devis avec titres de section, remise
+par ligne et remise globale, TVA ventilée par taux (calcul arrondi aux décimales de la devise, 3 pour le TND),
+validation par un responsable au-delà du seuil défini dans les paramètres, numéro attribué à l'envoi
+(`DEV-AAAA-NNNN`), nouvelles versions (même numéro, v2, v3…) et duplication, PDF en français, anglais ou arabe
+(mise en page de droite à gauche), marge estimée si les coûts d'achat sont connus, passage automatique à
+« expiré » chaque nuit, et dans l'espace client : liste des devis envoyés, PDF, acceptation (nom du signataire
++ case à cocher, date et adresse IP enregistrées) ou refus.
+
+Reporté : envoi du devis par e-mail depuis le CRM (attend la configuration SMTP : pour l'instant, le PDF est
+téléchargé puis envoyé par l'équipe), mentions légales des taux de TVA dans les trois langues (une seule mention
+par taux aujourd'hui).
+
+Reste de la phase 2 : **2b** factures (numérotées à l'émission, PDF archivé), acomptes, avoirs, droit de timbre,
+paiements et retenue à la source ; **2c** factures périodiques, relances, export comptable CSV.
 
 ## 11. Points ouverts
 

@@ -18,6 +18,9 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LeadController;
 use App\Http\Controllers\Portal\PortalAuthController;
 use App\Http\Controllers\Portal\PortalController;
+use App\Http\Controllers\Portal\PortalQuoteController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\QuoteController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -87,6 +90,38 @@ Route::middleware(['auth:web', 'active', '2fa'])->group(function () {
         Route::post('leads/import-site', [LeadController::class, 'importFromSite'])->name('leads.import-site');
     });
 
+    // Catalogue
+    Route::get('products', [ProductController::class, 'index'])->middleware('permission:products.view')->name('products.index');
+    Route::middleware('permission:products.edit')->group(function () {
+        Route::get('products/create', [ProductController::class, 'create'])->name('products.create');
+        Route::post('products', [ProductController::class, 'store'])->name('products.store');
+        Route::get('products/{product}/edit', [ProductController::class, 'edit'])->name('products.edit');
+        Route::put('products/{product}', [ProductController::class, 'update'])->name('products.update');
+        Route::post('products/import-site', [ProductController::class, 'importFromSite'])->name('products.import-site');
+    });
+
+    // Devis
+    Route::middleware('permission:quotes.view')->group(function () {
+        Route::get('quotes', [QuoteController::class, 'index'])->name('quotes.index');
+        Route::get('quotes/{quote}', [QuoteController::class, 'show'])->whereNumber('quote')->name('quotes.show');
+        Route::get('quotes/{quote}/pdf', [QuoteController::class, 'pdf'])->name('quotes.pdf');
+    });
+    Route::middleware('permission:quotes.edit')->group(function () {
+        Route::get('quotes/create', [QuoteController::class, 'create'])->name('quotes.create');
+        Route::post('quotes', [QuoteController::class, 'store'])->name('quotes.store');
+        Route::get('quotes/{quote}/edit', [QuoteController::class, 'edit'])->name('quotes.edit');
+        Route::put('quotes/{quote}', [QuoteController::class, 'update'])->name('quotes.update');
+        Route::delete('quotes/{quote}', [QuoteController::class, 'destroy'])->name('quotes.destroy');
+        Route::post('quotes/{quote}/finalize', [QuoteController::class, 'finalize'])->name('quotes.finalize');
+        Route::post('quotes/{quote}/decide', [QuoteController::class, 'decide'])->name('quotes.decide');
+        Route::post('quotes/{quote}/version', [QuoteController::class, 'newVersion'])->name('quotes.version');
+        Route::post('quotes/{quote}/duplicate', [QuoteController::class, 'duplicate'])->name('quotes.duplicate');
+    });
+    Route::middleware('permission:quotes.approve')->group(function () {
+        Route::post('quotes/{quote}/approve', [QuoteController::class, 'approve'])->name('quotes.approve');
+        Route::post('quotes/{quote}/reject', [QuoteController::class, 'reject'])->name('quotes.reject');
+    });
+
     // Activités (droit vérifié selon l'élément concerné)
     Route::post('activities', [ActivityController::class, 'store'])->name('activities.store');
     Route::delete('activities/{activity}', [ActivityController::class, 'destroy'])->name('activities.destroy');
@@ -134,6 +169,10 @@ Route::prefix('portal')->name('portal.')->group(function () {
     });
     Route::middleware('auth:client')->group(function () {
         Route::get('/', [PortalController::class, 'home'])->name('home');
+        Route::get('quotes', [PortalQuoteController::class, 'index'])->name('quotes');
+        Route::get('quotes/{quote}', [PortalQuoteController::class, 'show'])->name('quotes.show');
+        Route::get('quotes/{quote}/pdf', [PortalQuoteController::class, 'pdf'])->name('quotes.pdf');
+        Route::post('quotes/{quote}/decide', [PortalQuoteController::class, 'decide'])->middleware('throttle:10,1')->name('quotes.decide');
         Route::post('logout', [PortalAuthController::class, 'logout'])->name('logout');
     });
 });

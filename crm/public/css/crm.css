@@ -203,3 +203,25 @@ body.portal { min-height: 100vh; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 @media print { .side, .top, .btn { display: none !important; } body.app { display: block; } }
+
+/* Ventes : devis et catalogue */
+.badge.warn { background: var(--warn-bg); color: var(--warn); }
+.badge.err { background: var(--err-bg); color: var(--err); }
+th.num, td.num { text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
+td.pre, .pre { white-space: pre-line; }
+tr.section-row th { text-align: start; background: #f6f8fc; }
+.qlines td { vertical-align: top; }
+.qlines input, .qlines select, .qlines textarea { inline-size: 100%; min-inline-size: 4.5rem; }
+.qlines .qline-desc { min-inline-size: 13rem; }
+.qlines .qline-desc select { margin-block-end: .35rem; }
+.qlines tr.is-section .item-only > * { display: none; }
+.qlines tr.is-section textarea { font-weight: 600; }
+.estimate { align-self: end; margin: 0; font-size: 1.05rem; }
+.facts.totals dd { text-align: end; font-variant-numeric: tabular-nums; }
+.danger-link { color: var(--err); }
+.portal-nav { display: flex; gap: 1rem; }
+.portal-nav a { color: #c9d3e6; text-decoration: none; }
+.portal-nav a[aria-current="page"], .portal-nav a:hover { color: #fff; text-decoration: underline; }
+@media (max-width: 640px) { .portal-top { flex-wrap: wrap; gap: .5rem; } }
+.qlines .qline-kind select { min-inline-size: 7.5rem; }
+.qlines select[data-field="tax"] { min-inline-size: 7rem; }

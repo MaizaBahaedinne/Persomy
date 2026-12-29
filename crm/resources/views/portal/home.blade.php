@@ -1,21 +1,14 @@
-@php($rtl = app()->getLocale() === 'ar')
-<!DOCTYPE html>
-<html lang="{{ app()->getLocale() }}" dir="{{ $rtl ? 'rtl' : 'ltr' }}">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="robots" content="noindex, nofollow">
-    <title>{{ __('crm.portal.title') }} · Persomy</title>
-    <link rel="stylesheet" href="{{ asset('css/crm.css') }}?v=2">
-</head>
-<body class="portal">
-<header class="portal-top">
-    <p class="brand"><span class="brand-mark">P</span> Persomy <small>{{ __('crm.portal.title') }}</small></p>
-    <form method="post" action="{{ route('portal.logout') }}">@csrf<button class="link" type="submit">{{ __('crm.logout') }}</button></form>
-</header>
-<main class="content narrow-content">
+<x-layouts.portal>
     <h1>{{ __('crm.portal.hello', ['name' => $contact->first_name ?: $contact->fullName()]) }}</h1>
     @if ($company)<p class="muted">{{ $company->name }}</p>@endif
+    <section class="panel">
+        <div class="panel-head"><h2>{{ __('crm.portal.quotes') }}</h2><a href="{{ route('portal.quotes') }}">{{ __('crm.portal.see_all') }}</a></div>
+        @if ($openQuotes > 0)
+            <p>{{ trans_choice('crm.portal.open_quotes', $openQuotes, ['n' => $openQuotes]) }}</p>
+        @else
+            <p class="muted">{{ __('crm.portal.no_open_quotes') }}</p>
+        @endif
+    </section>
     <section class="panel">
         <h2>{{ __('crm.portal.coming_title') }}</h2>
         <p>{{ __('crm.portal.coming') }}</p>
@@ -28,6 +21,4 @@
             @if ($contact->phone)<dt>{{ __('crm.companies.phone') }}</dt><dd dir="ltr">{{ $contact->phone }}</dd>@endif
         </dl>
     </section>
-</main>
-</body>
-</html>
+</x-layouts.portal>

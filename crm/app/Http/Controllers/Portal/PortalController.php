@@ -19,6 +19,8 @@ class PortalController extends Controller
             return redirect()->route('portal.login')->withErrors(['email' => __('crm.account_disabled')]);
         }
         app()->setLocale(array_key_exists($account->contact->locale, SetLocale::LOCALES) ? $account->contact->locale : 'fr');
-        return view('portal.home', ['account' => $account, 'contact' => $account->contact, 'company' => $account->contact->company]);
+        $openQuotes = $account->contact->company_id
+            ? \App\Models\Quote::query()->where('company_id', $account->contact->company_id)->where('status', 'sent')->count() : 0;
+        return view('portal.home', ['account' => $account, 'contact' => $account->contact, 'company' => $account->contact->company, 'openQuotes' => $openQuotes]);
     }
 }

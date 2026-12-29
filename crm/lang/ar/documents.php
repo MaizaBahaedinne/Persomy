@@ -1,0 +1,36 @@
+<?php
+
+// Libellés imprimés sur les devis et factures (langue du document).
+return [
+    'quote' => 'عرض سعر',
+    'date' => 'التاريخ',
+    'valid_until' => 'صالح إلى غاية',
+    'client' => 'العميل',
+    'subject' => 'الموضوع',
+    'description' => 'البيان',
+    'quantity' => 'الكمية',
+    'unit_price' => 'سعر الوحدة دون أداءات',
+    'discount' => 'الخصم',
+    'vat' => 'الأداء على القيمة المضافة',
+    'vat_short' => 'أ.ق.م',
+    'total_ht' => 'المجموع دون أداءات',
+    'subtotal' => 'المجموع الجزئي دون أداءات',
+    'global_discount' => 'الخصم',
+    'net_total' => 'المجموع دون أداءات بعد الخصم',
+    'base' => 'الأساس',
+    'total_ttc' => 'المجموع بكل الأداءات',
+    'terms' => 'الشروط',
+    'bank_details' => 'البيانات البنكية',
+    'acceptance' => 'موافقة (التاريخ، الاسم، الإمضاء)',
+    'accepted_on' => 'تمت الموافقة في :date من طرف :name',
+    'tax_id' => 'المعرّف الجبائي',
+    'trade_register' => 'السجل الوطني',
+    'units' => [
+        'unit' => 'وحدة',
+        'hour' => 'ساعة',
+        'day' => 'يوم',
+        'month' => 'شهر',
+        'year' => 'سنة',
+        'flat' => 'جزافي',
+    ],
+];

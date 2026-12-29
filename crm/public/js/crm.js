@@ -32,4 +32,73 @@
             if (!window.confirm(form.getAttribute('data-confirm'))) e.preventDefault();
         });
     });
+    // Éditeur de lignes du devis : ajout, suppression, remplissage depuis le catalogue, total indicatif.
+    // Le serveur recalcule tout ; sans JavaScript, le formulaire reste utilisable (lignes vides ignorées).
+    document.querySelectorAll('form[data-quote-form]').forEach(function (form) {
+        var body = form.querySelector('[data-lines]');
+        var tpl = form.querySelector('template[data-line-template]');
+        var addBtn = form.querySelector('[data-add-line]');
+        var estimate = form.querySelector('[data-estimate]');
+        var catalogEl = form.querySelector('[data-catalog]');
+        var catalog = {};
+        try { JSON.parse(catalogEl ? catalogEl.textContent : '[]').forEach(function (p) { catalog[p.id] = p; }); } catch (e) { /* catalogue illisible : saisie libre */ }
+        var counter = body.querySelectorAll('[data-line]').length;
+        var num = function (v) { var n = parseFloat(String(v || '').replace(/[\s\u00a0\u202f]/g, '').replace(',', '.')); return isNaN(n) ? 0 : n; };
+        var field = function (row, name) { return row.querySelector('[data-field="' + name + '"]'); };
+        var lang = document.documentElement.lang || 'fr';
+        var fmt = function (n) { return n.toLocaleString(lang === 'ar' ? 'fr' : lang, { minimumFractionDigits: 3, maximumFractionDigits: 3 }); };
+
+        function refresh() {
+            var total = 0;
+            body.querySelectorAll('[data-line]').forEach(function (row) {
+                var section = field(row, 'kind').value === 'section';
+                row.classList.toggle('is-section', section);
+                var cell = field(row, 'total');
+                if (section || field(row, 'description').value.trim() === '') { cell.textContent = ''; return; }
+                var line = num(field(row, 'quantity').value) * num(field(row, 'price').value) * (1 - num(field(row, 'discount').value) / 100);
+                total += line;
+                cell.textContent = fmt(line);
+            });
+            var gd = form.querySelector('[data-field="global-discount"]');
+            total = total * (1 - num(gd ? gd.value : 0) / 100);
+            var cur = form.querySelector('[data-field="currency"]');
+            if (estimate) estimate.textContent = fmt(total) + ' ' + (cur ? cur.value : '');
+        }
+        function wire(row) {
+            var rm = row.querySelector('[data-remove-line]');
+            if (rm) {
+                rm.hidden = false;
+                rm.addEventListener('click', function () { row.remove(); refresh(); });
+            }
+            var product = field(row, 'product');
+            if (product) {
+                product.addEventListener('change', function () {
+                    var p = catalog[product.value];
+                    if (!p) return;
+                    field(row, 'description').value = p.description;
+                    field(row, 'price').value = p.price;
+                    field(row, 'unit').value = p.unit;
+                    if (p.tax) field(row, 'tax').value = String(p.tax);
+                    refresh();
+                });
+            }
+        }
+        body.querySelectorAll('[data-line]').forEach(wire);
+        if (tpl && addBtn) {
+            addBtn.hidden = false;
+            addBtn.addEventListener('click', function () {
+                var html = tpl.innerHTML.replace(/__i__/g, String(counter++));
+                var holder = document.createElement('tbody');
+                holder.innerHTML = html;
+                var row = holder.querySelector('[data-line]');
+                body.appendChild(row);
+                wire(row);
+                refresh();
+                field(row, 'description').focus();
+            });
+        }
+        form.addEventListener('input', refresh);
+        form.addEventListener('change', refresh);
+        refresh();
+    });
 })();

@@ -1,0 +1,36 @@
+<?php
+
+// Libellés imprimés sur les devis et factures (langue du document).
+return [
+    'quote' => 'Quote',
+    'date' => 'Date',
+    'valid_until' => 'Valid until',
+    'client' => 'Client',
+    'subject' => 'Subject',
+    'description' => 'Description',
+    'quantity' => 'Qty',
+    'unit_price' => 'Unit price (excl. tax)',
+    'discount' => 'Discount',
+    'vat' => 'VAT',
+    'vat_short' => 'VAT',
+    'total_ht' => 'Total excl. tax',
+    'subtotal' => 'Subtotal excl. tax',
+    'global_discount' => 'Discount',
+    'net_total' => 'Total excl. tax after discount',
+    'base' => 'base',
+    'total_ttc' => 'Total incl. tax',
+    'terms' => 'Terms',
+    'bank_details' => 'Bank details',
+    'acceptance' => 'Accepted (date, name, signature)',
+    'accepted_on' => 'Accepted on :date by :name',
+    'tax_id' => 'Tax ID',
+    'trade_register' => 'Reg. no.',
+    'units' => [
+        'unit' => 'unit',
+        'hour' => 'h',
+        'day' => 'day',
+        'month' => 'month',
+        'year' => 'year',
+        'flat' => 'flat fee',
+    ],
+];
