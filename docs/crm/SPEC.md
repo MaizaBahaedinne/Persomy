@@ -380,6 +380,12 @@ démonstration), rattaché à son client (créé au besoin) ; une réalisation s
 projet, « Créer la réalisation sur le site » crée la fiche en **brouillon** (titre, client), à compléter avant
 publication. Le lien est conservé (`projects.site_project_id`).
 
+Services et sous-services (un seul niveau) : un service peut être rattaché à un service parent. Le
+sous-service a sa page `/{langue}/services/{parent}/{identifiant}`, figure sur la page et sur la carte de son parent, et
+un service qui a des sous-services ne se supprime pas. Le catalogue reprend la même liste : « Importer les
+services du site » crée un article par service et par sous-service actif, l'article affiche « Service ›
+Sous-service » et le catalogue se filtre par service principal (migration du site `007_sub_services.sql`).
+
 Mise en service : une fois la section validée, `ADMIN_MOVED=true` et `CRM_URL=https://crm.persomy.com` dans le
 `.env` du **site** : toute adresse `/admin…` renvoie vers l'écran équivalent du CRM. Le code de l'ancien `/admin`
 sera supprimé ensuite.

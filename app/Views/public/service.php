@@ -11,7 +11,12 @@ $t = $service['t'];
 ?>
 <section class="page-hero">
     <div class="container">
-        <p><a class="link-back" href="<?= e(lurl('services')) ?>"><?= e(t('services.back')) ?></a></p>
+        <?php $parent = $service['parent'] ?? null; ?>
+        <?php if ($parent && $parent['title'] !== ''): ?>
+            <p><a class="link-back" href="<?= e(lurl($parent['has_page'] ? $parent['path'] : 'services')) ?>"><?= e($parent['title']) ?></a></p>
+        <?php else: ?>
+            <p><a class="link-back" href="<?= e(lurl('services')) ?>"><?= e(t('services.back')) ?></a></p>
+        <?php endif; ?>
         <h1<?= lang_attrs($t) ?>><?= e((string) $t['title']) ?></h1>
         <?php if (trim((string) $t['summary']) !== ''): ?><p class="lead"<?= lang_attrs($t) ?>><?= e((string) $t['summary']) ?></p><?php endif; ?>
     </div>
@@ -24,6 +29,18 @@ $t = $service['t'];
         </div>
     </div>
 </section>
+<?php if (!empty($service['children'])): ?>
+<section class="section section-soft" aria-labelledby="subservices-title">
+    <div class="container">
+        <header class="section-head"><h2 id="subservices-title"><?= e(t('services.subservices')) ?></h2></header>
+        <div class="service-grid">
+            <?php foreach ($service['children'] as $child): ?>
+                <?php $parentService = $service; $service = $child; $serviceLink = !empty($child['has_page']) ? lurl($child['path']) : null; $showChildren = false; require BASE_PATH . '/app/Views/partials/service_card.php'; $service = $parentService; ?>
+            <?php endforeach; ?>
+        </div>
+    </div>
+</section>
+<?php endif; ?>
 <?php if ($project): ?>
 <section class="section section-soft" aria-labelledby="related-title">
     <div class="container">

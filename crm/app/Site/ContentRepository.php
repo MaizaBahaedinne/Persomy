@@ -49,6 +49,9 @@ final class ContentRepository
             $q->orderBy($col, $dir);
         }
         $rows = $q->get()->all();
+        if ($def['type'] === 'services') {
+            $rows = self::asTree($rows);
+        }
         $tr = self::translations($def, array_map(fn ($r) => (int) $r->id, $rows));
         foreach ($rows as $row) {
             $row->tr = $tr[(int) $row->id] ?? [];
@@ -100,9 +103,13 @@ final class ContentRepository
         if ($source === 'icons') {
             return collect(ContentTypes::ICONS)->mapWithKeys(fn ($i) => [$i => __('site.icons.' . $i)])->all();
         }
-        $type = ['project_categories' => 'project-categories', 'blog_categories' => 'blog-categories', 'realisations' => 'realisations'][$source];
+        $type = ['project_categories' => 'project-categories', 'blog_categories' => 'blog-categories', 'realisations' => 'realisations', 'parent_services' => 'services'][$source];
         $def = ContentTypes::get($type);
         $rows = self::list($def, $source === 'realisations' ? 'published' : null);
+        if ($source === 'parent_services') {
+            // Un seul niveau : seuls les services principaux peuvent recevoir des sous-services.
+            $rows = array_filter($rows, fn ($r) => empty($r->parent_id));
+        }
         return collect($rows)->mapWithKeys(fn ($r) => [(string) $r->id => $r->label])->all();
     }
 
@@ -180,6 +187,9 @@ final class ContentRepository
 
     public static function delete(array $def, object $row): void
     {
+        if ($def['type'] === 'services' && self::db()->table('services')->where('parent_id', $row->id)->exists()) {
+            throw ValidationException::withMessages(['site' => [__('site.errors.has_children')]]);
+        }
         self::transaction(function () use ($def, $row): void {
             self::db()->table($def['tr_table'])->where($def['fk'], $row->id)->delete();
             self::db()->table($def['table'])->where('id', $row->id)->delete();
@@ -318,10 +328,37 @@ final class ContentRepository
                         }
                         $data[$name] = isset($options[$raw]) ? (int) $raw : null;
                     }
+                    if ($spec[1] === 'parent_services' && $data[$name] !== null && $existing !== null) {
+                        if ($data[$name] === (int) $existing->id) {
+                            $errors[] = __('site.errors.parent_self');
+                        } elseif (self::db()->table('services')->where('parent_id', $existing->id)->exists()) {
+                            $errors[] = __('site.errors.parent_has_children');
+                        }
+                    }
                     break;
             }
         }
         return $data;
+    }
+
+    /** Services principaux, chacun suivi de ses sous-services (ordre du site). @param list<object> $rows @return list<object> */
+    private static function asTree(array $rows): array
+    {
+        $ids = array_map(fn ($r) => (int) $r->id, $rows);
+        $children = [];
+        foreach ($rows as $r) {
+            if (!empty($r->parent_id) && in_array((int) $r->parent_id, $ids, true)) {
+                $children[(int) $r->parent_id][] = $r;
+            }
+        }
+        $out = [];
+        foreach ($rows as $r) {
+            if (empty($r->parent_id) || !in_array((int) $r->parent_id, $ids, true)) {
+                $out[] = $r;
+                array_push($out, ...($children[(int) $r->id] ?? []));
+            }
+        }
+        return $out;
     }
 
     /** @param array<string,array<string,string>> $tr */

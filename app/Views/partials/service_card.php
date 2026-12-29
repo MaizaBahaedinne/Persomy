@@ -12,4 +12,11 @@ $serviceLink ??= null;
         <?php if ($serviceLink): ?><a class="stretched" href="<?= e($serviceLink) ?>"><?= e($t['title']) ?></a><?php else: ?><?= e($t['title']) ?><?php endif; ?>
     </h3>
     <?php if ($t['summary'] !== ''): ?><p<?= lang_attrs($t) ?>><?= e($t['summary']) ?></p><?php endif; ?>
+    <?php if (!empty($showChildren) && !empty($service['children'])): ?>
+        <ul class="sub-services" aria-label="<?= e(t('services.subservices_of', ['name' => (string) $t['title']])) ?>">
+            <?php foreach ($service['children'] as $child): ?>
+                <li<?= lang_attrs($child['t']) ?>><?php if (!empty($child['has_page'])): ?><a href="<?= e(lurl($child['path'])) ?>"><?= e($child['t']['title']) ?></a><?php else: ?><?= e($child['t']['title']) ?><?php endif; ?></li>
+            <?php endforeach; ?>
+        </ul>
+    <?php endif; ?>
 </article>

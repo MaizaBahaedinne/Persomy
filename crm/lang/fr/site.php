@@ -47,8 +47,9 @@ return [
     ],
     'icons' => ['web' => 'Site web', 'code' => 'Logiciel (code)', 'cloud' => 'Cloud', 'ai' => 'Intelligence artificielle', 'automation' => 'Automatisation', 'consulting' => 'Conseil'],
 
+    'subservice' => 'Sous-service',
     'fields' => [
-        'slug' => 'Identifiant d’URL', 'category_id' => 'Catégorie', 'client_name' => 'Client', 'website_url' => 'Lien du site réalisé',
+        'parent_id' => 'Service parent', 'slug' => 'Identifiant d’URL', 'category_id' => 'Catégorie', 'client_name' => 'Client', 'website_url' => 'Lien du site réalisé',
         'is_demo' => 'Projet de démonstration', 'featured' => 'Mis en avant', 'sort_order' => 'Ordre d’affichage',
         'main_image' => 'Image principale', 'client_logo' => 'Logo du client', 'title' => 'Titre', 'summary' => 'Résumé',
         'description' => 'Contexte', 'problem' => 'Problématique', 'solution' => 'Solution', 'results' => 'Résultats publiables',
@@ -59,6 +60,7 @@ return [
         'published_at' => 'Date de publication', 'cover_image' => 'Image de couverture', 'excerpt' => 'Chapeau', 'intro' => 'Introduction',
     ],
     'help' => [
+        'parent_id' => 'Laissez vide pour un service principal. Un sous-service a sa page à l’adresse /services/{parent}/{identifiant} et apparaît sur la page de son parent ; il sert aussi au catalogue du CRM.',
         'slug' => 'Lettres minuscules, chiffres et tirets. Laisser vide pour le déduire du titre.',
         'client_name' => 'N’indiquer qu’un client réel ayant donné son accord. Le logo apparaît dans le carrousel de l’accueil.',
         'website_url' => 'Adresse complète en https://.',
@@ -80,6 +82,9 @@ return [
     ],
 
     'errors' => [
+        'parent_self' => 'Un service ne peut pas être son propre parent.',
+        'parent_has_children' => 'Ce service a des sous-services : il reste un service principal.',
+        'has_children' => 'Ce service a des sous-services : supprimez-les ou rattachez-les à un autre service d’abord.',
         'too_long' => ':field dépasse :max caractères (:locale).',
         'field_too_long' => ':field dépasse :max caractères.',
         'main_required' => ':field est obligatoire dès qu’une traduction est renseignée (:locale).',

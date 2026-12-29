@@ -26,6 +26,7 @@ $router->get($lang, [PublicController::class, 'home']);
 $router->get($lang . '/about', [PublicController::class, 'about']);
 $router->get($lang . '/services', [PublicController::class, 'services']);
 $router->get($lang . '/services/{slug:[a-z0-9]+(?:-[a-z0-9]+)*}', [PublicController::class, 'service']);
+$router->get($lang . '/services/{parent:[a-z0-9]+(?:-[a-z0-9]+)*}/{slug:[a-z0-9]+(?:-[a-z0-9]+)*}', [PublicController::class, 'service']);
 $router->get($lang . '/portfolio', [PublicController::class, 'portfolio']);
 $router->get($lang . '/portfolio/{slug:[a-z0-9]+(?:-[a-z0-9]+)*}', [PublicController::class, 'project']);
 $router->get($lang . '/blog', [PublicController::class, 'blog']);

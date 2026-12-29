@@ -116,6 +116,8 @@ return [
     ],
     'services' => [
         'back' => 'All services',
+        'subservices' => 'What we offer',
+        'subservices_of' => 'Services: {name}',
         'faq_title' => 'Frequently asked questions',
         'related' => 'Related project',
         'learn' => 'Explore this service',

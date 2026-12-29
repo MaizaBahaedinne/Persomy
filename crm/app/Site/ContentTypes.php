@@ -41,8 +41,8 @@ final class ContentTypes
                 'table' => 'services', 'tr_table' => 'service_translations', 'fk' => 'service_id', 'main' => 'title',
                 'publish' => 'is_active', 'order' => [['sort_order', 'asc'], ['id', 'asc']], 'reserved' => ['other'],
                 'fields' => [
-                    'slug' => ['slug'], 'icon' => ['select', 'icons'], 'project_id' => ['select', 'realisations'],
-                    'is_active' => ['bool'], 'sort_order' => ['sort'],
+                    'slug' => ['slug'], 'parent_id' => ['select', 'parent_services'], 'icon' => ['select', 'icons'],
+                    'project_id' => ['select', 'realisations'], 'is_active' => ['bool'], 'sort_order' => ['sort'],
                 ],
                 'images' => [],
                 'tr' => [
@@ -103,11 +103,21 @@ final class ContentTypes
         $path = match ($def['type']) {
             'realisations' => $row->status === 'published' ? 'portfolio/' . $row->slug : null,
             'blog' => $row->status === 'published' ? 'blog/' . $row->slug : null,
-            'services' => $row->is_active ? 'services/' . $row->slug : null,
+            'services' => $row->is_active ? self::servicePath($row) : null,
             'pages' => $row->is_active ? ['home' => '', 'about' => 'about', 'services' => 'services', 'portfolio' => 'portfolio', 'contact' => 'contact', 'legal' => 'legal', 'privacy' => 'privacy'][$row->slug] ?? null : null,
             default => null,
         };
         return $path === null ? null : rtrim(config('app.site_url') . '/' . $locale . '/' . $path, '/');
+    }
+
+    /** services/{slug}, ou services/{parent}/{slug} pour un sous-service (null si le parent est masqué). */
+    private static function servicePath(object $row): ?string
+    {
+        if (empty($row->parent_id)) {
+            return 'services/' . $row->slug;
+        }
+        $parent = ContentRepository::db()->table('services')->where('id', $row->parent_id)->first(['slug', 'is_active']);
+        return $parent && $parent->is_active ? 'services/' . $parent->slug . '/' . $row->slug : null;
     }
 
     public static function pattern(): string

@@ -27,8 +27,9 @@
                             <div class="field"><label for="{{ $name }}">{{ __('site.fields.' . $name) }}</label>
                                 <select id="{{ $name }}" name="{{ $name }}">
                                     @if ($spec[1] !== 'icons')<option value="">{{ __('site.none') }}</option>@endif
-                                    @foreach ($options[$name] as $k => $label)<option value="{{ $k }}" @selected((string) $value === (string) $k)>{{ $label }}</option>@endforeach
-                                </select></div>
+                                    @foreach ($options[$name] as $k => $label)@continue($row && $spec[1] === 'parent_services' && (int) $k === (int) $row->id)<option value="{{ $k }}" @selected((string) $value === (string) $k)>{{ $label }}</option>@endforeach
+                                </select>
+                                @if (\Illuminate\Support\Facades\Lang::has('site.help.' . $name))<p class="help">{{ __('site.help.' . $name) }}</p>@endif</div>
                             @break
                         @default
                             @php($inputType = ['sort' => 'number', 'url' => 'url', 'year' => 'number', 'date' => 'date', 'datetime' => 'datetime-local'][$spec[0]] ?? 'text')

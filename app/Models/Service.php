@@ -23,16 +23,49 @@ final class Service extends TranslatedModel
         'consulting' => 'Conseil',
     ];
 
-    /** Services actifs localisés pour le site public ; 'has_page' : la page du service est publiée. */
+    /**
+     * Services principaux actifs localisés pour le site public, chacun avec ses sous-services actifs ('children').
+     * 'has_page' : la page est publiée ; 'path' : chemin de la page (services/parent/sous-service pour un sous-service).
+     */
     public static function localized(string $locale): array
     {
         $rows = Db::all('SELECT * FROM services WHERE is_active = 1 ORDER BY sort_order, id');
         $withPage = self::idsWithPage();
+        $slugs = array_column($rows, 'slug', 'id');
         foreach ($rows as &$row) {
             $row['has_page'] = isset($withPage[(int) $row['id']]);
+            $row['path'] = 'services/' . (empty($row['parent_id']) ? '' : ($slugs[(int) $row['parent_id']] ?? '') . '/') . $row['slug'];
         }
         unset($row);
-        return self::localize($rows, $locale);
+        $rows = self::localize($rows, $locale);
+        $children = [];
+        foreach ($rows as $row) {
+            if (!empty($row['parent_id'])) {
+                $children[(int) $row['parent_id']][] = $row;
+            }
+        }
+        $out = [];
+        foreach ($rows as $row) {
+            if (empty($row['parent_id'])) {
+                $row['children'] = $children[(int) $row['id']] ?? [];
+                $out[] = $row;
+            }
+        }
+        // Un sous-service dont le parent est inactif n'est pas publié.
+        return $out;
+    }
+
+    /** Toutes les pages publiées (services et sous-services), à plat : sitemap, llms.txt. */
+    public static function publishedPages(string $locale): array
+    {
+        $out = [];
+        foreach (self::localized($locale) as $service) {
+            $out[] = $service;
+            foreach ($service['children'] as $child) {
+                $out[] = $child;
+            }
+        }
+        return array_values(array_filter($out, static fn(array $s): bool => !empty($s['has_page'])));
     }
 
     /**
@@ -53,11 +86,21 @@ final class Service extends TranslatedModel
 
     /**
      * Page publique d'un service actif : traduction choisie sur le contenu (repli explicite sur une autre langue).
-     * Null si le service n'existe pas, est inactif ou n'a pas encore de contenu validé.
+     * Sans $parentSlug : service principal ; avec : sous-service de ce parent (parent actif lui aussi).
+     * Null si le service n'existe pas à cette adresse, est inactif ou n'a pas encore de contenu validé.
      */
-    public static function pageBySlug(string $slug, string $locale): ?array
+    public static function pageBySlug(string $slug, string $locale, ?string $parentSlug = null): ?array
     {
-        $row = Db::one('SELECT * FROM services WHERE slug = :slug AND is_active = 1', ['slug' => $slug]);
+        $parent = null;
+        if ($parentSlug === null) {
+            $row = Db::one('SELECT * FROM services WHERE slug = :slug AND is_active = 1 AND parent_id IS NULL', ['slug' => $slug]);
+        } else {
+            $parent = Db::one('SELECT * FROM services WHERE slug = :slug AND is_active = 1 AND parent_id IS NULL', ['slug' => $parentSlug]);
+            $row = $parent === null ? null : Db::one(
+                'SELECT * FROM services WHERE slug = :slug AND is_active = 1 AND parent_id = :parent',
+                ['slug' => $slug, 'parent' => (int) $parent['id']]
+            );
+        }
         if ($row === null) {
             return null;
         }
@@ -66,7 +109,45 @@ final class Service extends TranslatedModel
             return null;
         }
         $row['t'] = $t;
+        $row['path'] = 'services/' . ($parent !== null ? $parent['slug'] . '/' : '') . $row['slug'];
+        if ($parent !== null) {
+            $pt = \App\Core\Translations::pick(self::translationsFor([(int) $parent['id']])[(int) $parent['id']] ?? [], $locale, 'title');
+            $parent['title'] = (string) ($pt['title'] ?? '');
+            $parent['has_page'] = isset(self::idsWithPage()[(int) $parent['id']]);
+            $parent['path'] = 'services/' . $parent['slug'];
+            $row['parent'] = $parent;
+            $row['children'] = [];
+        } else {
+            $row['children'] = self::childrenOf((int) $row['id'], (string) $row['slug'], $locale);
+        }
         return $row;
+    }
+
+    /** Sous-services actifs d'un service, localisés, avec 'has_page' et 'path'. */
+    public static function childrenOf(int $id, string $parentSlug, string $locale): array
+    {
+        $rows = Db::all('SELECT * FROM services WHERE parent_id = :id AND is_active = 1 ORDER BY sort_order, id', ['id' => $id]);
+        $withPage = self::idsWithPage();
+        foreach ($rows as &$row) {
+            $row['has_page'] = isset($withPage[(int) $row['id']]);
+            $row['path'] = 'services/' . $parentSlug . '/' . $row['slug'];
+        }
+        unset($row);
+        return self::localize($rows, $locale);
+    }
+
+    /**
+     * Ancienne adresse d'un service devenu sous-service (/services/{slug}) : chemin de sa nouvelle page, pour une
+     * redirection permanente. Null si ce n'est pas un sous-service actif d'un parent actif.
+     */
+    public static function movedPath(string $slug): ?string
+    {
+        $row = Db::one(
+            'SELECT c.slug, p.slug AS parent_slug FROM services c JOIN services p ON p.id = c.parent_id
+             WHERE c.slug = :slug AND c.is_active = 1 AND p.is_active = 1 AND p.parent_id IS NULL',
+            ['slug' => $slug]
+        );
+        return $row === null ? null : 'services/' . $row['parent_slug'] . '/' . $row['slug'];
     }
 
     /** Liste d'administration avec le titre dans la langue par défaut. */

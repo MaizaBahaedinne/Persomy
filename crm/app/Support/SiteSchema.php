@@ -72,6 +72,7 @@ final class SiteSchema
         if (!$schema->hasTable('services')) {
             $schema->create('services', function (Blueprint $t): void {
                 $t->increments('id');
+                $t->unsignedInteger('parent_id')->nullable();
                 $t->string('slug', 120)->unique();
                 $t->string('icon', 30)->default('code');
                 $t->unsignedInteger('project_id')->nullable();

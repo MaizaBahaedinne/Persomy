@@ -116,6 +116,8 @@ return [
     ],
     'services' => [
         'back' => 'جميع الخدمات',
+        'subservices' => 'خدماتنا',
+        'subservices_of' => 'الخدمات: {name}',
         'faq_title' => 'أسئلة شائعة',
         'related' => 'مشروع ذو صلة',
         'learn' => 'اكتشف هذه الخدمة',

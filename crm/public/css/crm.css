@@ -483,3 +483,7 @@ tr.section-row th { text-align: start; background: #f6f8fc; }
 .inline-form { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .tabs a .count { font-weight: 500; opacity: .75; }
 .neg { color: var(--err, #b42318); }
+
+/* Sous-services (Site web › Services) */
+.sub-item { display: inline-block; margin-inline: 1rem .35rem; color: var(--muted); }
+[dir="rtl"] .sub-item { transform: scaleX(-1); }

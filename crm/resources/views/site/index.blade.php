@@ -38,6 +38,7 @@
                         <td class="thumb-cell">@if ($row->{$imageCol})<img class="thumb" src="{{ route('site.upload', [$def['images'][$imageCol], $row->{$imageCol}]) }}" alt="" loading="lazy">@endif</td>
                     @endif
                     <td>
+                        @if (!empty($row->parent_id))<span class="sub-item" aria-hidden="true">↳</span><span class="sr-only">{{ __('site.subservice') }} :</span>@endif
                         <a href="{{ route('site.edit', [$type, $row->id]) }}">{{ $label }}</a>
                         @if ($type === 'pages' && $label !== $row->label)<span class="muted small">· {{ $row->label }}</span>@endif
                         @if (!empty($row->is_demo))<span class="badge warn">{{ __('site.fields.is_demo') }}</span>@endif

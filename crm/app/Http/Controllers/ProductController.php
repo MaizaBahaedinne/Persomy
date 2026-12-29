@@ -9,7 +9,6 @@ use App\Models\TaxRate;
 use App\Support\Money;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -18,10 +17,16 @@ class ProductController extends Controller
     public function index(Request $request): View
     {
         $q = trim((string) $request->query('q', ''));
+        $tree = Service::tree(app()->getLocale());
+        $service = (int) $request->query('service', 0);
+        $service = in_array($service, array_column($tree, 'id'), true) ? $service : 0;
+        // Recherche aussi dans les titres des services du site repris par les articles.
+        $siteIds = $q === '' ? [] : array_keys(array_filter(Service::all(), fn ($byLocale) => collect($byLocale)->contains(fn ($t) => mb_stripos($t['title'], $q) !== false)));
         $products = Product::query()->with('taxRate')
-            ->when($q !== '', fn ($query) => $query->where(fn ($w) => $w->where('sku', 'like', "%{$q}%")->orWhere('name_fr', 'like', "%{$q}%")->orWhere('name_en', 'like', "%{$q}%")->orWhere('name_ar', 'like', "%{$q}%")))
+            ->when($q !== '', fn ($query) => $query->where(fn ($w) => $w->where('sku', 'like', "%{$q}%")->orWhere('name_fr', 'like', "%{$q}%")->orWhere('name_en', 'like', "%{$q}%")->orWhere('name_ar', 'like', "%{$q}%")->orWhereIn('site_service_id', $siteIds)))
+            ->when($service > 0, fn ($query) => $query->whereIn('site_service_id', Service::withChildren($service)))
             ->orderByDesc('is_active')->orderBy('name_fr')->paginate(50)->withQueryString();
-        return view('products.index', ['products' => $products, 'q' => $q]);
+        return view('products.index', ['products' => $products, 'q' => $q, 'tree' => $tree, 'service' => $service]);
     }
 
     public function create(): View
@@ -49,7 +54,9 @@ class ProductController extends Controller
     /** Crée un article pour chaque service du site qui n'en a pas encore (prix à compléter). */
     public function importFromSite(): RedirectResponse
     {
-        $ids = DB::connection('site')->table('services')->where('is_active', 1)->orderBy('sort_order')->pluck('id');
+        // Services et sous-services actifs ; un sous-service d'un service inactif n'est pas repris.
+        $rows = Service::rows();
+        $ids = array_keys(array_filter($rows, fn ($r) => $r->is_active && ($r->parent_id === null || ($rows[$r->parent_id]->is_active ?? false))));
         $existing = Product::query()->whereNotNull('site_service_id')->pluck('site_service_id')->all();
         $default = TaxRate::query()->where('is_default', true)->value('id');
         $n = 0;
@@ -72,7 +79,7 @@ class ProductController extends Controller
         return [
             'product' => $product,
             'taxRates' => TaxRate::query()->where('is_active', true)->orderBy('sort_order')->get(),
-            'siteServices' => collect(Service::all())->map(fn ($t, $id) => Service::translation($id, app()->getLocale())['title'] ?? '#' . $id),
+            'siteServices' => Service::tree(app()->getLocale()),
         ];
     }
 
@@ -83,7 +90,7 @@ class ProductController extends Controller
         $data = $request->validate([
             'sku' => ['nullable', 'string', 'max:40', Rule::unique('products', 'sku')->ignore($product?->id)],
             'type' => ['required', Rule::in(Product::TYPES)],
-            'site_service_id' => ['nullable', 'integer', Rule::unique('products', 'site_service_id')->ignore($product?->id)],
+            'site_service_id' => ['nullable', 'integer', Rule::in(array_keys(Service::rows())), Rule::unique('products', 'site_service_id')->ignore($product?->id)],
             'name_fr' => ['nullable', 'required_without_all:site_service_id,name_en,name_ar', 'string', 'max:200'],
             'name_en' => ['nullable', 'string', 'max:200'],
             'name_ar' => ['nullable', 'string', 'max:200'],

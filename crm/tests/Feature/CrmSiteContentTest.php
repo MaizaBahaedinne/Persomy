@@ -181,4 +181,46 @@ class CrmSiteContentTest extends CrmTestCase
         $this->post(route('projects.publish-site', $new))->assertRedirect(route('site.edit', ['realisations', $siteId]));
         $this->assertSame(4, $this->site('projects')->count());
     }
+
+    public function test_services_have_sub_services_shared_with_the_catalogue(): void
+    {
+        $this->actingAsRole('admin');
+        $this->post(route('site.store', 'services'), ['icon' => 'web', 'is_active' => '1', 'tr' => ['fr' => ['title' => 'Sites web', 'content' => 'Contenu']]])->assertRedirect();
+        $web = $this->site('services')->where('slug', 'sites-web')->value('id');
+        $this->post(route('site.store', 'services'), ['icon' => 'web', 'is_active' => '1', 'parent_id' => (string) $web, 'tr' => ['fr' => ['title' => 'E-commerce', 'content' => 'Boutique']]])->assertRedirect();
+        $shop = $this->site('services')->where('slug', 'e-commerce')->first();
+        $this->assertSame((int) $web, (int) $shop->parent_id);
+
+        // Liste : le sous-service suit son parent ; lien vers sa page sur le site.
+        $this->get(route('site.index', 'services'))->assertOk()
+            ->assertSeeInOrder(['Sites web', __('site.subservice'), 'E-commerce'])
+            ->assertSee(config('app.site_url') . '/fr/services/sites-web/e-commerce', false);
+
+        // Un seul niveau : un sous-service ne peut pas être parent, ni un service être son propre parent.
+        $this->get(route('site.edit', ['services', $shop->id]))->assertOk();
+        $form = $this->get(route('site.create', 'services'))->getContent();
+        $this->assertStringContainsString('value="' . $web . '"', $form);
+        $this->assertStringNotContainsString('<option value="' . $shop->id . '"', $form);
+        $this->put(route('site.update', ['services', $web]), ['slug' => 'sites-web', 'icon' => 'web', 'is_active' => '1', 'parent_id' => (string) $web, 'tr' => ['fr' => ['title' => 'Sites web', 'content' => 'Contenu']]])
+            ->assertSessionHasErrors('site');
+        $this->post(route('site.store', 'services'), ['icon' => 'web', 'is_active' => '1', 'parent_id' => (string) $shop->id, 'tr' => ['fr' => ['title' => 'Petit-fils']]])
+            ->assertSessionHasErrors('site');
+        $this->assertNull($this->site('services')->where('slug', 'petit-fils')->first());
+
+        // Un service qui a des sous-services ne se supprime pas.
+        $this->delete(route('site.destroy', ['services', $web]))->assertSessionHasErrors('site');
+        $this->assertNotNull($this->site('services')->find($web));
+
+        // Catalogue : import du service et du sous-service, libellé « Service › Sous-service », filtre par service.
+        \App\Models\Site\Service::flush();
+        $this->post(route('products.import-site'));
+        $this->assertSame(2, \App\Models\Product::query()->count());
+        $this->get(route('products.index', ['service' => $web]))->assertOk()->assertSee('Sites web › E-commerce');
+        $product = \App\Models\Product::query()->where('site_service_id', $shop->id)->sole();
+        $this->assertSame('E-commerce', $product->name('fr'));
+        $form = $this->get(route('products.edit', $product))->assertOk()->getContent();
+        $this->assertStringContainsString('<optgroup label="Sites web">', $form);
+        $this->put(route('products.update', $product), ['type' => 'service', 'site_service_id' => '999', 'unit' => 'flat', 'price' => '10', 'is_active' => '1'])
+            ->assertSessionHasErrors('site_service_id');
+    }
 }

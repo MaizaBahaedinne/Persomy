@@ -68,7 +68,7 @@ $two = static fn(int $n): string => str_pad((string) $n, 2, '0', STR_PAD_LEFT);
         </header>
         <div class="service-grid">
             <?php foreach ($services as $service): ?>
-                <?php $serviceLink = !empty($service['has_page']) ? lurl('services/' . $service['slug']) : lurl('services') . '#service-' . $service['slug']; require BASE_PATH . '/app/Views/partials/service_card.php'; ?>
+                <?php $serviceLink = !empty($service['has_page']) ? lurl($service['path']) : lurl('services') . '#service-' . $service['slug']; require BASE_PATH . '/app/Views/partials/service_card.php'; ?>
             <?php endforeach; ?>
         </div>
     </div>

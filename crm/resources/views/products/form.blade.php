@@ -9,7 +9,17 @@
                 <div class="field"><label for="sku">{{ __('crm.products.sku') }}</label><input id="sku" name="sku" value="{{ old('sku', $product->sku) }}" maxlength="40" dir="ltr"></div>
                 <div class="field span-2"><label for="site_service_id">{{ __('crm.products.site_service') }}</label>
                     <select id="site_service_id" name="site_service_id"><option value="">{{ __('crm.products.no_site_service') }}</option>
-                        @foreach ($siteServices as $id => $title)<option value="{{ $id }}" @selected((int) old('site_service_id', $product->site_service_id) === (int) $id)>{{ $title }}</option>@endforeach
+                        @php($current = (int) old('site_service_id', $product->site_service_id))
+                        @foreach ($siteServices as $s)
+                            @if ($s['children'] === [])
+                                <option value="{{ $s['id'] }}" @selected($current === $s['id'])>{{ $s['title'] }}</option>
+                            @else
+                                <optgroup label="{{ $s['title'] }}">
+                                    <option value="{{ $s['id'] }}" @selected($current === $s['id'])>{{ $s['title'] }} — {{ __('crm.products.whole_service') }}</option>
+                                    @foreach ($s['children'] as $c)<option value="{{ $c['id'] }}" @selected($current === $c['id'])>{{ $c['title'] }}</option>@endforeach
+                                </optgroup>
+                            @endif
+                        @endforeach
                     </select>
                     <p class="help">{{ __('crm.products.site_service_help') }}</p></div>
             </div>

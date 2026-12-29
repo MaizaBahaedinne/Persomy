@@ -100,12 +100,23 @@ final class PublicController extends Controller
     public function service(Request $request, array $params): Response
     {
         $locale = Lang::locale();
-        $service = Service::pageBySlug((string) $params['slug'], $locale);
+        $parentSlug = isset($params['parent']) ? (string) $params['parent'] : null;
+        $service = Service::pageBySlug((string) $params['slug'], $locale, $parentSlug);
         if ($service === null) {
+            // Service devenu sous-service : son ancienne adresse renvoie vers la nouvelle.
+            $moved = $parentSlug === null ? Service::movedPath((string) $params['slug']) : null;
+            if ($moved !== null) {
+                return $this->redirect(lurl($moved), 301);
+            }
             $this->abort(404);
         }
         $t = $service['t'];
-        $path = 'services/' . $service['slug'];
+        $path = $service['path'];
+        $crumbs = [[t('nav.home'), abs_url(lurl(''))], [t('nav.services'), abs_url(lurl('services'))]];
+        if (!empty($service['parent']) && $service['parent']['title'] !== '') {
+            $crumbs[] = [$service['parent']['title'], abs_url(lurl($service['parent']['has_page'] ? $service['parent']['path'] : 'services'))];
+        }
+        $crumbs[] = [(string) $t['title'], abs_url(lurl($path))];
         $project = null;
         if (!empty($service['project_id'])) {
             $project = Project::publishedById((int) $service['project_id'], $locale);
@@ -119,11 +130,7 @@ final class PublicController extends Controller
             'description' => trim((string) $t['meta_description']) !== '' ? (string) $t['meta_description'] : truncate((string) $t['summary']),
             'path' => $path,
             'nav' => 'services',
-            'jsonld' => Seo::graph([Seo::breadcrumbs([
-                [t('nav.home'), abs_url(lurl(''))],
-                [t('nav.services'), abs_url(lurl('services'))],
-                [(string) $t['title'], abs_url(lurl($path))],
-            ])]),
+            'jsonld' => Seo::graph([Seo::breadcrumbs($crumbs)]),
         ];
         $meta['jsonld']['@graph'][] = Seo::service((string) $t['title'], (string) $meta['description'], abs_url(lurl($path)));
         if ($faq) {
@@ -359,10 +366,8 @@ final class PublicController extends Controller
             $entries[] = [$path, $sitemapPage['updated_at'] ?? null];
         }
         // Pages services publiées (contenu renseigné) : date réelle de dernière modification du service.
-        foreach ($this->safely(static fn(): array => Service::localized($default)) as $service) {
-            if (!empty($service['has_page'])) {
-                $entries[] = ['services/' . $service['slug'], $service['updated_at']];
-            }
+        foreach ($this->safely(static fn(): array => Service::publishedPages($default)) as $service) {
+            $entries[] = [$service['path'], $service['updated_at']];
         }
         foreach (Project::published($default) as $project) {
             $entries[] = ['portfolio/' . $project['slug'], $project['updated_at']];

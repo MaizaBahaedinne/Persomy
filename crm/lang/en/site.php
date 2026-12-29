@@ -47,8 +47,9 @@ return [
     ],
     'icons' => ['web' => 'Website', 'code' => 'Software (code)', 'cloud' => 'Cloud', 'ai' => 'Artificial intelligence', 'automation' => 'Automation', 'consulting' => 'Consulting'],
 
+    'subservice' => 'Sub-service',
     'fields' => [
-        'slug' => 'URL identifier', 'category_id' => 'Category', 'client_name' => 'Client', 'website_url' => 'Link to the delivered website',
+        'parent_id' => 'Parent service', 'slug' => 'URL identifier', 'category_id' => 'Category', 'client_name' => 'Client', 'website_url' => 'Link to the delivered website',
         'is_demo' => 'Demo project', 'featured' => 'Featured', 'sort_order' => 'Display order',
         'main_image' => 'Main image', 'client_logo' => 'Client logo', 'title' => 'Title', 'summary' => 'Summary',
         'description' => 'Context', 'problem' => 'Problem', 'solution' => 'Solution', 'results' => 'Publishable results',
@@ -59,6 +60,7 @@ return [
         'published_at' => 'Publication date', 'cover_image' => 'Cover image', 'excerpt' => 'Standfirst', 'intro' => 'Introduction',
     ],
     'help' => [
+        'parent_id' => 'Leave empty for a main service. A sub-service has its page at /services/{parent}/{identifier} and is listed on its parent’s page; it is also used by the CRM catalogue.',
         'slug' => 'Lowercase letters, digits and hyphens. Leave empty to derive it from the title.',
         'client_name' => 'Only name a real client who has agreed. The logo appears in the home page carousel.',
         'website_url' => 'Full https:// address.',
@@ -80,6 +82,9 @@ return [
     ],
 
     'errors' => [
+        'parent_self' => 'A service cannot be its own parent.',
+        'parent_has_children' => 'This service has sub-services: it stays a main service.',
+        'has_children' => 'This service has sub-services: delete them or attach them to another service first.',
         'too_long' => ':field exceeds :max characters (:locale).',
         'field_too_long' => ':field exceeds :max characters.',
         'main_required' => ':field is required as soon as a translation is filled in (:locale).',
