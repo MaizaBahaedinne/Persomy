@@ -29,6 +29,11 @@ use App\Http\Controllers\QuoteController;
 use App\Http\Controllers\RecurringInvoiceController;
 use App\Http\Controllers\ReminderController;
 use App\Http\Controllers\ExportController;
+use App\Http\Controllers\MilestoneController;
+use App\Http\Controllers\MyTasksController;
+use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\TaskController;
+use App\Http\Controllers\TimeEntryController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -174,6 +179,32 @@ Route::middleware(['auth:web', 'active', '2fa'])->group(function () {
         Route::post('reminders/{reminder}/send', [ReminderController::class, 'send'])->middleware('throttle:30,1')->name('reminders.send');
         Route::post('reminders/{reminder}/done', [ReminderController::class, 'done'])->name('reminders.done');
         Route::post('reminders/{reminder}/skip', [ReminderController::class, 'skip'])->name('reminders.skip');
+    });
+
+    // Projets (phase 3) : « projects.view » consulte, saisit son temps et avance ses tâches ; « projects.edit » gère le reste.
+    Route::middleware('permission:projects.view')->group(function () {
+        Route::get('projects', [ProjectController::class, 'index'])->name('projects.index');
+        Route::get('projects/{project}', [ProjectController::class, 'show'])->whereNumber('project')->name('projects.show');
+        Route::get('my-tasks', MyTasksController::class)->name('tasks.mine');
+        Route::get('projects/{project}/tasks/{task}', [TaskController::class, 'edit'])->name('tasks.edit');
+        Route::post('projects/{project}/tasks/{task}/move', [TaskController::class, 'move'])->name('tasks.move');
+        Route::post('projects/{project}/time', [TimeEntryController::class, 'store'])->name('time.store');
+        Route::delete('projects/{project}/time/{entry}', [TimeEntryController::class, 'destroy'])->name('time.destroy');
+    });
+    Route::middleware('permission:projects.edit')->group(function () {
+        Route::get('projects/create', [ProjectController::class, 'create'])->name('projects.create');
+        Route::post('projects', [ProjectController::class, 'store'])->name('projects.store');
+        Route::get('projects/{project}/edit', [ProjectController::class, 'edit'])->name('projects.edit');
+        Route::put('projects/{project}', [ProjectController::class, 'update'])->name('projects.update');
+        Route::delete('projects/{project}', [ProjectController::class, 'destroy'])->name('projects.destroy');
+        Route::post('quotes/{quote}/project', [ProjectController::class, 'fromQuote'])->name('quotes.project');
+        Route::post('projects/{project}/tasks', [TaskController::class, 'store'])->name('tasks.store');
+        Route::put('projects/{project}/tasks/{task}', [TaskController::class, 'update'])->name('tasks.update');
+        Route::delete('projects/{project}/tasks/{task}', [TaskController::class, 'destroy'])->name('tasks.destroy');
+        Route::post('projects/{project}/milestones', [MilestoneController::class, 'store'])->name('milestones.store');
+        Route::put('projects/{project}/milestones/{milestone}', [MilestoneController::class, 'update'])->name('milestones.update');
+        Route::post('projects/{project}/milestones/{milestone}/toggle', [MilestoneController::class, 'toggle'])->name('milestones.toggle');
+        Route::delete('projects/{project}/milestones/{milestone}', [MilestoneController::class, 'destroy'])->name('milestones.destroy');
     });
 
     // Export comptable

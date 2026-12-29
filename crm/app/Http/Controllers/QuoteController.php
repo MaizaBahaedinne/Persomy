@@ -72,6 +72,7 @@ class QuoteController extends Controller
             'needsApproval' => $quote->status === 'draft' && $this->service->needsApproval($quote),
             'versions' => $quote->number ? Quote::query()->where('number', $quote->number)->orderBy('version')->get(['id', 'version', 'status']) : collect(),
             'showMargin' => $request->user()->can('quotes.margins'),
+            'project' => $request->user()->can('projects.view') ? \App\Models\Project::query()->where('quote_id', $quote->id)->first() : null,
             'invoices' => $request->user()->can('invoices.view') ? \App\Models\Invoice::query()->where('quote_id', $quote->id)->orderBy('id')->get() : collect(),
         ]);
     }

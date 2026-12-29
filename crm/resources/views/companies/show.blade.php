@@ -72,6 +72,16 @@
                 @endforelse
             </section>
         @endcan
+        @can('projects.view')
+            <section class="panel">
+                <div class="panel-head"><h2>{{ __('crm.nav.projects') }}</h2>@can('projects.edit')<a class="btn" href="{{ route('projects.create', ['company' => $company->id]) }}">{{ __('crm.projects.new') }}</a>@endcan</div>
+                @forelse ($projects as $p)
+                    <p class="line"><a href="{{ route('projects.show', $p) }}">{{ $p->name }}</a> <span class="badge">{{ __('crm.projects.statuses.' . $p->status) }}</span> <span class="muted">{{ $p->progress() }} %</span></p>
+                @empty
+                    <p class="muted">{{ __('crm.none') }}</p>
+                @endforelse
+            </section>
+        @endcan
         @can('calendar.use')
             <section class="panel">
                 <h2>{{ __('crm.dashboard.next_events') }}</h2>

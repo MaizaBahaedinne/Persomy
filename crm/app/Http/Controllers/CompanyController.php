@@ -36,6 +36,7 @@ class CompanyController extends Controller
             'company' => $company,
             'activities' => $company->activities()->with('user.admin')->limit(50)->get(),
             'events' => $events,
+            'projects' => auth()->user()->can('projects.view') ? \App\Models\Project::query()->where('company_id', $company->id)->with('tasks:id,project_id,status,estimate_hours')->latest('id')->get() : collect(),
         ]);
     }
 

@@ -35,6 +35,12 @@
                         @foreach ($day['deadlines'] as $l)
                             <a class="ev deadline" href="{{ route('leads.show', $l) }}">↻ {{ $l->title }}</a>
                         @endforeach
+                        @foreach ($day['milestones'] as $ms)
+                            <a class="ev milestone" href="{{ route('projects.show', ['project' => $ms->project_id, 'tab' => 'milestones']) }}">⚑ {{ $ms->title }} <span class="muted">· {{ $ms->project->name }}</span></a>
+                        @endforeach
+                        @foreach ($day['tasks'] as $t)
+                            <a class="ev task" href="{{ route('tasks.edit', [$t->project_id, $t]) }}">☐ {{ $t->title }}</a>
+                        @endforeach
                     </div>
                 @endforeach
             </div>

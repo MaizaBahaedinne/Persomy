@@ -311,6 +311,23 @@ Tant que le SMTP n'est pas configuré, aucun e-mail ne part : la page Relances l
 envoyer soi-même. Les textes des relances sont à faire relire (et validés par l'expert-comptable s'il souhaite des
 mentions de pénalités de retard).
 
+### Phase 3 — projets, livré le 29/12/2026
+
+Livré : projets (`PRJ-AAAA-NNNN`, client, devis d'origine, chef de projet, statut planifié / en cours / en pause /
+terminé / annulé, dates, budget HT et heures prévues, case « visible dans l'espace client » pour la phase 5),
+création en un clic depuis un devis accepté (titres de section → jalons, articles → tâches, heures reprises quand
+l'unité est l'heure, budget = montant HT du devis ; un seul projet par devis), tableau en colonnes (à faire, en
+cours, à valider, terminé) avec glisser-déposer et boutons ← → utilisables au clavier, liste, jalons (atteint /
+rouvert), temps passé par personne et par tâche, synthèse (facturé HT depuis les pièces émises du devis, heures
+prévues / estimées / passées, dépassement signalé), « Mes tâches » (en retard, aujourd'hui, à venir), échéances
+des tâches et des jalons dans le calendrier, tâches dues dans la cloche. Avancement = tâches terminées, pondérées
+par l'estimation quand toutes en ont une.
+
+Droits : « projects.view » consulte, saisit son temps et avance les tâches qui lui sont attribuées ;
+« projects.edit » (chef de projet, admin) crée et modifie projets, tâches et jalons.
+
+Reporté : coûts d'achat imputés aux projets (phase 4), vue client de l'avancement (phase 5), rentabilité (phase 6).
+
 ## 11. Points ouverts
 
 1. **Expert-comptable** : à désigner pour valider taux de TVA, droit de timbre, retenue à la source,

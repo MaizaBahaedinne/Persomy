@@ -24,6 +24,10 @@
             ['exports.index', 'exports.*', 'invoices.view', 'export', 'crm.nav.exports'],
             ['products.index', 'products.*', 'products.view', 'products', 'crm.nav.products'],
         ],
+        'crm.nav.projects_section' => [
+            ['projects.index', ['projects.*', 'tasks.edit'], 'projects.view', 'projects', 'crm.nav.projects'],
+            ['tasks.mine', 'tasks.mine', 'projects.view', 'tasks', 'crm.nav.my_tasks'],
+        ],
         'crm.nav.admin' => [
             ['admin.users.index', 'admin.users.*', 'users.manage', 'users', 'crm.nav.users'],
             ['admin.settings.edit', 'admin.settings.*', 'settings.manage', 'settings', 'crm.nav.settings'],
@@ -43,6 +47,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title ?? __('crm.app') }} · {{ config('app.name') }}</title>
     @include('partials.head-brand')
 </head>

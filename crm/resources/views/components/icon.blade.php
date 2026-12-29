@@ -30,6 +30,10 @@
     @case('repeat')<path d="m17 2 4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="m7 22-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>@break
     @case('mail')<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>@break
     @case('export')<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6M9.5 14.5 12 17l2.5-2.5"/>@break
+    @case('projects')<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16M3 9h5M3 14h5"/><path d="M12 9h5M12 13h3"/>@break
+    @case('tasks')<rect x="3" y="3" width="18" height="18" rx="2"/><path d="m7.5 9 1.5 1.5L12 7.5M7.5 15.5l1.5 1.5 3-3M14.5 9h3M14.5 15.5h3"/>@break
+    @case('clock')<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>@break
+    @case('flag')<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>@break
     @case('home')<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>@break
     @default<circle cx="12" cy="12" r="3"/>
 @endswitch

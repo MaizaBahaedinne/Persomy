@@ -156,4 +156,66 @@
         select.addEventListener('change', sync);
         sync();
     });
+
+    // Projets : glisser-déposer des tâches entre les colonnes (les boutons ← → restent la voie sans JavaScript).
+    var board = document.querySelector('[data-board]');
+    if (board && window.fetch) {
+        var token = (document.querySelector('meta[name="csrf-token"]') || {}).content;
+        var dragged = null;
+        var counts = function () {
+            board.querySelectorAll('[data-column]').forEach(function (col) {
+                var n = col.querySelector('[data-count]');
+                if (n) n.textContent = String(col.querySelectorAll('.task-card').length);
+            });
+        };
+        board.addEventListener('dragstart', function (e) {
+            var card = e.target.closest && e.target.closest('[data-task]');
+            if (!card) return;
+            dragged = card;
+            card.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', card.getAttribute('data-task'));
+        });
+        board.addEventListener('dragend', function () {
+            if (dragged) dragged.classList.remove('dragging');
+            board.querySelectorAll('.over').forEach(function (z) { z.classList.remove('over'); });
+            dragged = null;
+        });
+        board.querySelectorAll('[data-drop]').forEach(function (zone) {
+            zone.addEventListener('dragover', function (e) { if (dragged) { e.preventDefault(); zone.classList.add('over'); } });
+            zone.addEventListener('dragleave', function () { zone.classList.remove('over'); });
+            zone.addEventListener('drop', function (e) {
+                e.preventDefault();
+                zone.classList.remove('over');
+                if (!dragged) return;
+                var card = dragged;
+                var from = card.parentNode;
+                var status = zone.closest('[data-column]').getAttribute('data-column');
+                if (from === zone) return;
+                zone.appendChild(card);
+                counts();
+                var body = new FormData();
+                body.append('status', status);
+                fetch(card.getAttribute('data-task'), {
+                    method: 'POST', body: body, credentials: 'same-origin',
+                    headers: { 'X-CSRF-TOKEN': token, 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+                }).then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+                  .then(function (data) {
+                      var holder = document.querySelector('[data-progress]');
+                      if (holder && typeof data.progress === 'number') {
+                          var bar = holder.querySelector('progress');
+                          var pct = holder.querySelector('.progress-pct');
+                          if (bar) { bar.value = data.progress; bar.textContent = data.progress + ' %'; }
+                          if (pct) pct.textContent = data.progress + ' %';
+                      }
+                  })
+                  .catch(function () {
+                      from.appendChild(card);
+                      counts();
+                      var err = document.querySelector('[data-board-error]');
+                      if (err) err.hidden = false;
+                  });
+            });
+        });
+    }
 })();

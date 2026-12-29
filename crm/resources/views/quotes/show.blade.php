@@ -90,6 +90,20 @@
         </section>
     @endif
 
+    @if ($quote->status === 'accepted' && ($project || auth()->user()->can('projects.edit')))
+        <section class="panel">
+            <h2>{{ __('crm.nav.projects') }}</h2>
+            @if ($project)
+                <p><a href="{{ route('projects.show', $project) }}"><span dir="ltr">{{ $project->code }}</span> · {{ $project->name }}</a> <span class="badge">{{ __('crm.projects.statuses.' . $project->status) }}</span></p>
+            @else
+                <form method="post" action="{{ route('quotes.project', $quote) }}" class="stack">@csrf
+                    <p class="help">{{ __('crm.projects.from_quote_help') }}</p>
+                    <p><button class="btn primary" type="submit">{{ __('crm.projects.from_quote') }}</button></p>
+                </form>
+            @endif
+        </section>
+    @endif
+
     <div class="cols">
         <section class="panel">
             <h2>{{ __('crm.quotes.summary') }}</h2>

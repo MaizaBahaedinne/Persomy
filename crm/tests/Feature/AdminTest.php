@@ -147,6 +147,7 @@ class AdminTest extends CrmTestCase
             'quote' => ['prefix' => 'DEV', 'padding' => 4, 'next_number' => 1],
             'invoice' => ['prefix' => 'FAC', 'padding' => 4, 'next_number' => $n],
             'credit_note' => ['prefix' => 'AV', 'padding' => 4, 'next_number' => 1],
+            'project' => ['prefix' => 'PRJ', 'padding' => 4, 'next_number' => 1],
         ]];
         $this->put(route('admin.sequences.update'), $seq(2))->assertSessionHasErrors('seq.invoice.next_number');
         $this->put(route('admin.sequences.update'), $seq(50))->assertSessionHasNoErrors();

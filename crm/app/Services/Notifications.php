@@ -64,6 +64,13 @@ final class Notifications
                 $items[] = ['icon' => 'mail', 'text' => trans_choice('crm.notifications.reminders_pending', $n, ['n' => $n]), 'url' => route('reminders.index'), 'tone' => 'warn', 'at' => null];
             }
         }
+        if ($user->can('projects.view')) {
+            $mine = \App\Models\Task::query()->where('assignee_id', $user->id)->where('status', '!=', 'done')->whereNotNull('due_date')
+                ->whereDate('due_date', '<=', today())->whereHas('project', fn ($q) => $q->whereIn('status', \App\Models\Project::OPEN))->count();
+            if ($mine > 0) {
+                $items[] = ['icon' => 'tasks', 'text' => trans_choice('crm.notifications.tasks_due', $mine, ['n' => $mine]), 'url' => route('tasks.mine'), 'tone' => 'warn', 'at' => null];
+            }
+        }
         if ($user->can('calendar.use')) {
             $n = Event::query()->where('user_id', $user->id)->whereBetween('starts_at', [today(), today()->endOfDay()])->count();
             if ($n > 0) {

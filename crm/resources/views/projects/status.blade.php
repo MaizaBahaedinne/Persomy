@@ -1,0 +1,1 @@
+<span @class(['badge', 'ok' => $project->status === 'completed', 'info' => $project->status === 'active', 'warn' => $project->status === 'on_hold', 'err' => $project->isLate()])>{{ $project->isLate() ? __('crm.projects.late') : __('crm.projects.statuses.' . $project->status) }}</span>

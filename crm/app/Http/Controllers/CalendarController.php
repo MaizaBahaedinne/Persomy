@@ -36,8 +36,18 @@ class CalendarController extends Controller
             ->where('starts_at', '<=', $gridEnd->endOfDay())->where('ends_at', '>=', $gridStart)
             ->orderBy('starts_at')->get();
         $deadlines = $user->can('leads.view')
-            ? Lead::query()->whereNull('closed_at')->whereBetween('next_action_on', [$gridStart->toDateString(), $gridEnd->toDateString()])
+            ? Lead::query()->whereNull('closed_at')->whereDate('next_action_on', '>=', $gridStart)->whereDate('next_action_on', '<=', $gridEnd)
                 ->when($who, fn ($q) => $q->where('owner_id', $who))->get()
+            : collect();
+
+        // Échéances des tâches (de la personne affichée) et jalons des projets ouverts.
+        $tasks = $user->can('projects.view')
+            ? \App\Models\Task::query()->with('project:id,name')->where('status', '!=', 'done')->whereDate('due_date', '>=', $gridStart)->whereDate('due_date', '<=', $gridEnd)
+                ->when($who, fn ($q) => $q->where('assignee_id', $who))->whereHas('project', fn ($q) => $q->whereIn('status', \App\Models\Project::OPEN))->get()
+            : collect();
+        $milestones = $user->can('projects.view')
+            ? \App\Models\Milestone::query()->with('project:id,name')->whereNull('completed_at')->whereDate('due_date', '>=', $gridStart)->whereDate('due_date', '<=', $gridEnd)
+                ->whereHas('project', fn ($q) => $q->whereIn('status', \App\Models\Project::OPEN))->get()
             : collect();
 
         // Regroupement par jour (un événement sur plusieurs jours apparaît chaque jour).
@@ -48,6 +58,8 @@ class CalendarController extends Controller
                 'date' => $d,
                 'events' => $events->filter(fn (Event $e) => $e->starts_at->toDateString() <= $key && $e->ends_at->toDateString() >= $key)->values(),
                 'deadlines' => $deadlines->filter(fn (Lead $l) => $l->next_action_on->toDateString() === $key)->values(),
+                'tasks' => $tasks->filter(fn ($t) => $t->due_date->toDateString() === $key)->values(),
+                'milestones' => $milestones->filter(fn ($m) => $m->due_date->toDateString() === $key)->values(),
             ];
         }
 

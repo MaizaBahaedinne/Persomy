@@ -350,6 +350,76 @@ body.portal { min-height: 100vh; }
 td.actions { display: table-cell; white-space: nowrap; }
 td.actions > * { display: inline-block; margin-inline-end: .3rem; margin-block: .15rem; }
 
+/* Phase 3 : projets */
+.badge.info { background: #e9e3fd; color: var(--accent); }
+.avatar.small { width: 26px; height: 26px; border-radius: 8px; font-size: .72rem; }
+.project-code { font-family: "Geist Mono", ui-monospace, monospace; font-size: .78rem; color: var(--muted); letter-spacing: .02em; }
+.project-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; }
+.project-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.1rem 1.2rem; display: flex; flex-direction: column; gap: .8rem; transition: transform .15s var(--ease), box-shadow .15s var(--ease); }
+.project-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.project-card header p { margin: 0; }
+.project-card h2 { font-size: 1.05rem; margin: .15rem 0 .1rem; }
+.project-card h2 a { color: var(--heading, inherit); text-decoration: none; }
+.project-card h2 a:hover { color: var(--accent); }
+.project-card footer { display: flex; align-items: center; justify-content: space-between; margin-top: auto; }
+.mini-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin: 0; }
+.mini-facts dt { font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.mini-facts dd { margin: .1rem 0 0; font-weight: 600; font-size: .9rem; }
+.progress-line { display: flex; align-items: center; gap: .6rem; }
+.progress-line progress { flex: 1; height: 8px; border: 0; border-radius: 999px; overflow: hidden; background: #ece6f8; appearance: none; -webkit-appearance: none; }
+.progress-line progress::-webkit-progress-bar { background: #ece6f8; border-radius: 999px; }
+.progress-line progress::-webkit-progress-value { background: linear-gradient(90deg, #7b45ff, #2fc9f0); border-radius: 999px; }
+.progress-line progress::-moz-progress-bar { background: linear-gradient(90deg, #7b45ff, #2fc9f0); border-radius: 999px; }
+.progress-pct { font-size: .8rem; font-weight: 700; color: var(--accent); min-width: 2.8rem; text-align: end; }
+.progress-inline { width: 220px; }
+.tabs { display: flex; flex-wrap: wrap; gap: .25rem; margin: 0 0 1rem; padding: .3rem; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; width: fit-content; max-width: 100%; }
+.tabs a { display: inline-flex; align-items: center; gap: .4rem; padding: .45rem .85rem; border-radius: 10px; color: var(--muted); text-decoration: none; font-weight: 600; font-size: .88rem; }
+.tabs a:hover { color: var(--accent); background: var(--hover-bg); }
+.tabs a.on { background: var(--accent); color: #fff; }
+.quick-add { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; padding: .7rem; margin-bottom: 1rem; }
+.quick-add input[name="title"] { flex: 1 1 260px; }
+.quick-add select, .quick-add input[type="date"] { flex: 0 1 190px; }
+.board { display: grid; grid-template-columns: repeat(4, minmax(230px, 1fr)); gap: .9rem; overflow-x: auto; padding-bottom: .5rem; align-items: start; }
+.board-col { background: #f1edf9; border-radius: var(--radius); padding: .7rem; min-height: 200px; border-top: 3px solid #b9a6e8; }
+.board-col.col-in_progress { border-top-color: var(--accent); }
+.board-col.col-review { border-top-color: #d79a00; }
+.board-col.col-done { border-top-color: var(--ok); }
+.board-col h2 { font-size: .85rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: .1rem .2rem .7rem; display: flex; justify-content: space-between; }
+.count { display: inline-grid; place-items: center; min-width: 1.5rem; height: 1.5rem; padding: 0 .4rem; border-radius: 999px; background: var(--surface); font-size: .75rem; color: var(--muted); }
+.board-drop { display: grid; gap: .55rem; min-height: 120px; border-radius: 10px; transition: background .12s; }
+.board-drop.over { background: rgba(123, 69, 255, .08); outline: 2px dashed #b9a6e8; outline-offset: 2px; }
+.task-card { background: var(--surface); border: 1px solid var(--line); border-inline-start: 3px solid #d5cbe7; border-radius: 10px; padding: .6rem .7rem; box-shadow: 0 1px 2px rgba(13, 10, 24, .05); }
+.task-card[draggable="true"] { cursor: grab; }
+.task-card.dragging { opacity: .5; }
+.task-card.prio-high { border-inline-start-color: #d79a00; }
+.task-card.prio-urgent { border-inline-start-color: var(--err); }
+.task-card.prio-low { border-inline-start-color: #c9c3d6; }
+.task-title { margin: 0 0 .35rem; font-weight: 600; font-size: .9rem; line-height: 1.35; }
+.task-title a { color: inherit; text-decoration: none; }
+.task-title a:hover { color: var(--accent); }
+.task-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: 0; font-size: .76rem; }
+.task-meta .avatar { margin-inline-start: auto; }
+.task-move { display: flex; justify-content: space-between; margin-top: .35rem; }
+.task-move form:only-child { margin-inline-start: auto; }
+.icon-btn.tiny { width: 26px; height: 26px; border-radius: 7px; font-size: .85rem; }
+.due { display: inline-flex; align-items: center; gap: .2rem; color: var(--muted); }
+.due.late { color: var(--err); font-weight: 700; }
+tr.done td { color: var(--muted); }
+.ms-timeline { list-style: none; margin: 0 0 1rem; padding: 0; }
+.ms-timeline li { position: relative; padding: .7rem 0 .9rem 1.4rem; border-inline-start: 2px solid var(--line); margin-inline-start: .45rem; }
+.ms-timeline li::before { content: ""; position: absolute; inset-inline-start: -8px; top: .85rem; width: 14px; height: 14px; border-radius: 50%; background: var(--surface); border: 3px solid #b9a6e8; }
+.ms-timeline li.done::before { background: var(--ok); border-color: var(--ok); }
+.ms-timeline li.late::before { border-color: var(--err); }
+.timeline-head { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-bottom: .4rem; }
+.inline-edit > summary { list-style: none; }
+.inline-edit > summary::-webkit-details-marker { display: none; }
+.inline-edit[open] { flex-basis: 100%; }
+.inline-edit form { margin-top: .5rem; }
+.prewrap { white-space: pre-wrap; }
+.danger-zone { margin-top: 1.5rem; display: flex; align-items: center; gap: .75rem; }
+.ev.milestone { background: #fff4d6; color: #7a5200; }
+.ev.task { background: #eaf6ff; color: #0b5c8a; }
+
 /* Pied de page « fait avec amour » */
 .made-with { padding: .9rem 1.25rem 1.2rem; text-align: center; font-size: .8rem; color: var(--muted); }
 .made-with a { color: var(--accent); font-weight: 600; text-decoration: none; }
