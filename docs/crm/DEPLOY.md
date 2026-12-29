@@ -133,9 +133,27 @@ U=$(stat -c %U "$SITE/public/index.php"); echo "Utilisateur du site : $U"
 [ $? -eq 0 ] && echo "OK" || echo "ARRÊT : une étape a échoué"
 ```
 
+### Administration du site dans le CRM
+
+Le CRM écrit les images du site dans `public/uploads/{projects,clients,blog,certifications}` (chemin
+`SITE_PUBLIC_PATH`, par défaut le dossier `public` voisin de `crm/`). Ces dossiers doivent appartenir à
+l'utilisateur du site (le même que celui du CRM) :
+
+```bash
+SITE=/home/persomy.com/public_html
+U=$(stat -c %U "$SITE/public/index.php")
+sudo -u "$U" mkdir -p "$SITE/public/uploads/projects" "$SITE/public/uploads/clients" "$SITE/public/uploads/blog" "$SITE/public/uploads/certifications"
+find "$SITE/public/uploads" ! -user "$U" -exec ls -ld {} +    # doit n'afficher aucune ligne
+```
+
+Après validation de la section « Site web » du CRM, rediriger l'ancien `/admin` : ajouter dans le `.env` du
+**site** (`$SITE/.env`, pas celui du CRM) `CRM_URL=https://crm.persomy.com` et `ADMIN_MOVED=true`, puis vérifier
+que `https://www.persomy.com/admin` renvoie (301) vers `https://crm.persomy.com/`.
+
 ## 7. Sauvegardes
 
 - Base MySQL (commune au site et au CRM) : sauvegarde quotidienne (CyberPanel → Backup, ou `mysqldump` en cron) conservée hors du serveur.
+- Dossier `public/uploads/` du site : images des réalisations, logos clients, articles et certifications (déposées depuis le CRM).
 - Dossier `crm/storage/app/` : logo et surtout `private/invoices/`, **PDF archivés des factures et avoirs émis** (originaux, jamais régénérés ; durée légale de conservation à confirmer avec l'expert-comptable).
 - Le fichier `crm/.env` (contient `APP_KEY` : sans elle, les secrets de double authentification chiffrés sont perdus).
 

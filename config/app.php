@@ -14,6 +14,9 @@ return [
     'key' => Env::get('APP_KEY', '') ?? '',
     'trust_proxy' => Env::bool('TRUST_PROXY_HEADERS', false),
     'default_locale' => Env::get('APP_DEFAULT_LOCALE', 'fr') ?? 'fr',
+    // Administration déplacée dans le CRM : /admin… redirige vers CRM_URL (section « Site web »).
+    'crm_url' => rtrim(Env::get('CRM_URL', '') ?? '', '/'),
+    'admin_moved' => Env::bool('ADMIN_MOVED', false),
 
     'locales' => [
         'fr' => ['name' => 'Français', 'dir' => 'ltr', 'og' => 'fr_FR'],

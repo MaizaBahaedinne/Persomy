@@ -59,6 +59,7 @@ return [
 
     // Dossier public du site vitrine (même dépôt) : logos et polices de la marque, servis par le CRM.
     'site_public_path' => env('SITE_PUBLIC_PATH', dirname(__DIR__, 2) . '/public'),
+    'site_upload_max_mb' => (int) env('UPLOAD_MAX_MB', 5),
 
     /*
     |--------------------------------------------------------------------------

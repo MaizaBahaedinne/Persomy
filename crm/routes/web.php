@@ -35,6 +35,10 @@ use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TimeEntryController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Site\ContentController as SiteContentController;
+use App\Http\Controllers\Site\MessageController as SiteMessageController;
+use App\Http\Controllers\Site\SettingController as SiteSettingController;
+use App\Site\ContentTypes;
 use Illuminate\Support\Facades\Route;
 
 // --- Invités ---
@@ -191,6 +195,28 @@ Route::middleware(['auth:web', 'active', '2fa'])->group(function () {
         Route::post('projects/{project}/time', [TimeEntryController::class, 'store'])->name('time.store');
         Route::delete('projects/{project}/time/{entry}', [TimeEntryController::class, 'destroy'])->name('time.destroy');
     });
+    // Site web : contenus du site vitrine, messages du formulaire, réglages (remplace l'ancien /admin du site).
+    Route::middleware('permission:site.manage')->prefix('site')->name('site.')->group(function () {
+        Route::get('messages', [SiteMessageController::class, 'index'])->name('messages.index');
+        Route::post('messages/purge', [SiteMessageController::class, 'purge'])->name('messages.purge');
+        Route::get('messages/{message}', [SiteMessageController::class, 'show'])->whereNumber('message')->name('messages.show');
+        Route::post('messages/{message}/status', [SiteMessageController::class, 'status'])->name('messages.status');
+        Route::delete('messages/{message}', [SiteMessageController::class, 'destroy'])->name('messages.destroy');
+        Route::get('settings', [SiteSettingController::class, 'edit'])->name('settings');
+        Route::put('settings', [SiteSettingController::class, 'update'])->name('settings.update');
+        Route::get('uploads/{folder}/{file}', [SiteContentController::class, 'upload'])->where(['folder' => '[a-z]+', 'file' => '[a-f0-9]{32}\\.(jpg|png|webp)'])->name('upload');
+        Route::post('realisations/import', [ProjectController::class, 'importFromSite'])->name('realisations.import');
+        $types = ContentTypes::pattern();
+        Route::get('{type}', [SiteContentController::class, 'index'])->where('type', $types)->name('index');
+        Route::get('{type}/create', [SiteContentController::class, 'create'])->where('type', $types)->name('create');
+        Route::post('{type}', [SiteContentController::class, 'store'])->where('type', $types)->name('store');
+        Route::get('{type}/{id}/edit', [SiteContentController::class, 'edit'])->where('type', $types)->whereNumber('id')->name('edit');
+        Route::put('{type}/{id}', [SiteContentController::class, 'update'])->where('type', $types)->whereNumber('id')->name('update');
+        Route::post('{type}/{id}/toggle', [SiteContentController::class, 'toggle'])->where('type', $types)->whereNumber('id')->name('toggle');
+        Route::delete('{type}/{id}', [SiteContentController::class, 'destroy'])->where('type', $types)->whereNumber('id')->name('destroy');
+    });
+    Route::post('projects/{project}/publish-site', [ProjectController::class, 'publishToSite'])->middleware(['permission:projects.edit', 'permission:site.manage'])->name('projects.publish-site');
+
     Route::middleware('permission:projects.edit')->group(function () {
         Route::get('projects/create', [ProjectController::class, 'create'])->name('projects.create');
         Route::post('projects', [ProjectController::class, 'store'])->name('projects.store');

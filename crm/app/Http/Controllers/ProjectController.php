@@ -10,6 +10,7 @@ use App\Models\Setting;
 use App\Models\Task;
 use App\Models\User;
 use App\Services\ProjectService;
+use App\Site\PortfolioLink;
 use App\Support\Money;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -96,6 +97,24 @@ class ProjectController extends Controller
         }
         $project->delete();
         return redirect()->route('projects.index')->with('status', __('crm.deleted'));
+    }
+
+    /** Réalisations du site → projets terminés (droits : site.manage + projects.edit). */
+    public function importFromSite(Request $request, PortfolioLink $link): RedirectResponse
+    {
+        abort_unless($request->user()->can('projects.edit'), 403);
+        ['created' => $count, 'skipped' => $skipped] = $link->importAll($request->user());
+        $message = trans_choice('crm.projects.imported_from_site', $count, ['count' => $count])
+            . ($skipped > 0 ? ' ' . trans_choice('crm.projects.import_skipped', $skipped, ['count' => $skipped]) : '');
+        return redirect()->route('projects.index', ['status' => 'completed'])->with('status', $message);
+    }
+
+    /** Crée (ou ouvre) la réalisation du site liée au projet. */
+    public function publishToSite(Project $project, PortfolioLink $link): RedirectResponse
+    {
+        $created = $project->site_project_id === null;
+        $id = $link->publish($project);
+        return redirect()->route('site.edit', ['realisations', $id])->with('status', __($created ? 'crm.projects.site_created' : 'crm.projects.site_linked'));
     }
 
     public function fromQuote(Request $request, Quote $quote): RedirectResponse

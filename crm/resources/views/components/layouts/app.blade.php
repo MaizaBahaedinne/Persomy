@@ -7,6 +7,8 @@
     $notifications = \App\Services\Notifications::for($user);
     $initials = collect(preg_split('/\s+/u', trim((string) $user->name)) ?: [])->filter()->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->join('') ?: '?';
     // Menu : [route, motif de route actif, permission(s), icône, libellé]
+    // Entrées « Site web » : une route à paramètre (site.index:type), active selon le type de contenu affiché.
+    $siteOn = fn (array $types) => fn () => request()->routeIs('site.index', 'site.create', 'site.edit') && in_array(request()->route('type'), $types, true);
     $sections = [
         null => [
             ['dashboard', 'dashboard', null, 'dashboard', 'crm.nav.dashboard'],
@@ -27,6 +29,15 @@
         'crm.nav.projects_section' => [
             ['projects.index', ['projects.*', 'tasks.edit'], 'projects.view', 'projects', 'crm.nav.projects'],
             ['tasks.mine', 'tasks.mine', 'projects.view', 'tasks', 'crm.nav.my_tasks'],
+        ],
+        'crm.nav.site' => [
+            ['site.index:realisations', $siteOn(['realisations', 'project-categories']), 'site.manage', 'image', 'crm.nav.site_realisations'],
+            ['site.index:services', $siteOn(['services']), 'site.manage', 'layers', 'crm.nav.site_services'],
+            ['site.index:certifications', $siteOn(['certifications']), 'site.manage', 'award', 'crm.nav.site_certifications'],
+            ['site.index:blog', $siteOn(['blog', 'blog-categories']), 'site.manage', 'pen', 'crm.nav.site_blog'],
+            ['site.index:pages', $siteOn(['pages']), 'site.manage', 'file', 'crm.nav.site_pages'],
+            ['site.messages.index', 'site.messages.*', 'site.manage', 'inbox', 'crm.nav.site_messages'],
+            ['site.settings', 'site.settings*', 'site.manage', 'globe', 'crm.nav.site_settings'],
         ],
         'crm.nav.admin' => [
             ['admin.users.index', 'admin.users.*', 'users.manage', 'users', 'crm.nav.users'],
@@ -66,8 +77,9 @@
                 @if ($sectionTitle)<p class="nav-title">{{ __($sectionTitle) }}</p>@endif
                 <ul>
                     @foreach ($visible as [$route, $pattern, , $icon, $label])
-                        @php($on = request()->routeIs(...(array) $pattern))
-                        <li><a href="{{ route($route) }}" @class(['on' => $on]) @if ($on) aria-current="page" @endif title="{{ __($label) }}"><x-icon :name="$icon" /><span class="nav-label">{{ __($label) }}</span></a></li>
+                        @php($on = $pattern instanceof \Closure ? $pattern() : request()->routeIs(...(array) $pattern))
+                        @php([$routeName, $routeParam] = array_pad(explode(':', $route, 2), 2, null))
+                        <li><a href="{{ $routeParam === null ? route($routeName) : route($routeName, $routeParam) }}" @class(['on' => $on]) @if ($on) aria-current="page" @endif title="{{ __($label) }}"><x-icon :name="$icon" /><span class="nav-label">{{ __($label) }}</span></a></li>
                     @endforeach
                 </ul>
             @endif

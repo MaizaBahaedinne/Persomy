@@ -46,6 +46,7 @@ final class Permissions
         'projects.view' => 'Voir les projets',
         'projects.edit' => 'Modifier les projets',
         'portal.manage' => 'Gérer les accès à l’espace client',
+        'site.manage' => 'Gérer le site web (contenus, messages, réglages)',
         'dashboard.finance' => 'Tableau de bord finances',
         'dashboard.purchasing' => 'Tableau de bord achats',
         'dashboard.marketing' => 'Tableau de bord marketing',
@@ -72,7 +73,7 @@ final class Permissions
             ],
             'marketing' => [
                 'companies.view', 'companies.edit', 'leads.view', 'leads.edit', 'calendar.use',
-                'products.view', 'quotes.view', 'dashboard.marketing',
+                'products.view', 'quotes.view', 'site.manage', 'dashboard.marketing',
             ],
             'project-manager' => [
                 'companies.view', 'calendar.use', 'products.view', 'quotes.view',

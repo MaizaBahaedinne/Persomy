@@ -42,6 +42,11 @@ $check('router: langue inconnue refusée', preg_match($slugRoute, '/de/portfolio
 $check('router: slug invalide refusé', preg_match($slugRoute, '/en/portfolio/Bad_Slug') !== 1);
 $check('router: id numérique', preg_match(Router::compile('/admin/projects/{id:\d+}/edit'), '/admin/projects/12/edit', $m2) === 1 && $m2['id'] === '12');
 $check('router: id non numérique refusé', preg_match(Router::compile('/admin/projects/{id:\d+}/edit'), '/admin/projects/abc/edit') !== 1);
+$check('admin déplacé: projets → réalisations', App\Controllers\AdminMovedController::target('projects/12/edit') === '/site/realisations');
+$check('admin déplacé: catégories de blog', App\Controllers\AdminMovedController::target('blog-categories') === '/site/blog-categories');
+$check('admin déplacé: message précis', App\Controllers\AdminMovedController::target('messages/42') === '/site/messages/42');
+$check('admin déplacé: inconnu → accueil du CRM', App\Controllers\AdminMovedController::target('../../evil') === '/');
+$check('admin déplacé: désactivé par défaut', App\Controllers\AdminMovedController::enabled() === (bool) App\Core\Config::get('admin_moved'));
 $check('router: racine', preg_match(Router::compile('/'), '/') === 1);
 $check('router: point littéral échappé', preg_match(Router::compile('/sitemap.xml'), '/sitemapXxml') !== 1);
 

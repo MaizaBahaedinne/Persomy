@@ -16,7 +16,7 @@ class Project extends Model
     public const OPEN = ['planned', 'active', 'on_hold'];
 
     protected $fillable = [
-        'code', 'name', 'company_id', 'quote_id', 'manager_id', 'status', 'start_date', 'due_date', 'budget_amount', 'currency',
+        'code', 'name', 'company_id', 'quote_id', 'site_project_id', 'manager_id', 'status', 'start_date', 'due_date', 'budget_amount', 'currency',
         'budget_hours', 'description', 'client_visible', 'completed_at', 'created_by',
     ];
 

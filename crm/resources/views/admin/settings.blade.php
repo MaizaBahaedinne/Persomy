@@ -27,7 +27,7 @@
                 </div>
                 @if ($group === 'company')
                     <div class="from-site">
-                        <p class="help">{{ __('crm.settings.from_site') }}</p>
+                        <p class="help">{{ __('crm.settings.from_site') }} @can('site.manage')<a href="{{ route('site.settings') }}">{{ __('crm.nav.site_settings') }}</a>@endcan</p>
                         <dl>
                             @foreach (\App\Support\SettingsSchema::FROM_SITE as $key => $siteKey)
                                 <dt>{{ __('settings.' . $key) }}</dt><dd>{{ $values[$key] ?? '—' }}</dd>

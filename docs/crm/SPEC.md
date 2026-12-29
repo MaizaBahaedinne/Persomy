@@ -328,6 +328,27 @@ Droits : « projects.view » consulte, saisit son temps et avance les tâches qu
 
 Reporté : coûts d'achat imputés aux projets (phase 4), vue client de l'avancement (phase 5), rentabilité (phase 6).
 
+### Site web — administration du site intégrée au CRM, livrée le 29/12/2026
+
+Le CRM remplace l'ancien `/admin` du site : section **Site web** (permission « site.manage » : super admin,
+admin, responsable marketing) avec réalisations et leurs catégories, services, certifications, articles et
+catégories du blog, pages fixes, messages du formulaire de contact et réglages du site. Le CRM écrit directement
+dans les tables du site (même base) : une modification est en ligne immédiatement, sans synchronisation. Les
+règles de l'ancien `/admin` sont reprises à l'identique (longueurs, identifiants d'URL, liens en https://, années,
+au moins une langue, champ principal obligatoire dès qu'une langue est remplie ; images JPEG, PNG ou WebP de 5 Mo
+et 6000 px au plus, enregistrées dans `public/uploads` du site sous un nom aléatoire, l'ancienne supprimée après
+enregistrement). Les coordonnées (e-mail, téléphone, adresse de Tunis) se modifient dans Site web › Réglages du
+site et servent aussi aux devis et factures.
+
+Réalisations ↔ projets : « Importer les réalisations du site » crée un projet **terminé** par réalisation (hors
+démonstration), rattaché à son client (créé au besoin) ; une réalisation sans client n'est pas importée. Depuis un
+projet, « Créer la réalisation sur le site » crée la fiche en **brouillon** (titre, client), à compléter avant
+publication. Le lien est conservé (`projects.site_project_id`).
+
+Mise en service : une fois la section validée, `ADMIN_MOVED=true` et `CRM_URL=https://crm.persomy.com` dans le
+`.env` du **site** : toute adresse `/admin…` renvoie vers l'écran équivalent du CRM. Le code de l'ancien `/admin`
+sera supprimé ensuite.
+
 ## 11. Points ouverts
 
 1. **Expert-comptable** : à désigner pour valider taux de TVA, droit de timbre, retenue à la source,

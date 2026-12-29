@@ -37,6 +37,14 @@ $router->get($lang . '/contact', [ContactController::class, 'show']);
 $router->post($lang . '/contact', [ContactController::class, 'submit'], [CsrfMiddleware::class]);
 
 // --- Administration ---
+if (App\Controllers\AdminMovedController::enabled()) {
+    // L'administration est dans le CRM (crm.persomy.com › Site web) : toutes les adresses /admin y renvoient.
+    $router->get('/admin', [App\Controllers\AdminMovedController::class, '__invoke']);
+    $router->get('/admin/{rest:.+}', [App\Controllers\AdminMovedController::class, '__invoke']);
+    $router->post('/admin/{rest:.+}', [App\Controllers\AdminMovedController::class, '__invoke']);
+    return;
+}
+
 $router->get('/admin/login', [Admin\AuthController::class, 'showLogin']);
 $router->post('/admin/login', [Admin\AuthController::class, 'login'], [CsrfMiddleware::class]);
 $router->post('/admin/logout', [Admin\AuthController::class, 'logout'], $authPost);

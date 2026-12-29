@@ -14,6 +14,9 @@
         </p>
         <div class="actions">
             <div class="progress-inline" data-progress>@include('projects.progress')</div>
+            @if ($canEdit && auth()->user()->can('site.manage'))
+                <form method="post" action="{{ route('projects.publish-site', $project) }}">@csrf<button class="btn" type="submit">{{ $project->site_project_id ? __('crm.projects.site_open') : __('crm.projects.site_publish') }}</button></form>
+            @endif
             @if ($canEdit)<a class="btn" href="{{ route('projects.edit', $project) }}">{{ __('crm.edit') }}</a>@endif
         </div>
     </div>

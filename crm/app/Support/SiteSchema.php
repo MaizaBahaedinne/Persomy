@@ -55,11 +55,16 @@ final class SiteSchema
             $schema->create('projects', function (Blueprint $t): void {
                 $t->increments('id');
                 $t->string('slug', 120)->unique();
+                $t->unsignedInteger('category_id')->nullable();
                 $t->string('status', 10)->default('draft');
                 $t->boolean('is_demo')->default(false);
+                $t->boolean('featured')->default(false);
+                $t->string('main_image', 80)->nullable();
                 $t->string('client_name', 120)->nullable();
                 $t->string('client_logo', 80)->nullable();
                 $t->string('website_url', 255)->nullable();
+                $t->integer('sort_order')->default(0);
+                $t->dateTime('published_at')->nullable();
                 $t->dateTime('created_at')->useCurrent();
                 $t->dateTime('updated_at')->useCurrent();
             });
@@ -69,6 +74,7 @@ final class SiteSchema
                 $t->increments('id');
                 $t->string('slug', 120)->unique();
                 $t->string('icon', 30)->default('code');
+                $t->unsignedInteger('project_id')->nullable();
                 $t->integer('sort_order')->default(0);
                 $t->boolean('is_active')->default(true);
                 $t->dateTime('created_at')->useCurrent();
@@ -82,8 +88,109 @@ final class SiteSchema
                 $t->string('locale', 5);
                 $t->string('title', 200)->default('');
                 $t->string('summary', 600)->default('');
+                $t->string('meta_title', 200)->default('');
+                $t->string('meta_description', 320)->default('');
+                $t->mediumText('content')->nullable();
+                $t->text('faq')->nullable();
                 $t->unique(['service_id', 'locale']);
             });
         }
+
+        // Contenus gérés depuis la section « Site web » (copie des migrations SQL du site).
+        $simple = [
+            'project_categories' => ['project_category_translations', 'category_id', fn (Blueprint $t) => $t->string('name', 150)->default('')],
+            'blog_categories' => ['blog_category_translations', 'category_id', fn (Blueprint $t) => $t->string('name', 150)->default('')],
+        ];
+        foreach ($simple as $table => [$trTable, $fk, $fields]) {
+            if (!$schema->hasTable($table)) {
+                $schema->create($table, function (Blueprint $t): void {
+                    $t->increments('id');
+                    $t->string('slug', 120)->unique();
+                    $t->integer('sort_order')->default(0);
+                    $t->dateTime('created_at')->useCurrent();
+                    $t->dateTime('updated_at')->useCurrent();
+                });
+            }
+            self::translations($trTable, $fk, $fields);
+        }
+        self::translations('project_translations', 'project_id', function (Blueprint $t): void {
+            $t->string('title', 200)->default('');
+            $t->string('summary', 500)->default('');
+            foreach (['description', 'problem', 'solution', 'results'] as $f) {
+                $t->text($f)->nullable();
+            }
+            $t->string('image_alt', 200)->default('');
+        });
+        if (!$schema->hasTable('certifications')) {
+            $schema->create('certifications', function (Blueprint $t): void {
+                $t->increments('id');
+                $t->string('logo', 80)->nullable();
+                $t->string('url', 255)->nullable();
+                $t->unsignedSmallInteger('year_obtained')->nullable();
+                $t->date('valid_until')->nullable();
+                $t->integer('sort_order')->default(0);
+                $t->boolean('is_active')->default(true);
+                $t->dateTime('created_at')->useCurrent();
+                $t->dateTime('updated_at')->useCurrent();
+            });
+        }
+        self::translations('certification_translations', 'certification_id', function (Blueprint $t): void {
+            $t->string('title', 200)->default('');
+            $t->string('issuer', 200)->default('');
+            $t->string('description', 500)->default('');
+        });
+        if (!$schema->hasTable('blog_posts')) {
+            $schema->create('blog_posts', function (Blueprint $t): void {
+                $t->increments('id');
+                $t->string('slug', 120)->unique();
+                $t->unsignedInteger('category_id')->nullable();
+                $t->string('status', 10)->default('draft');
+                $t->boolean('featured')->default(false);
+                $t->string('cover_image', 80)->nullable();
+                $t->string('author', 120)->default('');
+                $t->dateTime('published_at')->nullable();
+                $t->dateTime('created_at')->useCurrent();
+                $t->dateTime('updated_at')->useCurrent();
+            });
+        }
+        self::translations('blog_post_translations', 'post_id', function (Blueprint $t): void {
+            $t->string('title', 200)->default('');
+            $t->string('excerpt', 500)->default('');
+            $t->mediumText('content')->nullable();
+            $t->string('meta_title', 200)->default('');
+            $t->string('meta_description', 320)->default('');
+            $t->string('image_alt', 200)->default('');
+        });
+        if (!$schema->hasTable('pages')) {
+            $schema->create('pages', function (Blueprint $t): void {
+                $t->increments('id');
+                $t->string('slug', 60)->unique();
+                $t->boolean('is_active')->default(true);
+                $t->dateTime('created_at')->useCurrent();
+                $t->dateTime('updated_at')->useCurrent();
+            });
+        }
+        self::translations('page_translations', 'page_id', function (Blueprint $t): void {
+            $t->string('title', 200)->default('');
+            $t->string('meta_title', 200)->default('');
+            $t->string('meta_description', 320)->default('');
+            $t->text('intro')->nullable();
+            $t->mediumText('content')->nullable();
+        });
+    }
+
+    private static function translations(string $table, string $fk, \Closure $fields): void
+    {
+        $schema = Schema::connection('site');
+        if ($schema->hasTable($table)) {
+            return;
+        }
+        $schema->create($table, function (Blueprint $t) use ($fk, $fields): void {
+            $t->increments('id');
+            $t->unsignedInteger($fk);
+            $t->string('locale', 5);
+            $fields($t);
+            $t->unique([$fk, 'locale']);
+        });
     }
 }

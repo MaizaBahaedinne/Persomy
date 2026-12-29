@@ -16,7 +16,12 @@
             </select>
             <button class="btn" type="submit">{{ __('crm.filter') }}</button>
         </form>
-        @can('projects.edit')<a class="btn primary" href="{{ route('projects.create') }}">{{ __('crm.projects.new') }}</a>@endcan
+        @can('projects.edit')
+            <div class="actions">
+                @can('site.manage')<form method="post" action="{{ route('site.realisations.import') }}">@csrf<button class="btn" type="submit" title="{{ __('crm.projects.import_site_help') }}">{{ __('crm.projects.import_site') }}</button></form>@endcan
+                <a class="btn primary" href="{{ route('projects.create') }}">{{ __('crm.projects.new') }}</a>
+            </div>
+        @endcan
     </div>
 
     @if ($projects->isEmpty())

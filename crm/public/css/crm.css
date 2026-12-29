@@ -470,3 +470,15 @@ tr.section-row th { text-align: start; background: #f6f8fc; }
 .danger-link { color: var(--err); }
 .qlines .qline-kind select { min-inline-size: 7.5rem; }
 .qlines select[data-field="tax"] { min-inline-size: 7rem; }
+
+/* Site web (contenus du site vitrine) */
+.thumb { display: block; width: 56px; height: 42px; object-fit: contain; border-radius: 8px; border: 1px solid var(--line); background: #fff; }
+.thumb.large { width: auto; max-width: 260px; height: auto; max-height: 160px; margin-block-end: .5rem; }
+.thumb-cell { width: 72px; }
+.image-field .check { margin-block-end: .5rem; }
+.lang-panel > summary { cursor: pointer; font-weight: 700; display: flex; align-items: center; gap: .6rem; }
+.lang-panel[open] > summary { margin-block-end: 1rem; }
+.lang-panel textarea { min-height: 4.5rem; }
+.message-body { white-space: normal; line-height: 1.65; overflow-wrap: anywhere; }
+.inline-form { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.tabs a .count { font-weight: 500; opacity: .75; }
