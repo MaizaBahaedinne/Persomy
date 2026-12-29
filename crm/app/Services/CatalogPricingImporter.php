@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
 use InvalidArgumentException;
 
 /**
- * Grille de prix (texte séparé par des tabulations, une ligne par service ou sous-service) :
+ * Grille de prix (colonnes séparées par des tabulations ou des points-virgules, une ligne par service ou sous-service) :
  * service · sous-service · prix HT · unité · marché min · marché max · base · référence · note · titre EN · titre AR.
  *
  * - Ligne sans sous-service : article du service principal. Base « Votre prix actuel » : le prix du CRM n'est
@@ -102,7 +102,7 @@ class CatalogPricingImporter
             if (trim($line) === '') {
                 continue;
             }
-            $c = array_map(fn ($v) => trim(str_replace("\u{00A0}", ' ', $v)), explode("\t", $line));
+            $c = array_map(fn ($v) => trim(str_replace("\u{00A0}", ' ', $v)), explode(str_contains($line, "\t") ? "\t" : ';', $line));
             $c = array_pad($c, 11, '');
             $unit = self::UNITS[mb_strtolower($c[3])] ?? null;
             $basis = self::BASES[mb_strtolower($c[6])] ?? null;

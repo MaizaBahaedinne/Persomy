@@ -9,7 +9,7 @@ use InvalidArgumentException;
 /** Grille de prix → sous-services du site (masqués) et articles du catalogue. Simulation sans --apply. */
 class ImportPricing extends Command
 {
-    protected $signature = 'crm:import-pricing {file : fichier texte séparé par des tabulations} {--apply : enregistre (sinon simulation)}';
+    protected $signature = 'crm:import-pricing {file : fichier texte, colonnes séparées par des tabulations ou des points-virgules} {--apply : enregistre (sinon simulation)}';
     protected $description = 'Importe une grille de prix : sous-services du site et articles du catalogue';
 
     public function handle(CatalogPricingImporter $importer): int

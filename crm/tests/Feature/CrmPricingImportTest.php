@@ -81,7 +81,7 @@ class CrmPricingImportTest extends CrmTestCase
         $this->siteService('sites-web', 'Sites web sur mesure');
         Service::flush();
         $file = tempnam(sys_get_temp_dir(), 'grid');
-        file_put_contents($file, "Sites web sur mesure\tAudit\t400\tforfait\t450\t1 200\tMarché\tWEB-AUD\tComparé aux audits SEO\tAudit\tالتدقيق\n");
+        file_put_contents($file, "Sites web sur mesure;Audit;400;forfait;450;1 200;Marché;WEB-AUD;Comparé aux audits SEO;Audit;التدقيق\n");
         $this->artisan('crm:import-pricing', ['file' => $file])->expectsOutputToContain('simulation')->assertSuccessful();
         $this->assertSame(0, Product::query()->count());
         $this->artisan('crm:import-pricing', ['file' => $file, '--apply' => true])->assertSuccessful();

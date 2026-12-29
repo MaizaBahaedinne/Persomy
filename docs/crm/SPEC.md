@@ -387,8 +387,8 @@ services du site » crée un article par service et par sous-service actif, l'ar
 Sous-service » et le catalogue se filtre par service principal (migration du site `007_sub_services.sql` ;
 l'identifiant d'URL d'un sous-service est unique sous son parent).
 
-Grille de prix : `php artisan crm:import-pricing fichier.tsv` (simulation) puis `--apply`. Une ligne par service ou
-sous-service, séparée par des tabulations : service, sous-service, prix HT, unité (an, mois, forfait, h, j), marché
+Grille de prix : `php artisan crm:import-pricing fichier` (simulation) puis `--apply`. Une ligne par service ou
+sous-service, séparée par des tabulations ou des points-virgules : service, sous-service, prix HT, unité (an, mois, forfait, h, j), marché
 min, marché max, base (Votre prix actuel, Marché, Estimation), référence, note, titre EN, titre AR. Les sous-services
 manquants sont créés **masqués** sur le site ; un article existant n'est jamais modifié, sauf le prix d'un service
 principal dont la base n'est pas « Votre prix actuel ». Fourchette de marché, base du prix et note sont des repères
