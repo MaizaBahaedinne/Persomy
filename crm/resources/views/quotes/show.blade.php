@@ -67,6 +67,29 @@
         @endcan
     @endif
 
+    @if ($quote->status === 'accepted' && (auth()->user()->can('invoices.edit') || $invoices->isNotEmpty()))
+        <section class="panel">
+            <h2>{{ __('crm.invoices.billing') }}</h2>
+            @if ($invoices->isNotEmpty())
+                <ul>@foreach ($invoices as $inv)<li><a href="{{ route('invoices.show', $inv) }}"><span dir="ltr">{{ $inv->reference() }}</span></a> · {{ __('crm.invoices.types.' . $inv->type) }} · <span dir="ltr">{{ \App\Support\Money::format($inv->grand_total, $inv->currency, app()->getLocale()) }}</span> @include('invoices.status', ['invoice' => $inv])</li>@endforeach</ul>
+            @endif
+            @can('invoices.edit')
+                <div class="cols">
+                    <form method="post" action="{{ route('quotes.invoice', $quote) }}" class="stack">@csrf
+                        <input type="hidden" name="kind" value="invoice">
+                        <p class="help">{{ __('crm.invoices.final_help') }}</p>
+                        <p><button class="btn primary" type="submit">{{ __('crm.invoices.make_final') }}</button></p>
+                    </form>
+                    <form method="post" action="{{ route('quotes.invoice', $quote) }}" class="stack">@csrf
+                        <input type="hidden" name="kind" value="deposit">
+                        <div class="field"><label for="percent">{{ __('crm.invoices.deposit_percent_label') }}</label><input id="percent" name="percent" inputmode="decimal" dir="ltr" required value="{{ old('percent') }}"></div>
+                        <p><button class="btn" type="submit">{{ __('crm.invoices.make_deposit') }}</button></p>
+                    </form>
+                </div>
+            @endcan
+        </section>
+    @endif
+
     <div class="cols">
         <section class="panel">
             <h2>{{ __('crm.quotes.summary') }}</h2>

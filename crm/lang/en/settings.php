@@ -41,6 +41,7 @@ return [
     'fiscal' => [
         'stamp_enabled' => 'Apply stamp duty on invoices',
         'stamp_amount' => 'Stamp duty amount (base currency)',
+        'withholding_rate' => 'Withholding tax rate suggested when recording a payment (%, empty = none)',
         'validated' => 'Tax settings validated by the accountant',
     ],
     'approval' => [

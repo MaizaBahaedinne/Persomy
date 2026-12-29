@@ -41,6 +41,7 @@ return [
     'fiscal' => [
         'stamp_enabled' => 'Appliquer le droit de timbre sur les factures',
         'stamp_amount' => 'Montant du droit de timbre (devise de base)',
+        'withholding_rate' => 'Taux de retenue à la source proposé à l’encaissement (%, vide = aucun)',
         'validated' => 'Paramètres fiscaux validés par l’expert-comptable',
     ],
     'approval' => [

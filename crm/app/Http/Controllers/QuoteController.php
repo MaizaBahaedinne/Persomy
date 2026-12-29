@@ -11,13 +11,12 @@ use App\Models\Setting;
 use App\Models\TaxRate;
 use App\Services\PdfRenderer;
 use App\Services\QuoteService;
-use App\Support\Money;
+use App\Support\LineInput;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class QuoteController extends Controller
@@ -73,6 +72,7 @@ class QuoteController extends Controller
             'needsApproval' => $quote->status === 'draft' && $this->service->needsApproval($quote),
             'versions' => $quote->number ? Quote::query()->where('number', $quote->number)->orderBy('version')->get(['id', 'version', 'status']) : collect(),
             'showMargin' => $request->user()->can('quotes.margins'),
+            'invoices' => $request->user()->can('invoices.view') ? \App\Models\Invoice::query()->where('quote_id', $quote->id)->orderBy('id')->get() : collect(),
         ]);
     }
 
@@ -180,33 +180,7 @@ class QuoteController extends Controller
     /** @return array{0:array<string,mixed>,1:list<array<string,mixed>>} */
     private function validated(Request $request): array
     {
-        // Article choisi sans texte (saisie sans JavaScript) : désignation et prix repris du catalogue.
-        $products = Product::query()->whereIn('id', array_filter(array_map(fn ($l) => is_array($l) ? (int) ($l['product_id'] ?? 0) : 0, (array) $request->input('lines', []))))->get()->keyBy('id');
-        $locale = in_array($request->input('locale'), ['fr', 'en', 'ar'], true) ? $request->input('locale') : 'fr';
-        $lines = [];
-        foreach ((array) $request->input('lines', []) as $l) {
-            if (!is_array($l)) {
-                continue;
-            }
-            $p = $products->get((int) ($l['product_id'] ?? 0));
-            if ($p && ($l['kind'] ?? 'item') === 'item') {
-                if (trim((string) ($l['description'] ?? '')) === '') {
-                    $l['description'] = trim($p->name($locale) . "\n" . $p->description($locale));
-                }
-                if (trim((string) ($l['unit_price'] ?? '')) === '') {
-                    $l['unit_price'] = (string) $p->price;
-                }
-            }
-            // Lignes sans désignation ignorées (lignes ajoutées puis non remplies).
-            if (trim((string) ($l['description'] ?? '')) === '') {
-                continue;
-            }
-            foreach (['quantity', 'unit_price', 'discount_percent'] as $f) {
-                $l[$f] = Money::parse($l[$f] ?? null);
-            }
-            $lines[] = $l;
-        }
-        $request->merge(['lines' => $lines, 'discount_percent' => Money::parse($request->input('discount_percent'))]);
+        LineInput::normalize($request);
         $data = $request->validate([
             'company_id' => ['required', 'integer', Rule::exists('companies', 'id')],
             'contact_id' => ['nullable', 'integer', Rule::exists('contacts', 'id')->where('company_id', $request->integer('company_id'))],
@@ -220,22 +194,8 @@ class QuoteController extends Controller
             'notes' => ['nullable', 'string', 'max:5000'],
             'terms' => ['nullable', 'string', 'max:5000'],
             'internal_notes' => ['nullable', 'string', 'max:5000'],
-            'lines' => ['array', 'max:200'],
-            'lines.*.kind' => ['required', Rule::in(['item', 'section'])],
-            'lines.*.product_id' => ['nullable', 'integer', Rule::exists('products', 'id')],
-            'lines.*.description' => ['required', 'string', 'max:5000'],
-            'lines.*.quantity' => ['nullable', 'required_if:lines.*.kind,item', 'decimal:0,3', 'min:0', 'max:9999999'],
-            'lines.*.unit' => ['nullable', Rule::in(Product::UNITS)],
-            'lines.*.unit_price' => ['nullable', 'required_if:lines.*.kind,item', 'decimal:0,3', 'min:0', 'max:999999999'],
-            'lines.*.discount_percent' => ['nullable', 'numeric', 'min:0', 'max:100'],
-            'lines.*.tax_rate_id' => ['nullable', 'integer', Rule::exists('tax_rates', 'id')],
-        ], [], ['lines.*.description' => __('documents.description'), 'lines.*.quantity' => __('documents.quantity'), 'lines.*.unit_price' => __('documents.unit_price')]);
-        if ($lines === []) {
-            throw ValidationException::withMessages(['lines' => __('crm.quotes.no_lines')]);
-        }
-        $lines = $data['lines'];
-        unset($data['lines']);
-        $data['discount_percent'] = $data['discount_percent'] ?? 0;
+        ] + LineInput::rules(), [], LineInput::attributes());
+        $lines = LineInput::extract($data);
         return [$data, $lines];
     }
 }

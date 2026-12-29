@@ -47,6 +47,7 @@ final class SettingsSchema
         'fiscal' => [
             'fiscal.stamp_enabled' => ['checkbox', ['boolean']],
             'fiscal.stamp_amount' => ['decimal', ['nullable', 'decimal:0,3', 'min:0', 'max:1000']],
+            'fiscal.withholding_rate' => ['decimal', ['nullable', 'decimal:0,3', 'min:0', 'max:100']],
             'fiscal.validated' => ['checkbox', ['boolean']],
         ],
         'approval' => [

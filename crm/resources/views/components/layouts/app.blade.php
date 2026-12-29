@@ -25,10 +25,11 @@
                 @can('calendar.use')<li><a href="{{ route('calendar.index') }}" @class(['on' => request()->routeIs('calendar.*')])>{{ __('crm.nav.calendar') }}</a></li>@endcan
             </ul>
         @endcanany
-        @canany(['quotes.view', 'products.view'])
+        @canany(['quotes.view', 'products.view', 'invoices.view'])
             <p class="nav-title">{{ __('crm.nav.sales') }}</p>
             <ul>
                 @can('quotes.view')<li><a href="{{ route('quotes.index') }}" @class(['on' => request()->routeIs('quotes.*')])>{{ __('crm.nav.quotes') }}</a></li>@endcan
+                @can('invoices.view')<li><a href="{{ route('invoices.index') }}" @class(['on' => request()->routeIs('invoices.*')])>{{ __('crm.nav.invoices') }}</a></li>@endcan
                 @can('products.view')<li><a href="{{ route('products.index') }}" @class(['on' => request()->routeIs('products.*')])>{{ __('crm.nav.products') }}</a></li>@endcan
             </ul>
         @endcanany

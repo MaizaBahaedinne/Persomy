@@ -237,7 +237,7 @@ Aucune reprise : la base démarre vide. Le premier numéro de chaque séquence e
 |---|---|---|
 | **0. Socle** | Projet Laravel dans `crm/`, vHost, base, connexion + 2FA, rôles, paramètres société, taxes, devises, séquences, journal d'audit, sauvegardes, déploiement documenté | Un utilisateur se connecte avec 2FA ; les paramètres sont modifiables ; tests verts |
 | **1. CRM** ✅ | Sociétés, contacts, prospects + pipeline (Kanban), activités, calendrier + iCal, import des demandes du site, espace client (connexion) | Une demande du site devient un prospect, converti en client |
-| **2. Ventes** (2a ✅) | Catalogue, devis (versions, validation, PDF FR/EN/AR, acceptation dans l'espace client), factures, acomptes, avoirs, droit de timbre, paiements et retenue à la source, périodiques, relances, export comptable CSV | Cycle complet devis → facture → paiement, numérotation continue vérifiée par des tests |
+| **2. Ventes** (2a ✅, 2b ✅) | Catalogue, devis (versions, validation, PDF FR/EN/AR, acceptation dans l'espace client), factures, acomptes, avoirs, droit de timbre, paiements et retenue à la source, périodiques, relances, export comptable CSV | Cycle complet devis → facture → paiement, numérotation continue vérifiée par des tests |
 | 3. Projets | Projets liés au client et au devis, tâches (Kanban / liste), jalons, avancement, temps passé, budget, visibilité client | |
 | 4. Achats | Fournisseurs, produits et services achetés, bons de commande avec validation, factures fournisseurs, coûts récurrents, coûts imputés aux projets | |
 | 5. Espace client complet | Avancement des projets, documents, demandes (tickets) | |
@@ -272,8 +272,27 @@ Reporté : envoi du devis par e-mail depuis le CRM (attend la configuration SMTP
 téléchargé puis envoyé par l'équipe), mentions légales des taux de TVA dans les trois langues (une seule mention
 par taux aujourd'hui).
 
-Reste de la phase 2 : **2b** factures (numérotées à l'émission, PDF archivé), acomptes, avoirs, droit de timbre,
-paiements et retenue à la source ; **2c** factures périodiques, relances, export comptable CSV.
+### Phase 2b — factures, acomptes, avoirs, paiements, livré le 29/12/2026
+
+Livré : factures en brouillon puis émises (numéro `FAC-AAAA-NNNN` continu, date jamais antérieure à la dernière
+pièce émise ni future, montants figés, PDF archivé dans `storage/app/private/invoices/` avec son empreinte
+SHA-256 et toujours servi depuis l'archive, suppression et modification impossibles), factures d'acompte en %
+d'un devis accepté (une ligne par taux de TVA), facture finale du devis avec acomptes émis déduits par taux,
+avoirs (`AV-AAAA-NNNN`, totaux ou partiels, plafonnés au montant restant de la facture, sans droit de timbre),
+droit de timbre ajouté aux factures et acomptes en devise de base (paramètre), encaissements (virement,
+chèque, espèces, carte, PayPal, autre) avec retenue à la source et n° de certificat, reste dû, statuts
+partiellement payée / payée / annulée par avoir, retard calculé à l'échéance, factures visibles et
+téléchargeables dans l'espace client.
+
+Garde-fous : l'émission est **bloquée** tant que « Paramètres fiscaux validés par l'expert-comptable » n'est pas
+coché et que le nom et le matricule fiscal de la société ne sont pas renseignés. Le taux de retenue proposé
+à l'encaissement est un paramètre vide par défaut (aucun taux supposé).
+
+À faire valider par l'expert-comptable avant la première facture réelle : taux de TVA et leurs mentions, droit
+de timbre (montant, application aux acomptes, non-application aux factures en devise et aux avoirs), taux de
+retenue, mention de l'arrêté en toutes lettres (non imprimée aujourd'hui), facture électronique TTN.
+
+Reste de la phase 2 : **2c** factures périodiques (créées en brouillon), relances, export comptable CSV.
 
 ## 11. Points ouverts
 

@@ -11,7 +11,7 @@
         <label class="sr-only" for="lines-{{ $i }}-product">{{ __('crm.quotes.from_catalog') }}</label>
         <select id="lines-{{ $i }}-product" name="lines[{{ $i }}][product_id]" data-field="product" class="item-only">
             <option value="">{{ __('crm.quotes.free_line') }}</option>
-            @foreach ($products as $p)<option value="{{ $p->id }}" @selected((int) ($line['product_id'] ?? 0) === $p->id)>{{ $p->name($quote->locale) }}</option>@endforeach
+            @foreach ($products as $p)<option value="{{ $p->id }}" @selected((int) ($line['product_id'] ?? 0) === $p->id)>{{ $p->name($docLocale) }}</option>@endforeach
         </select>
         <label class="sr-only" for="lines-{{ $i }}-description">{{ __('documents.description') }}</label>
         <textarea id="lines-{{ $i }}-description" name="lines[{{ $i }}][description]" rows="2" maxlength="5000" data-field="description">{{ $line['description'] ?? '' }}</textarea>

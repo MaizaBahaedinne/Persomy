@@ -19,8 +19,16 @@ class PdfRenderer
         return $this->render('pdf.quote', ['quote' => $quote], $quote->locale, $quote->reference());
     }
 
+    /** Facture, acompte ou avoir. Un brouillon porte un filigrane ; une pièce émise est servie depuis son archive. */
+    public function invoice(\App\Models\Invoice $invoice): string
+    {
+        $invoice->loadMissing(['lines', 'company', 'contact', 'quote', 'original']);
+        $watermark = $invoice->isDraft() ? trans('documents.draft', [], $invoice->locale) : null;
+        return $this->render('pdf.invoice', ['invoice' => $invoice], $invoice->locale, $invoice->reference(), $watermark);
+    }
+
     /** @param array<string,mixed> $data */
-    public function render(string $view, array $data, string $locale, string $title): string
+    public function render(string $view, array $data, string $locale, string $title, ?string $watermark = null): string
     {
         $previous = app()->getLocale();
         app()->setLocale($locale);
@@ -42,6 +50,10 @@ class PdfRenderer
         $mpdf->SetAuthor((string) Setting::get('company.name', 'Persomy'));
         if ($locale === 'ar') {
             $mpdf->SetDirectionality('rtl');
+        }
+        if ($watermark !== null) {
+            $mpdf->SetWatermarkText($watermark, 0.08);
+            $mpdf->showWatermarkText = true;
         }
         $mpdf->WriteHTML($html);
         return $mpdf->Output('', 'S');

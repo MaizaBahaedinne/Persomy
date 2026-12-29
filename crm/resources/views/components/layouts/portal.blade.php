@@ -17,6 +17,7 @@
     <nav aria-label="{{ __('crm.nav.main') }}" class="portal-nav">
         <a href="{{ route('portal.home') }}" @if (request()->routeIs('portal.home')) aria-current="page" @endif>{{ __('crm.portal.home') }}</a>
         <a href="{{ route('portal.quotes') }}" @if (request()->routeIs('portal.quotes*')) aria-current="page" @endif>{{ __('crm.portal.quotes') }}</a>
+        <a href="{{ route('portal.invoices') }}" @if (request()->routeIs('portal.invoices*')) aria-current="page" @endif>{{ __('crm.portal.invoices') }}</a>
     </nav>
     <form method="post" action="{{ route('portal.logout') }}">@csrf<button class="link" type="submit">{{ __('crm.logout') }}</button></form>
 </header>

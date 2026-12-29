@@ -130,7 +130,7 @@ U=$(stat -c %U "$SITE/public/index.php"); echo "Utilisateur du site : $U"
 ## 7. Sauvegardes
 
 - Base MySQL (commune au site et au CRM) : sauvegarde quotidienne (CyberPanel → Backup, ou `mysqldump` en cron) conservée hors du serveur.
-- Dossier `crm/storage/app/` (logo, futures pièces jointes et PDF).
+- Dossier `crm/storage/app/` : logo et surtout `private/invoices/`, **PDF archivés des factures et avoirs émis** (originaux, jamais régénérés ; durée légale de conservation à confirmer avec l'expert-comptable).
 - Le fichier `crm/.env` (contient `APP_KEY` : sans elle, les secrets de double authentification chiffrés sont perdus).
 
 ## 8. Vérifications après déploiement

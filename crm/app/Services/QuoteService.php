@@ -4,10 +4,8 @@ namespace App\Services;
 
 use App\Models\AuditLog;
 use App\Models\NumberSequence;
-use App\Models\Product;
 use App\Models\Quote;
 use App\Models\Setting;
-use App\Models\TaxRate;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -21,36 +19,11 @@ class QuoteService
      */
     public function saveLines(Quote $quote, array $lines): void
     {
-        $rates = TaxRate::query()->get()->keyBy('id');
-        $products = Product::query()->whereIn('id', array_filter(array_column($lines, 'product_id')))->get()->keyBy('id');
-        $prepared = [];
-        foreach (array_values($lines) as $i => $l) {
-            $kind = ($l['kind'] ?? 'item') === 'section' ? 'section' : 'item';
-            $rate = $kind === 'item' && !empty($l['tax_rate_id']) ? $rates->get((int) $l['tax_rate_id']) : null;
-            $product = !empty($l['product_id']) ? $products->get((int) $l['product_id']) : null;
-            $prepared[] = [
-                'position' => $i,
-                'kind' => $kind,
-                'product_id' => $product?->id,
-                'description' => trim((string) $l['description']),
-                'quantity' => $kind === 'item' ? (string) ($l['quantity'] ?? 1) : '0',
-                'unit' => $kind === 'item' ? ($l['unit'] ?? null) : null,
-                'unit_price' => $kind === 'item' ? (string) ($l['unit_price'] ?? 0) : '0',
-                'discount_percent' => $kind === 'item' ? (string) ($l['discount_percent'] ?? 0) : '0',
-                'tax_rate_id' => $rate?->id,
-                'tax_rate' => $rate ? (string) $rate->rate : '0',
-                'mention' => $rate?->legal_mention,
-                'unit_cost' => $product?->purchase_price,
-            ];
-        }
+        $prepared = LineBuilder::prepare($lines);
         $totals = DocumentCalculator::compute($prepared, (string) $quote->discount_percent, $quote->currency);
 
         DB::transaction(function () use ($quote, $prepared, $totals): void {
-            $quote->lines()->delete();
-            foreach ($prepared as $i => $p) {
-                unset($p['mention']);
-                $quote->lines()->create($p + ['line_total' => $totals['lines'][$i] ?? '0']);
-            }
+            LineBuilder::store($quote, $prepared, $totals);
             $quote->update([
                 'subtotal' => $totals['subtotal'], 'discount_total' => $totals['discount_total'], 'net_total' => $totals['net_total'],
                 'tax_total' => $totals['tax_total'], 'total' => $totals['total'], 'tax_breakdown' => $totals['tax_breakdown'],

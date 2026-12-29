@@ -19,6 +19,8 @@ use App\Http\Controllers\LeadController;
 use App\Http\Controllers\Portal\PortalAuthController;
 use App\Http\Controllers\Portal\PortalController;
 use App\Http\Controllers\Portal\PortalQuoteController;
+use App\Http\Controllers\Portal\PortalInvoiceController;
+use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\QuoteController;
 use App\Http\Controllers\ProfileController;
@@ -122,6 +124,25 @@ Route::middleware(['auth:web', 'active', '2fa'])->group(function () {
         Route::post('quotes/{quote}/reject', [QuoteController::class, 'reject'])->name('quotes.reject');
     });
 
+    // Factures, acomptes, avoirs, paiements
+    Route::middleware('permission:invoices.view')->group(function () {
+        Route::get('invoices', [InvoiceController::class, 'index'])->name('invoices.index');
+        Route::get('invoices/{invoice}', [InvoiceController::class, 'show'])->whereNumber('invoice')->name('invoices.show');
+        Route::get('invoices/{invoice}/pdf', [InvoiceController::class, 'pdf'])->name('invoices.pdf');
+    });
+    Route::middleware('permission:invoices.edit')->group(function () {
+        Route::get('invoices/create', [InvoiceController::class, 'create'])->name('invoices.create');
+        Route::post('invoices', [InvoiceController::class, 'store'])->name('invoices.store');
+        Route::get('invoices/{invoice}/edit', [InvoiceController::class, 'edit'])->name('invoices.edit');
+        Route::put('invoices/{invoice}', [InvoiceController::class, 'update'])->name('invoices.update');
+        Route::delete('invoices/{invoice}', [InvoiceController::class, 'destroy'])->name('invoices.destroy');
+        Route::post('invoices/{invoice}/credit-note', [InvoiceController::class, 'creditNote'])->name('invoices.credit-note');
+        Route::post('invoices/{invoice}/payments', [InvoiceController::class, 'storePayment'])->name('invoices.payments.store');
+        Route::delete('payments/{payment}', [InvoiceController::class, 'destroyPayment'])->name('payments.destroy');
+        Route::post('quotes/{quote}/invoice', [InvoiceController::class, 'fromQuote'])->name('quotes.invoice');
+    });
+    Route::post('invoices/{invoice}/issue', [InvoiceController::class, 'issue'])->middleware('permission:invoices.approve')->name('invoices.issue');
+
     // Activités (droit vérifié selon l'élément concerné)
     Route::post('activities', [ActivityController::class, 'store'])->name('activities.store');
     Route::delete('activities/{activity}', [ActivityController::class, 'destroy'])->name('activities.destroy');
@@ -173,6 +194,8 @@ Route::prefix('portal')->name('portal.')->group(function () {
         Route::get('quotes/{quote}', [PortalQuoteController::class, 'show'])->name('quotes.show');
         Route::get('quotes/{quote}/pdf', [PortalQuoteController::class, 'pdf'])->name('quotes.pdf');
         Route::post('quotes/{quote}/decide', [PortalQuoteController::class, 'decide'])->middleware('throttle:10,1')->name('quotes.decide');
+        Route::get('invoices', [PortalInvoiceController::class, 'index'])->name('invoices');
+        Route::get('invoices/{invoice}/pdf', [PortalInvoiceController::class, 'pdf'])->name('invoices.pdf');
         Route::post('logout', [PortalAuthController::class, 'logout'])->name('logout');
     });
 });

@@ -47,12 +47,12 @@
                     </tr></thead>
                     <tbody data-lines>
                         @foreach (array_values($lines) as $i => $line)
-                            @include('quotes.line', ['i' => $i, 'line' => $line])
+                            @include('quotes.line', ['i' => $i, 'line' => $line, 'docLocale' => $quote->locale])
                         @endforeach
                     </tbody>
                 </table>
             </div>
-            <template data-line-template>@include('quotes.line', ['i' => '__i__', 'line' => ['tax_rate_id' => $defaultTax]])</template>
+            <template data-line-template>@include('quotes.line', ['i' => '__i__', 'line' => ['tax_rate_id' => $defaultTax], 'docLocale' => $quote->locale])</template>
             <script type="application/json" data-catalog>@json($catalog)</script>
             <p class="actions"><button type="button" class="btn" data-add-line hidden>{{ __('crm.quotes.add_line') }}</button>
                 <span class="muted">{{ __('crm.quotes.lines_help') }}</span></p>

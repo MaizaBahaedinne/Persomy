@@ -8,44 +8,15 @@
 <html lang="{{ $locale }}" dir="{{ $rtl ? 'rtl' : 'ltr' }}">
 <head>
 <meta charset="utf-8">
-<style>
-    body { font-family: dejavusans; font-size: 9.5pt; color: #0f172a; }
-    .muted { color: #5b6477; }
-    h1 { font-size: 20pt; margin: 0; color: #1d4ed8; }
-    table { width: 100%; border-collapse: collapse; }
-    .head td { vertical-align: top; }
-    .box { border: 0.6pt solid #cfd6e4; padding: 8pt; }
-    .lines th { background: #eef2f8; font-size: 8.5pt; padding: 5pt; text-align: {{ $rtl ? 'right' : 'left' }}; border-bottom: 0.6pt solid #cfd6e4; }
-    .lines td { padding: 5pt; border-bottom: 0.4pt solid #e3e8f0; vertical-align: top; }
-    .lines .num { text-align: {{ $rtl ? 'left' : 'right' }}; white-space: nowrap; }
-    .lines .section td { background: #f6f8fc; font-weight: bold; }
-    .totals td { padding: 3pt 5pt; }
-    .totals .num { text-align: {{ $rtl ? 'left' : 'right' }}; }
-    .grand td { font-weight: bold; font-size: 11pt; border-top: 0.8pt solid #0f172a; }
-    .small { font-size: 8pt; }
-</style>
+@include('pdf.partials.style')
 </head>
 <body>
-<htmlpagefooter name="footer">
-    <div class="small muted" style="text-align:center; border-top: 0.4pt solid #cfd6e4; padding-top: 4pt;">
-        {{ collect([$company['name'], $company['legal_form'], $company['tax_id'] ? __('documents.tax_id') . ' ' . $company['tax_id'] : null, $company['trade_register'] ? __('documents.trade_register') . ' ' . $company['trade_register'] : null])->filter()->join(' · ') }}
-        @if ($company['footer'])<br>{{ $company['footer'] }}@endif
-        <br>{PAGENO} / {nbpg}
-    </div>
-</htmlpagefooter>
-<sethtmlpagefooter name="footer" value="on" />
+@include('pdf.partials.footer')
 
 <table class="head">
     <tr>
         <td style="width:55%">
-            @if ($company['logo'])<img src="{{ $company['logo'] }}" style="max-height:48pt; max-width:160pt;"><br>@endif
-            <strong>{{ $company['name'] ?? '' }}</strong><br>
-            <span class="muted">
-                @if ($company['address']){!! nl2br(e($company['address'])) !!}<br>@endif
-                @if ($company['city']){{ $company['city'] }}<br>@endif
-                @if ($company['phone'])<span dir="ltr">{{ $company['phone'] }}</span><br>@endif
-                @if ($company['email']){{ $company['email'] }}@endif
-            </span>
+            @include('pdf.partials.company')
         </td>
         <td style="width:45%; text-align: {{ $rtl ? 'left' : 'right' }};">
             <h1>{{ __('documents.quote') }}</h1>
@@ -60,44 +31,14 @@
     <tr>
         <td style="width:50%"></td>
         <td style="width:50%" class="box">
-            <span class="muted small">{{ __('documents.client') }}</span><br>
-            <strong>{{ $quote->company->name }}</strong><br>
-            @if ($quote->contact){{ $quote->contact->fullName() }}<br>@endif
-            @if ($quote->company->address){!! nl2br(e($quote->company->address)) !!}<br>@endif
-            {{ trim($quote->company->postal_code . ' ' . $quote->company->city) }} {{ $quote->company->country }}<br>
-            @if ($quote->company->tax_id)<span class="small">{{ __('documents.tax_id') }} : <span dir="ltr">{{ $quote->company->tax_id }}</span></span>@endif
+            @include('pdf.partials.client', ['doc' => $quote])
         </td>
     </tr>
 </table>
 
 @if ($quote->title)<p style="margin-top:12pt;"><strong>{{ __('documents.subject') }} :</strong> {{ $quote->title }}</p>@endif
 
-<table class="lines" style="margin-top:10pt; table-layout: fixed;" autosize="1">
-    <thead><tr>
-        <th style="width:38%">{{ __('documents.description') }}</th>
-        <th class="num" style="width:10%">{{ __('documents.quantity') }}</th>
-        <th class="num" style="width:16%">{{ __('documents.unit_price') }}</th>
-        <th class="num" style="width:9%">{{ __('documents.discount') }}</th>
-        <th class="num" style="width:9%">{{ __('documents.vat_short') }}</th>
-        <th class="num" style="width:18%">{{ __('documents.total_ht') }}</th>
-    </tr></thead>
-    <tbody>
-    @foreach ($quote->lines as $line)
-        @if ($line->isSection())
-            <tr class="section"><td colspan="6">{{ $line->description }}</td></tr>
-        @else
-            <tr>
-                <td>{!! nl2br(e($line->description)) !!}</td>
-                <td class="num">{{ $n($line->quantity) }}@if ($line->unit)&nbsp;{{ __('documents.units.' . $line->unit) }}@endif</td>
-                <td class="num">{{ $m($line->unit_price) }}</td>
-                <td class="num">@if ((float) $line->discount_percent > 0){{ $pct($line->discount_percent) }}@endif</td>
-                <td class="num">{{ $pct($line->tax_rate) }}</td>
-                <td class="num">{{ $m($line->line_total) }}</td>
-            </tr>
-        @endif
-    @endforeach
-    </tbody>
-</table>
+@include('pdf.partials.lines', ['doc' => $quote])
 
 <table style="margin-top:10pt;">
     <tr>
@@ -128,13 +69,7 @@
 <table style="margin-top:20pt;">
     <tr>
         <td style="width:55%" class="small muted">
-            @if ($company['iban'] || $company['rib'])
-                <strong>{{ __('documents.bank_details') }}</strong><br>
-                @if ($company['bank']){{ $company['bank'] }}<br>@endif
-                @if ($company['rib'])RIB : <span dir="ltr">{{ $company['rib'] }}</span><br>@endif
-                @if ($company['iban'])IBAN : <span dir="ltr">{{ $company['iban'] }}</span><br>@endif
-                @if ($company['bic'])BIC : <span dir="ltr">{{ $company['bic'] }}</span>@endif
-            @endif
+            @include('pdf.partials.bank')
         </td>
         <td style="width:45%" class="box">
             <span class="small">{{ __('documents.acceptance') }}</span>
