@@ -45,13 +45,14 @@ Bloc à coller tel quel : il s'arrête à la première erreur, et ne crée `crm/
 SITE=/home/persomy.com/public_html
 U=$(stat -c %U "$SITE/public/index.php"); echo "Utilisateur du site : $U"   # ne doit pas être root ni vide
 ( set -e
-  [ -n "$U" ] && [ "$U" != root ]
-  sudo -u "$U" git -C "$SITE" pull origin main
+  [ -n "$U" ] || exit 1; [ "$U" != root ] || exit 1
+  sudo -u "$U" git -C "$SITE" pull --ff-only origin main
   test -f "$SITE/crm/artisan"
   sudo -u "$U" composer --working-dir="$SITE/crm" install --no-dev --optimize-autoloader
   [ -f "$SITE/crm/.env" ] || sudo -u "$U" cp "$SITE/crm/.env.example" "$SITE/crm/.env"
   sudo -u "$U" php "$SITE/crm/artisan" key:generate
-) && echo "OK" || echo "ARRÊT : une étape a échoué, rien de plus n'a été exécuté"
+)
+[ $? -eq 0 ] && echo "OK" || echo "ARRÊT : une étape a échoué, rien de plus n'a été exécuté"
 ```
 
 Éditer `crm/.env` (avec l'utilisateur du site) :
@@ -113,18 +114,23 @@ Sans cette tâche, le bouton « Importer les demandes du site » de la page Pros
 
 ## 6. Mises à jour suivantes
 
+Ne pas écrire `( set -e … ) && echo OK || echo ARRÊT` : bash ignore `set -e` dans un bloc dont le résultat est
+testé par `&&` ou `||`, et les étapes suivantes s'exécutent malgré une erreur. Tester `$?` sur la ligne suivante.
+Ne jamais modifier ni déposer de fichiers suivis par Git directement sur le serveur : `git pull` les refuse ensuite.
+
 ```bash
 SITE=/home/persomy.com/public_html
 U=$(stat -c %U "$SITE/public/index.php"); echo "Utilisateur du site : $U"
 ( set -e
-  [ -n "$U" ] && [ "$U" != root ]
-  sudo -u "$U" git -C "$SITE" pull origin main
+  [ -n "$U" ] || exit 1; [ "$U" != root ] || exit 1
+  sudo -u "$U" git -C "$SITE" pull --ff-only origin main
   sudo -u "$U" composer --working-dir="$SITE/crm" install --no-dev --optimize-autoloader
   sudo -u "$U" php "$SITE/crm/artisan" migrate --force
   sudo -u "$U" php "$SITE/crm/artisan" db:seed --force      # idempotent : met à jour les droits des rôles
   sudo -u "$U" php "$SITE/crm/artisan" optimize:clear
   sudo -u "$U" php "$SITE/crm/artisan" optimize
-) && echo "OK" || echo "ARRÊT : une étape a échoué"
+)
+[ $? -eq 0 ] && echo "OK" || echo "ARRÊT : une étape a échoué"
 ```
 
 ## 7. Sauvegardes
