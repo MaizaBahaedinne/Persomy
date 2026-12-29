@@ -38,13 +38,20 @@ Avant la première installation, faire une sauvegarde de la base (CyberPanel →
 
 ## 3. Installation
 
+Bloc à coller tel quel : il s'arrête à la première erreur, et ne crée `crm/.env` que s'il n'existe pas
+(le `.env` du site, dans `public_html`, n'est jamais touché).
+
 ```bash
-cd /home/persomy.com/public_html
-sudo -u "$U" git pull origin main
-cd crm
-sudo -u "$U" composer install --no-dev --optimize-autoloader
-sudo -u "$U" cp .env.example .env
-sudo -u "$U" php artisan key:generate
+SITE=/home/persomy.com/public_html
+U=$(stat -c %U "$SITE/public/index.php"); echo "Utilisateur du site : $U"   # ne doit pas être root ni vide
+( set -e
+  [ -n "$U" ] && [ "$U" != root ]
+  sudo -u "$U" git -C "$SITE" pull origin main
+  test -f "$SITE/crm/artisan"
+  sudo -u "$U" composer --working-dir="$SITE/crm" install --no-dev --optimize-autoloader
+  [ -f "$SITE/crm/.env" ] || sudo -u "$U" cp "$SITE/crm/.env.example" "$SITE/crm/.env"
+  sudo -u "$U" php "$SITE/crm/artisan" key:generate
+) && echo "OK" || echo "ARRÊT : une étape a échoué, rien de plus n'a été exécuté"
 ```
 
 Éditer `crm/.env` (avec l'utilisateur du site) :
@@ -65,12 +72,11 @@ MAIL_FROM_ADDRESS=…
 Puis :
 
 ```bash
-chmod 640 .env
-sudo -u "$U" php artisan migrate --force --seed
-sudo -u "$U" php artisan crm:grant-access vous@example.com   # e-mail de votre compte admin du site
-sudo -u "$U" php artisan config:cache
-sudo -u "$U" php artisan route:cache
-sudo -u "$U" php artisan view:cache
+CRM=/home/persomy.com/public_html/crm
+chmod 640 "$CRM/.env"
+sudo -u "$U" php "$CRM/artisan" migrate --force --seed
+sudo -u "$U" php "$CRM/artisan" crm:grant-access vous@example.com   # e-mail de votre compte admin du site
+sudo -u "$U" php "$CRM/artisan" optimize
 ```
 
 `--seed` crée les rôles, les devises (TND, EUR, USD), les taux de TVA **proposés** et la numérotation. Il ne crée aucun utilisateur.
@@ -103,12 +109,16 @@ la commande propose de le créer (nom et mot de passe demandés, saisie masquée
 ## 6. Mises à jour suivantes
 
 ```bash
-cd /home/persomy.com/public_html
-sudo -u "$U" git pull origin main
-cd crm
-sudo -u "$U" composer install --no-dev --optimize-autoloader
-sudo -u "$U" php artisan migrate --force
-sudo -u "$U" php artisan optimize:clear && sudo -u "$U" php artisan optimize
+SITE=/home/persomy.com/public_html
+U=$(stat -c %U "$SITE/public/index.php"); echo "Utilisateur du site : $U"
+( set -e
+  [ -n "$U" ] && [ "$U" != root ]
+  sudo -u "$U" git -C "$SITE" pull origin main
+  sudo -u "$U" composer --working-dir="$SITE/crm" install --no-dev --optimize-autoloader
+  sudo -u "$U" php "$SITE/crm/artisan" migrate --force
+  sudo -u "$U" php "$SITE/crm/artisan" optimize:clear
+  sudo -u "$U" php "$SITE/crm/artisan" optimize
+) && echo "OK" || echo "ARRÊT : une étape a échoué"
 ```
 
 ## 7. Sauvegardes
