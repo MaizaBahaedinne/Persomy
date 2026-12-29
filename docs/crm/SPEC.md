@@ -1,6 +1,6 @@
 # Persomy CRM — spécification (phases 0 à 2)
 
-Statut : **à valider** · Branche : `feat/crm` · Version : 1 (2026-12-29)
+Statut : **validée** (phases 0 à 2) · Branche : `feat/crm` · Version : 2 (2026-12-29)
 
 Objectif : un système de gestion complet pour Persomy (une seule société) : clients et espace client,
 calendrier, devis, factures (dont périodiques), achats, gestion de projets. Ce document détaille
@@ -13,19 +13,19 @@ les phases 0 à 2 (socle, CRM, ventes) et résume les phases suivantes.
 | Sujet | Décision |
 |---|---|
 | Approche | Développement sur mesure |
-| Société | Une seule entité ; identité légale, pays, devise et TVA **paramétrables** |
+| Société | Une seule entité, **tunisienne** (devise de base TND) ; identité légale et règles fiscales **paramétrables** |
 | Utilisateurs | 2 au démarrage (une personne peut cumuler plusieurs rôles) |
 | Rôles | Super admin, Admin, Responsable achats, Responsable finance, Responsable marketing, Chef de projet |
-| Validations | Oui : achats et devis au-delà de seuils paramétrables |
+| Validations | Oui : achats et devis au-delà de seuils **paramétrables** |
 | Espace client | Oui : devis (acceptation), factures, avancement projet, demandes |
-| Paiement | Virement (saisi à la main), **PayPal** ; Stripe plus tard |
+| Paiement | Virement et autres modes **saisis à la main** ; paiement en ligne plus tard (pas de compte PayPal) |
 | Factures périodiques | Créées en **brouillon**, validées par la Finance avant envoi |
 | E-mail | OVH MX Plan (SMTP) |
 | Calendrier | Interne + flux iCal par utilisateur (abonnement depuis téléphone / Outlook) |
 | Langues | Interface et documents en **français, anglais, arabe** (RTL) |
 | Facturation électronique | Non : **PDF uniquement** (voir § 9, risque légal) |
 | Hébergement | Même serveur CyberPanel que le site |
-| Reprise | Oui : import des données existantes ; numérotation reprise à partir du dernier numéro |
+| Reprise | Aucune reprise de données ; numérotation démarrant au numéro paramétré |
 
 ## 2. Architecture
 
@@ -52,8 +52,7 @@ Persomy/                 (dépôt unique)
   - `spatie/laravel-permission` : rôles et permissions ;
   - `mpdf/mpdf` : PDF **avec arabe** (mise en forme RTL et liaison des lettres, que dompdf ne gère pas) ;
   - `pragmarx/google2fa` : double authentification (TOTP) ;
-  - `livewire/livewire` : interactions sans écrire d'API ;
-  - PayPal : API REST appelée avec le client HTTP de Laravel (pas de SDK).
+  - `livewire/livewire` : interactions sans écrire d'API.
 
 ## 3. Rôles et permissions
 
@@ -85,16 +84,19 @@ L : lecture · E : écriture · V : validation · — : aucun accès
 - `roles`, `permissions`, tables de liaison (spatie)
 - `settings` (clé / valeur, typées) — identité légale, coordonnées, IBAN/BIC, logo, pays, devise de base,
   mentions légales des documents, conditions de paiement par défaut, seuils de validation, préfixes et
-  prochains numéros, SMTP, PayPal
-- `tax_rates` (nom, taux, pays, par défaut, actif)
-- `currencies` (code ISO, symbole, décimales) — devise de base + devises autorisées
+  prochains numéros, **montant du droit de timbre**, taux de retenue à la source, SMTP
+- `tax_rates` (nom, taux, par défaut, actif, **mention légale** affichée sur le document) — ex. TVA à taux
+  normal et réduits, « exonéré — export de services » avec sa mention ; valeurs **à faire confirmer**
+- `currencies` (code ISO, symbole, **décimales** : TND = 3, EUR / USD = 2) — devise de base TND + devises autorisées
+- `exchange_rates` (devise, date, taux vers TND) — pour les documents en devise étrangère (déclarations en TND)
 - `number_sequences` (type de document, préfixe, année, prochain numéro) — verrouillage en écriture
 - `audit_logs` (utilisateur, action, entité, avant / après, IP, date)
 - `attachments` (fichiers liés à n'importe quelle entité, stockés hors racine web)
 
 ### CRM
-- `companies` (raison sociale, n° d'identification, n° TVA, adresse de facturation, pays, langue des
-  documents, devise, conditions de paiement, notes, source)
+- `companies` (raison sociale, **matricule fiscal**, type : entreprise / particulier / étranger, adresse de
+  facturation, pays, langue des documents, devise, conditions de paiement, **soumis à retenue à la source**,
+  notes, source)
 - `contacts` (société, nom, fonction, e-mail, téléphone, langue, principal)
 - `client_accounts` (accès à l'espace client : contact, e-mail, mot de passe, 2FA facultative, actif)
 - `leads` (source : site / manuel / import, société et contact potentiels, besoin, budget annoncé,
@@ -114,7 +116,8 @@ L : lecture · E : écriture · V : validation · — : aucun accès
   un avoir, langue, devise, dates d'émission et d'échéance, statut, totaux, mentions, émise le / par,
   PDF figé)
 - `invoice_lines` (comme `quote_lines`)
-- `payments` (facture, date, montant, mode : virement / PayPal / autre, référence, saisi par)
+- `payments` (facture, date, montant reçu, **retenue à la source** (taux, montant, n° de certificat),
+  mode : virement / chèque / espèces / autre, référence, saisi par)
 - `recurring_invoices` (société, modèle de lignes, périodicité, prochaine date, date de fin, nombre
   d'occurrences, actif)
 - `reminders` (facture, niveau, date prévue, envoyée le)
@@ -137,8 +140,15 @@ L : lecture · E : écriture · V : validation · — : aucun accès
 - **Conversion** : devis accepté → facture (totale ou par acomptes) en un clic.
 
 ### Montants
-- Calcul par ligne : quantité × prix unitaire × (1 − remise), arrondi à 2 décimales ; TVA calculée
-  par taux et totalisée ; remise globale répartie avant TVA.
+- Calcul par ligne : quantité × prix unitaire × (1 − remise), arrondi au **nombre de décimales de la
+  devise** (3 pour le TND) ; TVA calculée par taux et totalisée ; remise globale répartie avant TVA.
+- **Droit de timbre** : montant fixe paramétrable ajouté au total TTC de chaque facture (désactivable
+  par client ou par document si un cas d'exonération s'applique) ; non appliqué aux devis.
+- **Retenue à la source** : pour un client soumis, le paiement attendu = TTC − retenue ; la retenue est
+  enregistrée avec le numéro du certificat remis par le client, la facture est soldée quand
+  encaissement + retenue = TTC.
+- **Client étranger** (export de services) : taux « exonéré » avec sa mention légale ; devise du client
+  (EUR…) et contre-valeur en TND au taux du jour d'émission, conservée sur la facture.
 - Une seule devise par document ; devise par défaut celle du client.
 - Les mentions légales (TVA, pénalités de retard, indemnité forfaitaire, etc.) sont des **paramètres**
   à faire valider par l'expert-comptable selon le pays de la société.
@@ -158,9 +168,10 @@ L : lecture · E : écriture · V : validation · — : aucun accès
 - Chaque validation est tracée (qui, quand, commentaire).
 
 ### Paiements
-- Virement : saisie manuelle (date, montant, référence), rapprochement partiel possible.
-- PayPal : bouton « Payer » dans l'espace client → commande PayPal → confirmation par webhook signé →
-  paiement enregistré automatiquement. Les frais PayPal sont notés à part.
+- Saisie manuelle (date, montant, mode, référence, retenue à la source), paiements partiels possibles.
+- Paiement en ligne : **reporté** (pas de compte PayPal ; PayPal ne permet en général pas de recevoir des
+  paiements depuis la Tunisie). Piste future : passerelle de paiement tunisienne ou Stripe via une
+  structure étrangère.
 
 ## 6. Documents PDF multilingues
 
@@ -180,10 +191,7 @@ L : lecture · E : écriture · V : validation · — : aucun accès
 
 ## 8. Reprise des données
 
-- Import CSV avec modèles téléchargeables : sociétés, contacts, produits, factures historiques.
-- Les factures historiques sont importées en **archive** (lecture seule, hors numérotation) avec leur PDF
-  d'origine en pièce jointe.
-- Rapport d'import : lignes acceptées, rejetées, motif.
+Aucune reprise : la base démarre vide. Le premier numéro de chaque séquence est saisi dans les paramètres.
 
 ## 9. Sécurité, conformité, exploitation
 
@@ -192,10 +200,14 @@ L : lecture · E : écriture · V : validation · — : aucun accès
 - Sauvegarde quotidienne de la base et des fichiers, conservée 30 jours ; test de restauration documenté.
 - RGPD : registre des données clients, export et suppression sur demande (hors pièces comptables, qui
   doivent être conservées).
-- **Facturation électronique (France)** : la réception de factures électroniques est obligatoire depuis
-  septembre 2026, l'émission le sera pour les PME à partir de septembre 2027 via une plateforme agréée.
-  Le choix « PDF uniquement » couvre l'existant ; un connecteur vers une plateforme agréée devra être
-  prévu **avant septembre 2027** si la société est française. À confirmer avec l'expert-comptable.
+- **Facturation électronique (Tunisie)** : la facture électronique via la plateforme TTN (El Fatoora) est
+  obligatoire pour certaines activités et certains clients (notamment publics) ; son périmètre évolue avec
+  les lois de finances. Le choix « PDF uniquement » doit être **confirmé par un expert-comptable** ; le
+  modèle de données garde ce qu'il faut pour ajouter un connecteur plus tard.
+- **Règles fiscales** (taux de TVA, droit de timbre, retenue à la source, mentions obligatoires,
+  exonération à l'export) : toutes paramétrables, **aucune valeur n'est figée dans le code**. Les valeurs
+  par défaut proposées à l'installation devront être vérifiées par un expert-comptable avant la première
+  facture.
 - E-mail OVH MX Plan : l'offre limite les envois ; les envois groupés (relances, factures périodiques)
   passent par la file d'attente, à débit limité.
 
@@ -204,8 +216,8 @@ L : lecture · E : écriture · V : validation · — : aucun accès
 | Phase | Contenu | Critère de fin |
 |---|---|---|
 | **0. Socle** | Projet Laravel dans `crm/`, vHost, base, connexion + 2FA, rôles, paramètres société, taxes, devises, séquences, journal d'audit, sauvegardes, déploiement documenté | Un utilisateur se connecte avec 2FA ; les paramètres sont modifiables ; tests verts |
-| **1. CRM** | Sociétés, contacts, prospects + pipeline (Kanban), activités, calendrier + iCal, import des demandes du site, import CSV, espace client (connexion) | Une demande du site devient un prospect, converti en client |
-| **2. Ventes** | Catalogue, devis (versions, validation, PDF FR/EN/AR, acceptation dans l'espace client), factures, acomptes, avoirs, paiements (virement, PayPal), périodiques, relances, export comptable CSV | Cycle complet devis → facture → paiement, numérotation continue vérifiée par des tests |
+| **1. CRM** | Sociétés, contacts, prospects + pipeline (Kanban), activités, calendrier + iCal, import des demandes du site, espace client (connexion) | Une demande du site devient un prospect, converti en client |
+| **2. Ventes** | Catalogue, devis (versions, validation, PDF FR/EN/AR, acceptation dans l'espace client), factures, acomptes, avoirs, droit de timbre, paiements et retenue à la source, périodiques, relances, export comptable CSV | Cycle complet devis → facture → paiement, numérotation continue vérifiée par des tests |
 | 3. Projets | Projets liés au client et au devis, tâches (Kanban / liste), jalons, avancement, temps passé, budget, visibilité client | |
 | 4. Achats | Fournisseurs, produits et services achetés, bons de commande avec validation, factures fournisseurs, coûts récurrents, coûts imputés aux projets | |
 | 5. Espace client complet | Avancement des projets, documents, demandes (tickets) | |
@@ -216,8 +228,8 @@ Chaque phase : tests automatisés (règles de calcul, numérotation, permissions
 
 ## 11. Points ouverts
 
-1. **Pays de la société** (France ou Tunisie) : régime de TVA, mentions obligatoires, devise de base.
-2. **Seuils de validation** : montant A (devis) et B (achats).
-3. **Compte PayPal Business** : disponible ? (identifiants API à saisir dans les paramètres).
-4. **Données à reprendre** : format actuel (Excel, autre logiciel ?) et dernier numéro de facture.
-5. **Expert-comptable** : validation des mentions, des taux de TVA et du format d'export.
+1. **Expert-comptable** : à désigner pour valider taux de TVA, droit de timbre, retenue à la source,
+   mentions obligatoires, exonération à l'export et obligation éventuelle de facture électronique TTN.
+   Tant que ce n'est pas fait, le module Ventes peut être développé et testé, mais aucune facture réelle ne
+   doit être émise.
+2. Paiement en ligne : à choisir plus tard (passerelle tunisienne ou autre).
