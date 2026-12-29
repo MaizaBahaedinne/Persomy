@@ -30,8 +30,11 @@ Le `.htaccess` racine du site interdit en plus toute URL `www.persomy.com/crm/..
 
 ## 2. Base de données
 
-CyberPanel → Databases → **Create Database** : base `persomy_crm`, utilisateur dédié, mot de passe long généré.
-Base distincte de celle du site : aucun droit croisé.
+Le CRM utilise **la même base MySQL que le site** (mêmes identifiants que dans le `.env` du site : `DB_NAME`, `DB_USER`, `DB_PASSWORD`).
+Toutes ses tables sont préfixées `crm_` (`crm_users`, `crm_migrations`…) : aucune table du site n'est créée, modifiée ni supprimée.
+Le CRM pourra ainsi lire directement les demandes de contact du site (phase 1).
+
+Avant la première installation, faire une sauvegarde de la base (CyberPanel → Databases → phpMyAdmin → Exporter).
 
 ## 3. Installation
 
@@ -50,9 +53,10 @@ sudo -u "$U" php artisan key:generate
 APP_ENV=production
 APP_DEBUG=false
 APP_URL=https://crm.persomy.com
-DB_DATABASE=persomy_crm
-DB_USERNAME=…        # utilisateur créé à l'étape 2
-DB_PASSWORD=…
+DB_DATABASE=…        # = DB_NAME du .env du site
+DB_USERNAME=…        # = DB_USER du .env du site
+DB_PASSWORD=…        # = DB_PASSWORD du .env du site
+DB_PREFIX=crm_       # ne pas changer
 MAIL_USERNAME=…      # boîte OVH MX Plan utilisée pour les envois (ex. réinitialisation de mot de passe)
 MAIL_PASSWORD=…
 MAIL_FROM_ADDRESS=…
@@ -102,7 +106,7 @@ sudo -u "$U" php artisan optimize:clear && sudo -u "$U" php artisan optimize
 
 ## 7. Sauvegardes
 
-- Base `persomy_crm` : sauvegarde quotidienne (CyberPanel → Backup, ou `mysqldump` en cron) conservée hors du serveur.
+- Base MySQL (commune au site et au CRM) : sauvegarde quotidienne (CyberPanel → Backup, ou `mysqldump` en cron) conservée hors du serveur.
 - Dossier `crm/storage/app/` (logo, futures pièces jointes et PDF).
 - Le fichier `crm/.env` (contient `APP_KEY` : sans elle, les secrets de double authentification chiffrés sont perdus).
 

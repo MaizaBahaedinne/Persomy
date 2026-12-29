@@ -39,10 +39,10 @@ Persomy/                 (dépôt unique)
 
 - **Laravel** (dernière version stable, PHP 8.3 du serveur), dans `crm/`, servi par un vHost CyberPanel
   dédié `crm.persomy.com` dont la racine est `crm/public`. Le site vitrine n'est pas modifié.
-- **Deux bases** : `persomy_site` (existante) et `persomy_crm` (nouvelle).
-- **Lien site → CRM** : le CRM lit les demandes du formulaire de contact du site via une connexion
-  **en lecture seule** (utilisateur MySQL avec `SELECT` sur la seule table des messages) et les
-  transforme en prospects toutes les 5 minutes. Aucune écriture du CRM dans la base du site.
+- **Une seule base** : la base MySQL existante du site. Toutes les tables du CRM sont préfixées `crm_`
+  (`DB_PREFIX`), ce qui évite tout conflit (le site a déjà une table `migrations`, par exemple).
+- **Lien site → CRM** : le CRM lit directement la table `contact_submissions` du site et transforme les
+  demandes en prospects toutes les 5 minutes. Le CRM n'écrit jamais dans les tables du site.
 - **Tâches planifiées** : une entrée cron par minute (`php artisan schedule:run`) : factures périodiques,
   relances, rappels de calendrier, import des prospects, sauvegardes.
 - **File d'attente** : pilote `database` (pas de Redis requis), traitée par le planificateur.
