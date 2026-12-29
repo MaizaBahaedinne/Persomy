@@ -1,0 +1,223 @@
+# Persomy CRM — spécification (phases 0 à 2)
+
+Statut : **à valider** · Branche : `feat/crm` · Version : 1 (2026-12-29)
+
+Objectif : un système de gestion complet pour Persomy (une seule société) : clients et espace client,
+calendrier, devis, factures (dont périodiques), achats, gestion de projets. Ce document détaille
+les phases 0 à 2 (socle, CRM, ventes) et résume les phases suivantes.
+
+---
+
+## 1. Décisions prises
+
+| Sujet | Décision |
+|---|---|
+| Approche | Développement sur mesure |
+| Société | Une seule entité ; identité légale, pays, devise et TVA **paramétrables** |
+| Utilisateurs | 2 au démarrage (une personne peut cumuler plusieurs rôles) |
+| Rôles | Super admin, Admin, Responsable achats, Responsable finance, Responsable marketing, Chef de projet |
+| Validations | Oui : achats et devis au-delà de seuils paramétrables |
+| Espace client | Oui : devis (acceptation), factures, avancement projet, demandes |
+| Paiement | Virement (saisi à la main), **PayPal** ; Stripe plus tard |
+| Factures périodiques | Créées en **brouillon**, validées par la Finance avant envoi |
+| E-mail | OVH MX Plan (SMTP) |
+| Calendrier | Interne + flux iCal par utilisateur (abonnement depuis téléphone / Outlook) |
+| Langues | Interface et documents en **français, anglais, arabe** (RTL) |
+| Facturation électronique | Non : **PDF uniquement** (voir § 9, risque légal) |
+| Hébergement | Même serveur CyberPanel que le site |
+| Reprise | Oui : import des données existantes ; numérotation reprise à partir du dernier numéro |
+
+## 2. Architecture
+
+```
+Persomy/                 (dépôt unique)
+├── app/, public/ …      site vitrine actuel (inchangé)
+└── crm/                 application Laravel
+    ├── app/ …
+    └── public/          racine web de crm.persomy.com
+```
+
+- **Laravel** (dernière version stable, PHP 8.3 du serveur), dans `crm/`, servi par un vHost CyberPanel
+  dédié `crm.persomy.com` dont la racine est `crm/public`. Le site vitrine n'est pas modifié.
+- **Deux bases** : `persomy_site` (existante) et `persomy_crm` (nouvelle).
+- **Lien site → CRM** : le CRM lit les demandes du formulaire de contact du site via une connexion
+  **en lecture seule** (utilisateur MySQL avec `SELECT` sur la seule table des messages) et les
+  transforme en prospects toutes les 5 minutes. Aucune écriture du CRM dans la base du site.
+- **Tâches planifiées** : une entrée cron par minute (`php artisan schedule:run`) : factures périodiques,
+  relances, rappels de calendrier, import des prospects, sauvegardes.
+- **File d'attente** : pilote `database` (pas de Redis requis), traitée par le planificateur.
+- **Interface** : Blade + Livewire (formulaires dynamiques : lignes de devis, Kanban), CSS compilé en local
+  et versionné (aucun Node.js requis sur le serveur). CSP stricte, comme le site.
+- **Dépendances prévues** (chacune justifiée) :
+  - `spatie/laravel-permission` : rôles et permissions ;
+  - `mpdf/mpdf` : PDF **avec arabe** (mise en forme RTL et liaison des lettres, que dompdf ne gère pas) ;
+  - `pragmarx/google2fa` : double authentification (TOTP) ;
+  - `livewire/livewire` : interactions sans écrire d'API ;
+  - PayPal : API REST appelée avec le client HTTP de Laravel (pas de SDK).
+
+## 3. Rôles et permissions
+
+L : lecture · E : écriture · V : validation · — : aucun accès
+
+| Module | Super admin | Admin | Finance | Achats | Marketing | Chef de projet |
+|---|---|---|---|---|---|---|
+| Paramètres, utilisateurs, journal d'audit | E | — | — | — | — | — |
+| Clients, contacts | E | E | L | L | E | L (ses projets) |
+| Prospects, pipeline | E | E | L | — | E | — |
+| Calendrier | E | E | E (le sien) | E (le sien) | E (le sien) | E (le sien) |
+| Catalogue produits / services | E | E | E | L | L | L |
+| Devis | E + V | E + V | E | — | L (sans marges) | L (ses clients) |
+| Factures, avoirs, paiements | E | E | E + V | — | — | — |
+| Factures périodiques | E | E | E + V | — | — | — |
+| Fournisseurs, bons de commande | E | E | L + V | E | — | L |
+| Factures fournisseurs | E | E | E + V | E | — | — |
+| Projets, tâches | E | E | L | L | — | E |
+| Tableaux de bord | tout | tout | finances | achats | marketing | projets |
+
+- Double authentification **obligatoire** pour Super admin, Admin et Finance.
+- L'espace client utilise une authentification **séparée** (garde `client`) : un client ne voit que ses
+  propres documents et projets.
+
+## 4. Modèle de données (phases 0 à 2)
+
+### Socle
+- `users` (nom, e-mail, mot de passe, langue, 2FA, actif, dernière connexion)
+- `roles`, `permissions`, tables de liaison (spatie)
+- `settings` (clé / valeur, typées) — identité légale, coordonnées, IBAN/BIC, logo, pays, devise de base,
+  mentions légales des documents, conditions de paiement par défaut, seuils de validation, préfixes et
+  prochains numéros, SMTP, PayPal
+- `tax_rates` (nom, taux, pays, par défaut, actif)
+- `currencies` (code ISO, symbole, décimales) — devise de base + devises autorisées
+- `number_sequences` (type de document, préfixe, année, prochain numéro) — verrouillage en écriture
+- `audit_logs` (utilisateur, action, entité, avant / après, IP, date)
+- `attachments` (fichiers liés à n'importe quelle entité, stockés hors racine web)
+
+### CRM
+- `companies` (raison sociale, n° d'identification, n° TVA, adresse de facturation, pays, langue des
+  documents, devise, conditions de paiement, notes, source)
+- `contacts` (société, nom, fonction, e-mail, téléphone, langue, principal)
+- `client_accounts` (accès à l'espace client : contact, e-mail, mot de passe, 2FA facultative, actif)
+- `leads` (source : site / manuel / import, société et contact potentiels, besoin, budget annoncé,
+  étape, responsable, probabilité, date de relance, motif de perte, lien vers le message d'origine)
+- `pipeline_stages` (nom traduit, ordre, probabilité par défaut, gagné / perdu)
+- `activities` (appel, e-mail, réunion, note ; liée à société / contact / prospect ; date, auteur)
+- `events` (calendrier : titre, début, fin, lieu, participants internes, lié à une entité, rappel)
+
+### Ventes
+- `products` (référence, nom et description **traduits FR/EN/AR**, type produit / service, unité,
+  prix HT, taux de TVA par défaut, prix d'achat facultatif, actif)
+- `quotes` (numéro, société, contact, langue, devise, dates d'émission et de validité, statut, version,
+  remise globale, totaux, conditions, notes, validé par, accepté le / par / IP)
+- `quote_lines` (produit facultatif, désignation, quantité, unité, prix unitaire HT, remise %, TVA,
+  total ; ordre ; ligne de titre ou de sous-total)
+- `invoices` (numéro, type : facture / acompte / avoir, société, devis d'origine, facture d'origine pour
+  un avoir, langue, devise, dates d'émission et d'échéance, statut, totaux, mentions, émise le / par,
+  PDF figé)
+- `invoice_lines` (comme `quote_lines`)
+- `payments` (facture, date, montant, mode : virement / PayPal / autre, référence, saisi par)
+- `recurring_invoices` (société, modèle de lignes, périodicité, prochaine date, date de fin, nombre
+  d'occurrences, actif)
+- `reminders` (facture, niveau, date prévue, envoyée le)
+
+## 5. Règles de gestion
+
+### Numérotation
+- Une séquence par type : devis `DEV-2027-0001`, facture `FAC-2027-0001`, avoir `AV-2027-0001`
+  (préfixes et format paramétrables).
+- Les factures et avoirs reçoivent leur numéro **à l'émission**, jamais en brouillon : la séquence est
+  continue, sans trou. Attribution sous verrou en base (pas de doublon possible).
+- À la mise en service, « prochain numéro » est saisi d'après le dernier numéro de l'ancien outil.
+
+### Cycle de vie
+- **Devis** : brouillon → en attente de validation (si montant > seuil) → envoyé → accepté / refusé /
+  expiré. Une modification après envoi crée une **nouvelle version** (v2, v3…).
+- **Facture** : brouillon (modifiable) → **émise** (figée : numéro, PDF archivé, aucune modification
+  possible) → partiellement payée → payée. Une erreur se corrige **uniquement par un avoir**.
+- **Acompte** : facture d'acompte liée au devis, déduite de la facture de solde.
+- **Conversion** : devis accepté → facture (totale ou par acomptes) en un clic.
+
+### Montants
+- Calcul par ligne : quantité × prix unitaire × (1 − remise), arrondi à 2 décimales ; TVA calculée
+  par taux et totalisée ; remise globale répartie avant TVA.
+- Une seule devise par document ; devise par défaut celle du client.
+- Les mentions légales (TVA, pénalités de retard, indemnité forfaitaire, etc.) sont des **paramètres**
+  à faire valider par l'expert-comptable selon le pays de la société.
+
+### Factures périodiques
+- Périodicités : mensuelle, trimestrielle, semestrielle, annuelle, ou tous les N jours / mois.
+- Le planificateur crée une facture **brouillon** à chaque échéance et prévient la Finance par e-mail ;
+  rien n'est envoyé au client sans validation.
+
+### Relances
+- Scénario paramétrable (par défaut : J+7, J+15, J+30 après échéance). Chaque relance est préparée en
+  brouillon d'e-mail, envoyée après validation (ou automatiquement si l'option est activée).
+
+### Validations
+- Devis au-delà du seuil A → validation Admin avant envoi.
+- Bon de commande au-delà du seuil B → validation Finance (phase 4).
+- Chaque validation est tracée (qui, quand, commentaire).
+
+### Paiements
+- Virement : saisie manuelle (date, montant, référence), rapprochement partiel possible.
+- PayPal : bouton « Payer » dans l'espace client → commande PayPal → confirmation par webhook signé →
+  paiement enregistré automatiquement. Les frais PayPal sont notés à part.
+
+## 6. Documents PDF multilingues
+
+- Gabarits devis, facture, avoir et relance en FR / EN / AR ; l'arabe en mise en page RTL.
+- Langue du document = langue du client (modifiable par document).
+- Libellés traduits (fichiers de langue) ; désignations des produits traduites dans le catalogue ;
+  lignes libres saisies dans la langue du document.
+- Le PDF d'une facture émise est **généré une fois et archivé** : il n'est jamais régénéré.
+
+## 7. Calendrier
+
+- Vues jour / semaine / mois / liste ; événements liés à un client, un prospect ou un projet.
+- Rappels par e-mail (15 min, 1 h, 1 jour, paramétrables).
+- Flux **iCal privé par utilisateur** (URL secrète, révocable) : abonnement depuis téléphone, Outlook
+  ou Thunderbird (lecture seule).
+- Échéances de devis, factures et tâches affichées automatiquement.
+
+## 8. Reprise des données
+
+- Import CSV avec modèles téléchargeables : sociétés, contacts, produits, factures historiques.
+- Les factures historiques sont importées en **archive** (lecture seule, hors numérotation) avec leur PDF
+  d'origine en pièce jointe.
+- Rapport d'import : lignes acceptées, rejetées, motif.
+
+## 9. Sécurité, conformité, exploitation
+
+- Mots de passe hachés, 2FA, verrouillage après échecs, sessions limitées, CSRF, en-têtes de sécurité.
+- Journal d'audit sur toutes les écritures des documents financiers.
+- Sauvegarde quotidienne de la base et des fichiers, conservée 30 jours ; test de restauration documenté.
+- RGPD : registre des données clients, export et suppression sur demande (hors pièces comptables, qui
+  doivent être conservées).
+- **Facturation électronique (France)** : la réception de factures électroniques est obligatoire depuis
+  septembre 2026, l'émission le sera pour les PME à partir de septembre 2027 via une plateforme agréée.
+  Le choix « PDF uniquement » couvre l'existant ; un connecteur vers une plateforme agréée devra être
+  prévu **avant septembre 2027** si la société est française. À confirmer avec l'expert-comptable.
+- E-mail OVH MX Plan : l'offre limite les envois ; les envois groupés (relances, factures périodiques)
+  passent par la file d'attente, à débit limité.
+
+## 10. Phases et livrables
+
+| Phase | Contenu | Critère de fin |
+|---|---|---|
+| **0. Socle** | Projet Laravel dans `crm/`, vHost, base, connexion + 2FA, rôles, paramètres société, taxes, devises, séquences, journal d'audit, sauvegardes, déploiement documenté | Un utilisateur se connecte avec 2FA ; les paramètres sont modifiables ; tests verts |
+| **1. CRM** | Sociétés, contacts, prospects + pipeline (Kanban), activités, calendrier + iCal, import des demandes du site, import CSV, espace client (connexion) | Une demande du site devient un prospect, converti en client |
+| **2. Ventes** | Catalogue, devis (versions, validation, PDF FR/EN/AR, acceptation dans l'espace client), factures, acomptes, avoirs, paiements (virement, PayPal), périodiques, relances, export comptable CSV | Cycle complet devis → facture → paiement, numérotation continue vérifiée par des tests |
+| 3. Projets | Projets liés au client et au devis, tâches (Kanban / liste), jalons, avancement, temps passé, budget, visibilité client | |
+| 4. Achats | Fournisseurs, produits et services achetés, bons de commande avec validation, factures fournisseurs, coûts récurrents, coûts imputés aux projets | |
+| 5. Espace client complet | Avancement des projets, documents, demandes (tickets) | |
+| 6. Pilotage | CA, encaissements, impayés, pipeline, rentabilité par projet, charge | |
+
+Chaque phase : tests automatisés (règles de calcul, numérotation, permissions), revue, déploiement sur
+`crm.persomy.com` après sauvegarde.
+
+## 11. Points ouverts
+
+1. **Pays de la société** (France ou Tunisie) : régime de TVA, mentions obligatoires, devise de base.
+2. **Seuils de validation** : montant A (devis) et B (achats).
+3. **Compte PayPal Business** : disponible ? (identifiants API à saisir dans les paramètres).
+4. **Données à reprendre** : format actuel (Excel, autre logiciel ?) et dernier numéro de facture.
+5. **Expert-comptable** : validation des mentions, des taux de TVA et du format d'export.
