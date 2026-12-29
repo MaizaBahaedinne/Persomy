@@ -236,7 +236,7 @@ Aucune reprise : la base démarre vide. Le premier numéro de chaque séquence e
 | Phase | Contenu | Critère de fin |
 |---|---|---|
 | **0. Socle** | Projet Laravel dans `crm/`, vHost, base, connexion + 2FA, rôles, paramètres société, taxes, devises, séquences, journal d'audit, sauvegardes, déploiement documenté | Un utilisateur se connecte avec 2FA ; les paramètres sont modifiables ; tests verts |
-| **1. CRM** | Sociétés, contacts, prospects + pipeline (Kanban), activités, calendrier + iCal, import des demandes du site, espace client (connexion) | Une demande du site devient un prospect, converti en client |
+| **1. CRM** ✅ | Sociétés, contacts, prospects + pipeline (Kanban), activités, calendrier + iCal, import des demandes du site, espace client (connexion) | Une demande du site devient un prospect, converti en client |
 | **2. Ventes** | Catalogue, devis (versions, validation, PDF FR/EN/AR, acceptation dans l'espace client), factures, acomptes, avoirs, droit de timbre, paiements et retenue à la source, périodiques, relances, export comptable CSV | Cycle complet devis → facture → paiement, numérotation continue vérifiée par des tests |
 | 3. Projets | Projets liés au client et au devis, tâches (Kanban / liste), jalons, avancement, temps passé, budget, visibilité client | |
 | 4. Achats | Fournisseurs, produits et services achetés, bons de commande avec validation, factures fournisseurs, coûts récurrents, coûts imputés aux projets | |
@@ -245,6 +245,17 @@ Aucune reprise : la base démarre vide. Le premier numéro de chaque séquence e
 
 Chaque phase : tests automatisés (règles de calcul, numérotation, permissions), revue, déploiement sur
 `crm.persomy.com` après sauvegarde.
+
+### Phase 1 — livré le 30/12/2026, et reste à faire
+
+Livré : clients (import des clients des projets du site, avec logo), contacts, prospects (import automatique des
+demandes du site toutes les 5 minutes, pipeline en colonnes, « gagné » = conversion en client, « perdu » avec
+motif), historique des échanges, calendrier mensuel avec échéances des prospects et flux iCal privé, invitation
+à l'espace client par lien personnel (7 jours), connexion client séparée.
+
+Reporté : rappels de rendez-vous par e-mail (attend la configuration SMTP), vues jour / semaine du calendrier,
+modification des étapes du pipeline depuis l'interface (étapes par défaut créées à l'installation),
+glisser-déposer dans le pipeline.
 
 ## 11. Points ouverts
 

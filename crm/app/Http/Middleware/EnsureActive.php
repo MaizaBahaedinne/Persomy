@@ -12,7 +12,8 @@ class EnsureActive
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if ($request->user() !== null && !$request->user()->canSignIn()) {
+        $user = $request->user('web');
+        if ($user instanceof \App\Models\User && !$user->canSignIn()) {
             Auth::logout();
             $request->session()->invalidate();
             return redirect()->route('login')->withErrors(['email' => __('crm.account_disabled')]);

@@ -18,7 +18,7 @@ class DevSiteTables extends Command
             return self::FAILURE;
         }
         SiteSchema::create();
-        $this->info('Tables du site créées (admins, site_settings).');
+        $this->info('Tables du site créées (admins, site_settings, contact_submissions, projects).');
         return self::SUCCESS;
     }
 }

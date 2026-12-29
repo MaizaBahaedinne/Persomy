@@ -22,8 +22,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
             'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,
         ]);
-        $middleware->redirectGuestsTo(fn () => route('login'));
-        $middleware->redirectUsersTo(fn () => route('dashboard'));
+        // L'espace client (/portal) a ses propres écrans de connexion.
+        $middleware->redirectGuestsTo(fn (\Illuminate\Http\Request $r) => $r->is('portal', 'portal/*') ? route('portal.login') : route('login'));
+        $middleware->redirectUsersTo(fn (\Illuminate\Http\Request $r) => $r->is('portal', 'portal/*') ? route('portal.home') : route('dashboard'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

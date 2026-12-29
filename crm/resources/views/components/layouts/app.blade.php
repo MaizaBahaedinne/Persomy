@@ -6,8 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <title>{{ $title ?? __('crm.app') }} · {{ config('app.name') }}</title>
-    <link rel="stylesheet" href="{{ asset('css/crm.css') }}?v=1">
-    <script src="{{ asset('js/crm.js') }}?v=1" defer></script>
+    <link rel="stylesheet" href="{{ asset('css/crm.css') }}?v=2">
+    <script src="{{ asset('js/crm.js') }}?v=2" defer></script>
 </head>
 <body class="app">
 <a class="skip" href="#main">{{ __('crm.skip') }}</a>
@@ -17,6 +17,14 @@
         <ul>
             <li><a href="{{ route('dashboard') }}" @class(['on' => request()->routeIs('dashboard')])>{{ __('crm.nav.dashboard') }}</a></li>
         </ul>
+        @canany(['companies.view', 'leads.view', 'calendar.use'])
+            <p class="nav-title">{{ __('crm.nav.crm') }}</p>
+            <ul>
+                @can('leads.view')<li><a href="{{ route('leads.index') }}" @class(['on' => request()->routeIs('leads.*')])>{{ __('crm.nav.leads') }}</a></li>@endcan
+                @can('companies.view')<li><a href="{{ route('companies.index') }}" @class(['on' => request()->routeIs('companies.*', 'contacts.*')])>{{ __('crm.nav.companies') }}</a></li>@endcan
+                @can('calendar.use')<li><a href="{{ route('calendar.index') }}" @class(['on' => request()->routeIs('calendar.*')])>{{ __('crm.nav.calendar') }}</a></li>@endcan
+            </ul>
+        @endcanany
         @canany(['users.manage', 'settings.manage', 'audit.view'])
             <p class="nav-title">{{ __('crm.nav.admin') }}</p>
             <ul>

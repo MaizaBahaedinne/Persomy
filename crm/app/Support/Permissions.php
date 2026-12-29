@@ -28,6 +28,7 @@ final class Permissions
         'leads.view' => 'Voir les prospects',
         'leads.edit' => 'Modifier les prospects',
         'calendar.use' => 'Utiliser le calendrier',
+        'calendar.all' => 'Voir et modifier les calendriers de tous',
         'products.view' => 'Voir le catalogue',
         'products.edit' => 'Modifier le catalogue',
         'quotes.view' => 'Voir les devis',
@@ -44,6 +45,7 @@ final class Permissions
         'supplier-invoices.edit' => 'Saisir les factures fournisseurs',
         'projects.view' => 'Voir les projets',
         'projects.edit' => 'Modifier les projets',
+        'portal.manage' => 'Gérer les accès à l’espace client',
         'dashboard.finance' => 'Tableau de bord finances',
         'dashboard.purchasing' => 'Tableau de bord achats',
         'dashboard.marketing' => 'Tableau de bord marketing',
@@ -57,7 +59,7 @@ final class Permissions
         return [
             'admin' => array_values(array_diff($all, ['settings.manage', 'users.manage', 'audit.view'])),
             'finance' => [
-                'companies.view', 'calendar.use', 'products.view', 'products.edit',
+                'companies.view', 'leads.view', 'calendar.use', 'products.view', 'products.edit',
                 'quotes.view', 'quotes.edit', 'quotes.margins',
                 'invoices.view', 'invoices.edit', 'invoices.approve', 'recurring.manage',
                 'suppliers.view', 'purchases.approve', 'supplier-invoices.edit',

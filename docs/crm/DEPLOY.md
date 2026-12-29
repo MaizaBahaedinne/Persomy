@@ -100,11 +100,16 @@ la commande propose de le créer (nom et mot de passe demandés, saisie masquée
 
 ## 5. Tâches planifiées
 
-À ajouter dès la phase 2 (factures récurrentes, relances). CyberPanel → Cron Jobs, avec l'utilisateur du site :
+Nécessaire depuis la phase 1 : import automatique des demandes du formulaire du site en prospects (toutes les
+5 minutes) ; puis factures périodiques et relances (phase 2). Une seule entrée, pour l'utilisateur du site :
 
+```bash
+U=perso2300; LINE='* * * * * php /home/persomy.com/public_html/crm/artisan schedule:run >> /dev/null 2>&1'
+crontab -u "$U" -l 2>/dev/null | grep -qF 'crm/artisan schedule:run' || ( crontab -u "$U" -l 2>/dev/null; echo "$LINE" ) | crontab -u "$U" -
+crontab -u "$U" -l
 ```
-* * * * * cd /home/persomy.com/public_html/crm && php artisan schedule:run >> /dev/null 2>&1
-```
+
+Sans cette tâche, le bouton « Importer les demandes du site » de la page Prospects fait la même chose à la demande.
 
 ## 6. Mises à jour suivantes
 
@@ -116,6 +121,7 @@ U=$(stat -c %U "$SITE/public/index.php"); echo "Utilisateur du site : $U"
   sudo -u "$U" git -C "$SITE" pull origin main
   sudo -u "$U" composer --working-dir="$SITE/crm" install --no-dev --optimize-autoloader
   sudo -u "$U" php "$SITE/crm/artisan" migrate --force
+  sudo -u "$U" php "$SITE/crm/artisan" db:seed --force      # idempotent : met à jour les droits des rôles
   sudo -u "$U" php "$SITE/crm/artisan" optimize:clear
   sudo -u "$U" php "$SITE/crm/artisan" optimize
 ) && echo "OK" || echo "ARRÊT : une étape a échoué"

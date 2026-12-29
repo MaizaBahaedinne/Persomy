@@ -54,6 +54,9 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    // Site vitrine : logos des clients (uploads/clients/…) et liens vers son administration.
+    'site_url' => rtrim((string) env('SITE_URL', 'https://www.persomy.com'), '/'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

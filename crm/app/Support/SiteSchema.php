@@ -34,5 +34,35 @@ final class SiteSchema
                 $t->dateTime('updated_at')->useCurrent();
             });
         }
+        if (!$schema->hasTable('contact_submissions')) {
+            $schema->create('contact_submissions', function (Blueprint $t): void {
+                $t->increments('id');
+                $t->string('name', 100);
+                $t->string('email', 190);
+                $t->string('company', 150)->default('');
+                $t->string('subject', 200)->default('');
+                $t->text('message');
+                $t->string('locale', 5)->default('fr');
+                $t->boolean('consent')->default(false);
+                $t->string('status', 12)->default('new');
+                $t->string('mail_status', 10)->default('skipped');
+                $t->char('ip_hash', 64)->default('');
+                $t->dateTime('created_at')->useCurrent();
+                $t->dateTime('updated_at')->useCurrent();
+            });
+        }
+        if (!$schema->hasTable('projects')) {
+            $schema->create('projects', function (Blueprint $t): void {
+                $t->increments('id');
+                $t->string('slug', 120)->unique();
+                $t->string('status', 10)->default('draft');
+                $t->boolean('is_demo')->default(false);
+                $t->string('client_name', 120)->nullable();
+                $t->string('client_logo', 80)->nullable();
+                $t->string('website_url', 255)->nullable();
+                $t->dateTime('created_at')->useCurrent();
+                $t->dateTime('updated_at')->useCurrent();
+            });
+        }
     }
 }

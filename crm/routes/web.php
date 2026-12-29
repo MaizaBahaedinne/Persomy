@@ -9,7 +9,15 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\TwoFactorController;
+use App\Http\Controllers\ActivityController;
+use App\Http\Controllers\CalendarController;
+use App\Http\Controllers\ClientAccountController;
+use App\Http\Controllers\CompanyController;
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\LeadController;
+use App\Http\Controllers\Portal\PortalAuthController;
+use App\Http\Controllers\Portal\PortalController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -25,7 +33,7 @@ Route::middleware('guest')->group(function () {
 Route::post('/locale', [ProfileController::class, 'guestLocale'])->name('locale.guest');
 
 // --- Connecté, avant la double authentification ---
-Route::middleware(['auth', 'active'])->group(function () {
+Route::middleware(['auth:web', 'active'])->group(function () {
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
     Route::get('/two-factor/challenge', [TwoFactorController::class, 'challenge'])->name('two-factor.challenge');
     Route::post('/two-factor/challenge', [TwoFactorController::class, 'verify'])->middleware('throttle:10,1');
@@ -34,13 +42,65 @@ Route::middleware(['auth', 'active'])->group(function () {
 });
 
 // --- Application ---
-Route::middleware(['auth', 'active', '2fa'])->group(function () {
+Route::middleware(['auth:web', 'active', '2fa'])->group(function () {
     Route::get('/', DashboardController::class)->name('dashboard');
     Route::get('/two-factor/recovery-codes', [TwoFactorController::class, 'recovery'])->name('two-factor.recovery');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('/profile/password', [ProfileController::class, 'password'])->name('profile.password');
+
+    // Clients et contacts
+    Route::middleware('permission:companies.view')->group(function () {
+        Route::get('companies', [CompanyController::class, 'index'])->name('companies.index');
+        Route::get('companies/{company}', [CompanyController::class, 'show'])->whereNumber('company')->name('companies.show');
+    });
+    Route::middleware('permission:companies.edit')->group(function () {
+        Route::get('companies/create', [CompanyController::class, 'create'])->name('companies.create');
+        Route::post('companies', [CompanyController::class, 'store'])->name('companies.store');
+        Route::get('companies/{company}/edit', [CompanyController::class, 'edit'])->name('companies.edit');
+        Route::put('companies/{company}', [CompanyController::class, 'update'])->name('companies.update');
+        Route::post('companies/import-site', [CompanyController::class, 'importFromSite'])->name('companies.import-site');
+        Route::get('companies/{company}/contacts/create', [ContactController::class, 'create'])->name('contacts.create');
+        Route::post('companies/{company}/contacts', [ContactController::class, 'store'])->name('contacts.store');
+        Route::get('contacts/{contact}/edit', [ContactController::class, 'edit'])->name('contacts.edit');
+        Route::put('contacts/{contact}', [ContactController::class, 'update'])->name('contacts.update');
+        Route::delete('contacts/{contact}', [ContactController::class, 'destroy'])->name('contacts.destroy');
+    });
+    Route::middleware('permission:portal.manage')->group(function () {
+        Route::post('contacts/{contact}/portal', [ClientAccountController::class, 'invite'])->name('contacts.portal.invite');
+        Route::post('contacts/{contact}/portal/toggle', [ClientAccountController::class, 'toggle'])->name('contacts.portal.toggle');
+    });
+
+    // Prospects et pipeline
+    Route::middleware('permission:leads.view')->group(function () {
+        Route::get('leads', [LeadController::class, 'index'])->name('leads.index');
+        Route::get('leads/{lead}', [LeadController::class, 'show'])->whereNumber('lead')->name('leads.show');
+    });
+    Route::middleware('permission:leads.edit')->group(function () {
+        Route::get('leads/create', [LeadController::class, 'create'])->name('leads.create');
+        Route::post('leads', [LeadController::class, 'store'])->name('leads.store');
+        Route::get('leads/{lead}/edit', [LeadController::class, 'edit'])->name('leads.edit');
+        Route::put('leads/{lead}', [LeadController::class, 'update'])->name('leads.update');
+        Route::patch('leads/{lead}/stage', [LeadController::class, 'move'])->name('leads.move');
+        Route::post('leads/{lead}/convert', [LeadController::class, 'convert'])->name('leads.convert');
+        Route::post('leads/import-site', [LeadController::class, 'importFromSite'])->name('leads.import-site');
+    });
+
+    // Activités (droit vérifié selon l'élément concerné)
+    Route::post('activities', [ActivityController::class, 'store'])->name('activities.store');
+    Route::delete('activities/{activity}', [ActivityController::class, 'destroy'])->name('activities.destroy');
+
+    // Calendrier
+    Route::middleware('permission:calendar.use')->group(function () {
+        Route::get('calendar', [CalendarController::class, 'index'])->name('calendar.index');
+        Route::get('calendar/create', [CalendarController::class, 'create'])->name('calendar.create');
+        Route::post('calendar', [CalendarController::class, 'store'])->name('calendar.store');
+        Route::get('calendar/{event}/edit', [CalendarController::class, 'edit'])->name('calendar.edit');
+        Route::put('calendar/{event}', [CalendarController::class, 'update'])->name('calendar.update');
+        Route::delete('calendar/{event}', [CalendarController::class, 'destroy'])->name('calendar.destroy');
+        Route::post('calendar/ical-token', [CalendarController::class, 'regenerateToken'])->name('calendar.ical-token');
+    });
 
     Route::prefix('admin')->name('admin.')->group(function () {
         Route::middleware('permission:users.manage')->group(function () {
@@ -58,5 +118,22 @@ Route::middleware(['auth', 'active', '2fa'])->group(function () {
             Route::put('sequences', [SequenceController::class, 'update'])->name('sequences.update');
         });
         Route::get('audit', AuditLogController::class)->middleware('permission:audit.view')->name('audit.index');
+    });
+});
+
+// --- Flux iCal privé (lecture seule, jeton secret dans l'URL) ---
+Route::get('/ical/{token}.ics', [CalendarController::class, 'feed'])->where('token', '[A-Za-z0-9]{40,64}')->middleware('throttle:60,1')->name('calendar.feed');
+
+// --- Espace client (garde « client », séparée des comptes internes) ---
+Route::prefix('portal')->name('portal.')->group(function () {
+    Route::middleware('guest:client')->group(function () {
+        Route::get('login', [PortalAuthController::class, 'show'])->name('login');
+        Route::post('login', [PortalAuthController::class, 'login'])->middleware('throttle:20,1');
+        Route::get('password/{token}', [PortalAuthController::class, 'passwordForm'])->name('password');
+        Route::post('password', [PortalAuthController::class, 'setPassword'])->middleware('throttle:5,1')->name('password.store');
+    });
+    Route::middleware('auth:client')->group(function () {
+        Route::get('/', [PortalController::class, 'home'])->name('home');
+        Route::post('logout', [PortalAuthController::class, 'logout'])->name('logout');
     });
 });

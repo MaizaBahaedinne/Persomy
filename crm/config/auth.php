@@ -42,6 +42,11 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+        // Espace client : authentification séparée, un client ne voit que ses propres données.
+        'client' => [
+            'driver' => 'session',
+            'provider' => 'clients',
+        ],
     ],
 
     /*
@@ -66,6 +71,10 @@ return [
         'users' => [
             'driver' => 'site-admins',
             'model' => User::class,
+        ],
+        'clients' => [
+            'driver' => 'eloquent',
+            'model' => App\Models\ClientAccount::class,
         ],
 
         // 'users' => [
@@ -98,6 +107,13 @@ return [
             'provider' => 'users',
             'table' => env('AUTH_PASSWORD_RESET_TOKEN_TABLE', 'password_reset_tokens'),
             'expire' => 60,
+            'throttle' => 60,
+        ],
+        // Invitation à l'espace client (choix du mot de passe) : lien valable 7 jours.
+        'clients' => [
+            'provider' => 'clients',
+            'table' => 'client_password_reset_tokens',
+            'expire' => 10080,
             'throttle' => 60,
         ],
     ],
