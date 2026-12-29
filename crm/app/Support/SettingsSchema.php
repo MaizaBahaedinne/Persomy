@@ -50,6 +50,10 @@ final class SettingsSchema
             'fiscal.withholding_rate' => ['decimal', ['nullable', 'decimal:0,3', 'min:0', 'max:100']],
             'fiscal.validated' => ['checkbox', ['boolean']],
         ],
+        'reminders' => [
+            'reminders.days' => ['text', ['nullable', 'string', 'max:40', 'regex:/^\\s*\\d{1,3}(\\s*[,;]\\s*\\d{1,3})*\\s*$/']],
+            'reminders.auto_send' => ['checkbox', ['boolean']],
+        ],
         'approval' => [
             'approval.quote_threshold' => ['decimal', ['nullable', 'decimal:0,3', 'min:0']],
             'approval.purchase_threshold' => ['decimal', ['nullable', 'decimal:0,3', 'min:0']],

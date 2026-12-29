@@ -19,6 +19,9 @@
         'crm.nav.sales' => [
             ['quotes.index', 'quotes.*', 'quotes.view', 'quotes', 'crm.nav.quotes'],
             ['invoices.index', 'invoices.*', 'invoices.view', 'invoices', 'crm.nav.invoices'],
+            ['recurring.index', 'recurring.*', 'recurring.manage', 'repeat', 'crm.nav.recurring'],
+            ['reminders.index', 'reminders.*', 'invoices.edit', 'mail', 'crm.nav.reminders'],
+            ['exports.index', 'exports.*', 'invoices.view', 'export', 'crm.nav.exports'],
             ['products.index', 'products.*', 'products.view', 'products', 'crm.nav.products'],
         ],
         'crm.nav.admin' => [
@@ -124,6 +127,7 @@
         @endif
         {{ $slot }}
     </main>
+    @include('partials.made-with')
 </div>
 </body>
 </html>

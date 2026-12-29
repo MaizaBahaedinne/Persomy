@@ -615,4 +615,5 @@ return [
         ],
         'license' => 'Fonts hosted on our servers, licensed under the',
     ],
+    'made_with' => ['before' => 'Made with', 'love' => 'love', 'by' => 'by'],
 ];

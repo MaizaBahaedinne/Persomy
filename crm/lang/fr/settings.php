@@ -6,6 +6,7 @@ return [
         'bank' => 'Coordonnées bancaires',
         'documents' => 'Documents',
         'fiscal' => 'Fiscalité',
+        'reminders' => 'Relances',
         'approval' => 'Validations',
     ],
     'fiscal_help' => 'Valeurs à faire vérifier par un expert-comptable avant la première facture réelle (taux de TVA, droit de timbre, mentions).',
@@ -43,6 +44,10 @@ return [
         'stamp_amount' => 'Montant du droit de timbre (devise de base)',
         'withholding_rate' => 'Taux de retenue à la source proposé à l’encaissement (%, vide = aucun)',
         'validated' => 'Paramètres fiscaux validés par l’expert-comptable',
+    ],
+    'reminders' => [
+        'days' => 'Relances : jours de retard après l’échéance (ex. 7, 15, 30 ; vide = aucune relance)',
+        'auto_send' => 'Envoyer les relances automatiquement par e-mail (sinon, elles attendent une validation)',
     ],
     'approval' => [
         'quote_threshold' => 'Seuil de validation des devis (HT, vide = aucune validation)',

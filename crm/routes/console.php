@@ -2,6 +2,8 @@
 
 use App\Services\LeadImporter;
 use App\Services\QuoteService;
+use App\Services\RecurringInvoiceService;
+use App\Services\ReminderService;
 use Illuminate\Support\Facades\Schedule;
 
 // Demandes du formulaire du site → prospects (cron : * * * * * php artisan schedule:run).
@@ -9,3 +11,9 @@ Schedule::call(fn () => app(LeadImporter::class)->import())->everyFiveMinutes()-
 
 // Devis envoyés dont la validité est dépassée → « expiré ».
 Schedule::call(fn () => app(QuoteService::class)->expireOutdated())->dailyAt('00:10')->name('crm:expire-quotes');
+
+// Factures périodiques arrivées à échéance → brouillons (jamais émis ni envoyés sans validation).
+Schedule::call(fn () => app(RecurringInvoiceService::class)->generateDue())->dailyAt('06:00')->name('crm:recurring-invoices')->withoutOverlapping();
+
+// Factures en retard → relances préparées (envoyées seulement si l'option d'envoi automatique est activée).
+Schedule::call(fn () => app(ReminderService::class)->plan())->dailyAt('08:00')->name('crm:reminders')->withoutOverlapping();

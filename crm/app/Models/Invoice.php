@@ -19,7 +19,7 @@ class Invoice extends Model
     public const STATUSES = ['draft', 'issued', 'partial', 'paid', 'credited'];
 
     protected $fillable = [
-        'type', 'number', 'status', 'company_id', 'contact_id', 'quote_id', 'invoice_id', 'title', 'locale', 'currency',
+        'type', 'number', 'status', 'company_id', 'contact_id', 'quote_id', 'invoice_id', 'recurring_invoice_id', 'title', 'locale', 'currency',
         'issue_date', 'due_date', 'discount_percent', 'subtotal', 'discount_total', 'deposit_total', 'net_total', 'tax_total',
         'total', 'stamp_amount', 'grand_total', 'tax_breakdown', 'deductions', 'paid_total', 'withholding_total', 'credited_total',
         'notes', 'terms', 'internal_notes', 'created_by', 'issued_at', 'issued_by', 'pdf_path', 'pdf_sha256', 'paid_at',
@@ -74,6 +74,16 @@ class Invoice extends Model
     public function original(): BelongsTo
     {
         return $this->belongsTo(Invoice::class, 'invoice_id');
+    }
+
+    public function recurring(): BelongsTo
+    {
+        return $this->belongsTo(RecurringInvoice::class, 'recurring_invoice_id');
+    }
+
+    public function reminders(): HasMany
+    {
+        return $this->hasMany(Reminder::class)->orderBy('level');
     }
 
     public function creator(): BelongsTo

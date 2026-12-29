@@ -28,5 +28,6 @@
     @endif
     {{ $slot }}
 </main>
+@include('partials.made-with')
 </body>
 </html>

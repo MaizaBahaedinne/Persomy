@@ -27,6 +27,13 @@ class PdfRenderer
         return $this->render('pdf.invoice', ['invoice' => $invoice], $invoice->locale, $invoice->reference(), $watermark);
     }
 
+    /** Lettre de relance d'une facture en retard, dans la langue de la facture. */
+    public function reminder(\App\Models\Reminder $reminder): string
+    {
+        $invoice = $reminder->invoice->loadMissing(['company', 'contact']);
+        return $this->render('pdf.reminder', ['reminder' => $reminder, 'invoice' => $invoice], $invoice->locale, (string) $invoice->number);
+    }
+
     /** @param array<string,mixed> $data */
     public function render(string $view, array $data, string $locale, string $title, ?string $watermark = null): string
     {

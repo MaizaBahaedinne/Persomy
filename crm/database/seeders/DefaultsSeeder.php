@@ -51,6 +51,8 @@ class DefaultsSeeder extends Seeder
             'fiscal.validated' => '0',
             'approval.quote_threshold' => '',
             'approval.purchase_threshold' => '',
+            'reminders.days' => '7,15,30',
+            'reminders.auto_send' => '0',
         ];
         $existing = Setting::allValues();
         Setting::put(array_diff_key($defaults, $existing));

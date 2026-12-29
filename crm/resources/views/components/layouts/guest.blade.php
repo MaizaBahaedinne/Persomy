@@ -24,5 +24,6 @@
         @endforeach
     </form>
 </main>
+@include('partials.made-with')
 </body>
 </html>

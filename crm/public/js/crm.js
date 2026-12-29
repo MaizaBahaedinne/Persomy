@@ -147,4 +147,13 @@
         form.addEventListener('change', refresh);
         refresh();
     });
+
+    // Factures périodiques : le nombre et l'unité ne s'affichent que pour une périodicité personnalisée.
+    document.querySelectorAll('select[data-frequency]').forEach(function (select) {
+        var custom = select.form && select.form.querySelector('[data-custom-interval]');
+        if (!custom) return;
+        var sync = function () { custom.hidden = select.value !== 'custom'; };
+        select.addEventListener('change', sync);
+        sync();
+    });
 })();

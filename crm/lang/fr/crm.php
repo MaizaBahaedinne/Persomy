@@ -615,4 +615,5 @@ return [
         ],
         'license' => 'Polices hébergées sur nos serveurs, sous licence',
     ],
+    'made_with' => ['before' => 'Fait avec', 'love' => 'amour', 'by' => 'par'],
 ];

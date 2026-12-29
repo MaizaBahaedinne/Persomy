@@ -51,4 +51,21 @@ return [
     'payment_by' => 'Payment due no later than :date.',
     'draft' => 'DRAFT',
     'deposit_line' => 'Deposit of :pct % on quote :ref',
+    'reminder' => [
+        'titles' => [1 => 'Payment reminder', 2 => 'Second reminder', 3 => 'Final reminder'],
+        'subject' => ':title — invoice :number — :company',
+        'greeting' => 'Dear Sir or Madam,',
+        'bodies' => [
+            1 => 'Unless we are mistaken, invoice :number dated :date, which fell due on :due, remains unpaid for an amount of :amount. We would be grateful if you could settle it at your earliest convenience.',
+            2 => 'Despite our previous reminder, invoice :number dated :date, due on :due, remains unpaid for an amount of :amount. Please settle this matter promptly.',
+            3 => 'Despite our reminders, invoice :number dated :date, overdue since :due, remains unpaid for an amount of :amount. We ask you to settle it without further delay.',
+        ],
+        'already_paid' => 'If your payment has been made in the meantime, please disregard this reminder.',
+        'attachments' => 'Please find attached this reminder and a copy of the invoice.',
+        'closing' => 'We remain at your disposal for any question. Yours faithfully,',
+        'days_late' => 'Days overdue',
+        'invoice_total' => 'Invoice amount',
+        'already_settled' => 'Already settled',
+        'balance' => 'Balance due',
+    ],
 ];

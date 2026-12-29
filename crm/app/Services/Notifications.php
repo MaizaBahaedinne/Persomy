@@ -52,6 +52,18 @@ final class Notifications
                 $items[] = ['icon' => 'invoices', 'text' => trans_choice('crm.notifications.invoices_overdue', $n, ['n' => $n]), 'url' => route('invoices.index', ['status' => 'overdue']), 'tone' => 'err', 'at' => null];
             }
         }
+        if ($user->can('invoices.approve')) {
+            $n = Invoice::query()->where('status', 'draft')->whereNotNull('recurring_invoice_id')->count();
+            if ($n > 0) {
+                $items[] = ['icon' => 'repeat', 'text' => trans_choice('crm.notifications.recurring_drafts', $n, ['n' => $n]), 'url' => route('invoices.index', ['status' => 'draft']), 'tone' => 'warn', 'at' => null];
+            }
+        }
+        if ($user->can('invoices.edit')) {
+            $n = \App\Models\Reminder::query()->where('status', 'pending')->count();
+            if ($n > 0) {
+                $items[] = ['icon' => 'mail', 'text' => trans_choice('crm.notifications.reminders_pending', $n, ['n' => $n]), 'url' => route('reminders.index'), 'tone' => 'warn', 'at' => null];
+            }
+        }
         if ($user->can('calendar.use')) {
             $n = Event::query()->where('user_id', $user->id)->whereBetween('starts_at', [today(), today()->endOfDay()])->count();
             if ($n > 0) {

@@ -81,7 +81,7 @@ body.app { min-height: 100vh; }
 .icon-btn { position: relative; display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 11px; border: 1px solid transparent; background: transparent; color: var(--text); cursor: pointer; list-style: none; }
 .icon-btn:hover, details[open] > .icon-btn { background: var(--hover-bg); border-color: var(--line); color: var(--accent); }
 .dot-count { position: absolute; inset-block-start: 3px; inset-inline-end: 2px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--err); color: #fff; font-size: .68rem; font-weight: 700; line-height: 18px; text-align: center; box-shadow: 0 0 0 2px #fff; }
-.content { padding: 1.25rem; max-width: 1280px; width: 100%; }
+.content { padding: 1.25rem; width: 100%; flex: 1 0 auto; }
 
 /* Menus déroulants (details/summary : fonctionnent sans JavaScript) */
 .dropdown { position: relative; }
@@ -340,6 +340,25 @@ body.portal { min-height: 100vh; }
 .w4 { font-weight: 400; } .w6 { font-weight: 600; } .w7 { font-weight: 700; } .w8 { font-weight: 800; }
 
 /* Écrans étroits : le menu devient un panneau qui glisse par-dessus */
+/* Phase 2c : périodiques, relances, export */
+.plain-list { list-style: none; margin: 0 0 .75rem; padding: 0; display: grid; gap: .35rem; }
+.h-section { font-size: 1.05rem; margin: 1.5rem 0 .75rem; }
+.toolbar .h-section { margin: 0; }
+.inline-fields { display: flex; gap: .5rem; }
+.inline-fields input { max-width: 6rem; }
+td.actions { display: table-cell; white-space: nowrap; }
+td.actions > * { display: inline-block; margin-inline-end: .3rem; margin-block: .15rem; }
+
+/* Pied de page « fait avec amour » */
+.made-with { padding: .9rem 1.25rem 1.2rem; text-align: center; font-size: .8rem; color: var(--muted); }
+.made-with a { color: var(--accent); font-weight: 600; text-decoration: none; }
+.made-with a:hover, .made-with a:focus-visible { text-decoration: underline; }
+.made-with .heart { color: #e0245e; vertical-align: -2px; }
+body.guest { grid-template-rows: 1fr auto; }
+body.guest .made-with { color: rgba(255, 255, 255, .6); }
+body.guest .made-with a { color: #c9bbf5; }
+body:not(.app):not(.guest) .made-with { margin-top: auto; }
+
 @media (max-width: 960px) {
     .side, .side-collapsed .side { width: var(--side-w); transform: translateX(-100%); }
     [dir="rtl"] .side, [dir="rtl"] .side-collapsed .side { transform: translateX(100%); }

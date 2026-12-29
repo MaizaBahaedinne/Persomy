@@ -51,4 +51,21 @@ return [
     'payment_by' => 'Paiement attendu au plus tard le :date.',
     'draft' => 'BROUILLON',
     'deposit_line' => 'Acompte de :pct % sur le devis :ref',
+    'reminder' => [
+        'titles' => [1 => 'Rappel de paiement', 2 => 'Deuxième rappel', 3 => 'Dernier rappel'],
+        'subject' => ':title — facture :number — :company',
+        'greeting' => 'Madame, Monsieur,',
+        'bodies' => [
+            1 => 'Sauf erreur ou omission de notre part, la facture :number du :date, arrivée à échéance le :due, reste à ce jour impayée pour un montant de :amount. Nous vous remercions de bien vouloir procéder à son règlement dans les meilleurs délais.',
+            2 => 'Malgré notre précédent rappel, la facture :number du :date, échue le :due, demeure impayée pour un montant de :amount. Nous vous prions de bien vouloir régulariser cette situation rapidement.',
+            3 => 'Malgré nos rappels, la facture :number du :date, échue depuis le :due, reste impayée pour un montant de :amount. Nous vous demandons de procéder à son règlement sans délai.',
+        ],
+        'already_paid' => 'Si votre règlement a été effectué entre-temps, merci de ne pas tenir compte de ce rappel.',
+        'attachments' => 'Vous trouverez ci-joint ce rappel et une copie de la facture.',
+        'closing' => 'Nous restons à votre disposition pour toute question. Veuillez agréer, Madame, Monsieur, nos salutations distinguées.',
+        'days_late' => 'Jours de retard',
+        'invoice_total' => 'Montant de la facture',
+        'already_settled' => 'Déjà réglé',
+        'balance' => 'Reste dû',
+    ],
 ];

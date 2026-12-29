@@ -6,6 +6,7 @@ return [
         'bank' => 'Bank details',
         'documents' => 'Documents',
         'fiscal' => 'Tax',
+        'reminders' => 'Reminders',
         'approval' => 'Approvals',
     ],
     'fiscal_help' => 'Values to be checked by an accountant before the first real invoice (VAT rates, stamp duty, mentions).',
@@ -43,6 +44,10 @@ return [
         'stamp_amount' => 'Stamp duty amount (base currency)',
         'withholding_rate' => 'Withholding tax rate suggested when recording a payment (%, empty = none)',
         'validated' => 'Tax settings validated by the accountant',
+    ],
+    'reminders' => [
+        'days' => 'Reminders: days overdue after the due date (e.g. 7, 15, 30; empty = no reminders)',
+        'auto_send' => 'Send reminders automatically by e-mail (otherwise they wait for approval)',
     ],
     'approval' => [
         'quote_threshold' => 'Quote approval threshold (excl. tax, empty = none)',

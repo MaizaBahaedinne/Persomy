@@ -2,7 +2,7 @@
     <form method="post" action="{{ route('admin.settings.update') }}" enctype="multipart/form-data" class="stack">
         @csrf @method('put')
         @foreach ($groups as $group => $fields)
-            <fieldset class="panel">
+            <fieldset class="panel" id="group-{{ $group }}">
                 <legend>{{ __('settings.groups.' . $group) }}</legend>
                 @if ($group === 'fiscal')<p class="alert warn">{{ __('settings.fiscal_help') }}</p>@endif
                 <div class="grid-2">

@@ -26,6 +26,9 @@ use App\Http\Controllers\BrandController;
 use App\Http\Controllers\Prefs\SidebarController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\QuoteController;
+use App\Http\Controllers\RecurringInvoiceController;
+use App\Http\Controllers\ReminderController;
+use App\Http\Controllers\ExportController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -149,6 +152,35 @@ Route::middleware(['auth:web', 'active', '2fa'])->group(function () {
         Route::post('quotes/{quote}/invoice', [InvoiceController::class, 'fromQuote'])->name('quotes.invoice');
     });
     Route::post('invoices/{invoice}/issue', [InvoiceController::class, 'issue'])->middleware('permission:invoices.approve')->name('invoices.issue');
+
+    // Factures périodiques (phase 2c)
+    Route::middleware('permission:recurring.manage')->group(function () {
+        Route::get('recurring', [RecurringInvoiceController::class, 'index'])->name('recurring.index');
+        Route::get('recurring/create', [RecurringInvoiceController::class, 'create'])->name('recurring.create');
+        Route::post('recurring', [RecurringInvoiceController::class, 'store'])->name('recurring.store');
+        Route::get('recurring/{recurring}', [RecurringInvoiceController::class, 'show'])->whereNumber('recurring')->name('recurring.show');
+        Route::get('recurring/{recurring}/edit', [RecurringInvoiceController::class, 'edit'])->name('recurring.edit');
+        Route::put('recurring/{recurring}', [RecurringInvoiceController::class, 'update'])->name('recurring.update');
+        Route::delete('recurring/{recurring}', [RecurringInvoiceController::class, 'destroy'])->name('recurring.destroy');
+        Route::post('recurring/{recurring}/toggle', [RecurringInvoiceController::class, 'toggle'])->name('recurring.toggle');
+        Route::post('recurring/{recurring}/generate', [RecurringInvoiceController::class, 'generate'])->name('recurring.generate');
+    });
+
+    // Relances
+    Route::middleware('permission:invoices.edit')->group(function () {
+        Route::get('reminders', [ReminderController::class, 'index'])->name('reminders.index');
+        Route::post('reminders/plan', [ReminderController::class, 'plan'])->name('reminders.plan');
+        Route::get('reminders/{reminder}/pdf', [ReminderController::class, 'pdf'])->name('reminders.pdf');
+        Route::post('reminders/{reminder}/send', [ReminderController::class, 'send'])->middleware('throttle:30,1')->name('reminders.send');
+        Route::post('reminders/{reminder}/done', [ReminderController::class, 'done'])->name('reminders.done');
+        Route::post('reminders/{reminder}/skip', [ReminderController::class, 'skip'])->name('reminders.skip');
+    });
+
+    // Export comptable
+    Route::middleware('permission:invoices.view')->group(function () {
+        Route::get('exports', [ExportController::class, 'index'])->name('exports.index');
+        Route::get('exports/{journal}.csv', [ExportController::class, 'download'])->name('exports.download');
+    });
 
     // Activités (droit vérifié selon l'élément concerné)
     Route::post('activities', [ActivityController::class, 'store'])->name('activities.store');
