@@ -163,6 +163,26 @@ final class SiteSchema
             $t->string('meta_description', 320)->default('');
             $t->string('image_alt', 200)->default('');
         });
+        if (!$schema->hasTable('testimonials')) {
+            $schema->create('testimonials', function (Blueprint $t): void {
+                $t->increments('id');
+                $t->unsignedInteger('project_id')->nullable()->index();
+                $t->unsignedBigInteger('crm_project_id')->nullable()->unique();
+                $t->unsignedBigInteger('crm_company_id')->nullable();
+                $t->string('author_name', 120);
+                $t->string('author_role', 120)->nullable();
+                $t->string('company_name', 150)->nullable();
+                $t->unsignedTinyInteger('rating');
+                $t->text('body');
+                $t->string('locale', 5)->default('fr');
+                $t->boolean('is_published')->default(false);
+                $t->dateTime('published_at')->nullable();
+                $t->integer('sort_order')->default(0);
+                $t->dateTime('consent_at');
+                $t->dateTime('created_at')->useCurrent();
+                $t->dateTime('updated_at')->useCurrent();
+            });
+        }
         if (!$schema->hasTable('pages')) {
             $schema->create('pages', function (Blueprint $t): void {
                 $t->increments('id');

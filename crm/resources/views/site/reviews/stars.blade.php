@@ -1,0 +1,1 @@
+<span class="stars" role="img" aria-label="{{ __('site.reviews.rating_label', ['n' => $rating]) }}"><span aria-hidden="true">{{ str_repeat('★', $rating) }}<span class="stars-off">{{ str_repeat('★', 5 - $rating) }}</span></span></span>
