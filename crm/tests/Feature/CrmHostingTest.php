@@ -98,4 +98,19 @@ class CrmHostingTest extends CrmTestCase
         $this->post(route('hosting.sync'))->assertSessionHasErrors('hosting');
         $this->artisan('crm:hosting-sync')->assertFailed();
     }
+
+    public function test_subdomains_are_grouped_under_their_domain(): void
+    {
+        $sites = new \Illuminate\Database\Eloquent\Collection(array_map(
+            fn ($d) => (new HostedSite())->forceFill(['domain' => $d]),
+            ['client.tn', 'crm.persomy.com', 'other.com', 'persomy.com', 'a.b.persomy.com', 'shop.other.org']
+        ));
+        $tree = array_map(fn ($g) => [$g['site']->domain, array_map(fn ($c) => $c->domain, $g['children'])], HostedSite::tree($sites));
+        $this->assertSame([
+            ['client.tn', []],
+            ['other.com', []],
+            ['persomy.com', ['crm.persomy.com', 'a.b.persomy.com']],
+            ['shop.other.org', []],
+        ], $tree);
+    }
 }

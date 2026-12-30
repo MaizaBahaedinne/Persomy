@@ -20,7 +20,7 @@ class HostingController extends Controller
         $sites = HostedSite::query()->with(['company:id,name', 'recurringInvoice'])
             ->orderByRaw('missing_since IS NOT NULL')->orderBy('domain')->get();
         return view('hosting.index', [
-            'sites' => $sites,
+            'groups' => HostedSite::tree($sites),
             'orphans' => $sync->orphanHostingSubscriptions(),
             'lastSync' => HostedSite::query()->max('seen_at'),
             'fileOk' => is_readable((string) config('app.hosting_file')),

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -21,6 +22,40 @@ class HostedSite extends Model
     protected function casts(): array
     {
         return ['ssl_expires_at' => 'datetime', 'ssl_checked_at' => 'datetime', 'seen_at' => 'datetime', 'missing_since' => 'datetime'];
+    }
+
+    /**
+     * Regroupe chaque sous-domaine sous le domaine le plus court de la liste qui le contient
+     * (blog.client.tn et www.client.tn sous client.tn), dans l'ordre reçu.
+     *
+     * @return list<array{site:self,children:list<self>}>
+     */
+    public static function tree(Collection $sites): array
+    {
+        $domains = $sites->pluck('domain')->flip();
+        $groups = [];
+        $children = [];
+        foreach ($sites as $site) {
+            $labels = explode('.', $site->domain);
+            $root = null;
+            for ($i = count($labels) - 2; $i >= 1; $i--) {
+                $candidate = implode('.', array_slice($labels, $i));
+                if (isset($domains[$candidate])) {
+                    $root = $candidate;
+                    break;
+                }
+            }
+            if ($root === null) {
+                $groups[$site->domain] = ['site' => $site, 'children' => []];
+            } else {
+                $children[$root][] = $site;
+            }
+        }
+        foreach ($children as $root => $list) {
+            $groups[$root]['children'] = $list;
+        }
+
+        return array_values($groups);
     }
 
     public function company(): BelongsTo
