@@ -58,7 +58,7 @@ class CrmClientAreaTest extends CrmTestCase
 
         // Le client voit la réponse (notification), la lit, puis répond : la demande se rouvre.
         $this->actingAs($this->account, 'client');
-        $this->get(route('portal.home'))->assertSee(__('crm.portal.notif.reply', ['subject' => \App\Services\PortalNotifications::isolate('Formulaire en panne')]));
+        $this->assertStringContainsString(__('crm.portal.notif.reply', ['subject' => \App\Services\PortalNotifications::isolate('Formulaire en panne')]), $this->get(route('portal.home'))->getContent());
         $this->get(route('portal.requests.show', $r))->assertOk()->assertSee('Corrigé, merci.')->assertSee(__('crm.portal.team'));
         $this->assertFalse($r->fresh()->hasUnreadReply());
         $this->post(route('portal.requests.reply', $r), ['body' => 'Encore un souci.'])->assertRedirect();

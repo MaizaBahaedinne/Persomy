@@ -240,7 +240,7 @@ Aucune reprise : la base démarre vide. Le premier numéro de chaque séquence e
 | **2. Ventes** (2a ✅, 2b ✅) | Catalogue, devis (versions, validation, PDF FR/EN/AR, acceptation dans l'espace client), factures, acomptes, avoirs, droit de timbre, paiements et retenue à la source, périodiques, relances, export comptable CSV | Cycle complet devis → facture → paiement, numérotation continue vérifiée par des tests |
 | **3. Projets** ✅ | Projets liés au client et au devis, tâches (Kanban / liste), jalons, avancement, temps passé, budget, visibilité client | |
 | **4. Achats** ✅ | Fournisseurs, produits et services achetés, bons de commande avec validation, factures fournisseurs, coûts récurrents, coûts imputés aux projets | |
-| 5. Espace client complet (projets ✅) | Avancement des projets (livré le 30/12/2026 : projets cochés « visible dans l'espace client », statut, dates, avancement, étapes ; jamais les tâches, le temps ni le budget), documents, demandes (tickets) | |
+| 5. Espace client complet (✅ sauf documents) | Barre avec notifications et menu du compte (mot de passe, langue) ; tableau de bord (projets en cours, devis à valider, reste à payer, demandes) ; projets visibles (statut, dates, avancement, étapes ; jamais les tâches, le temps ni le budget) ; demandes au fil de messages (CRM › Demandes clients, permission « requests.manage ») ; avis sur un projet terminé, publié sur le site après relecture (CRM › Site web › Avis clients). Reste : documents partagés, e-mails de notification (SMTP à configurer) | |
 | 6. Pilotage | CA, encaissements, impayés, pipeline, rentabilité par projet, charge | |
 
 Chaque phase : tests automatisés (règles de calcul, numérotation, permissions), revue, déploiement sur
