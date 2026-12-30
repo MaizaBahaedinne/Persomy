@@ -47,6 +47,7 @@ final class Permissions
         'projects.edit' => 'Modifier les projets',
         'portal.manage' => 'Gérer les accès à l’espace client',
         'site.manage' => 'Gérer le site web (contenus, messages, réglages)',
+        'hosting.manage' => 'Suivre l’hébergement (sites, certificats, facturation)',
         'dashboard.finance' => 'Tableau de bord finances',
         'dashboard.purchasing' => 'Tableau de bord achats',
         'dashboard.marketing' => 'Tableau de bord marketing',
@@ -62,7 +63,7 @@ final class Permissions
             'finance' => [
                 'companies.view', 'leads.view', 'calendar.use', 'products.view', 'products.edit',
                 'quotes.view', 'quotes.edit', 'quotes.margins',
-                'invoices.view', 'invoices.edit', 'invoices.approve', 'recurring.manage',
+                'invoices.view', 'invoices.edit', 'invoices.approve', 'recurring.manage', 'hosting.manage',
                 'suppliers.view', 'purchases.approve', 'supplier-invoices.edit',
                 'projects.view', 'dashboard.finance',
             ],

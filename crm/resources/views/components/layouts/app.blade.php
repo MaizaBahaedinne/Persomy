@@ -22,6 +22,7 @@
             ['quotes.index', 'quotes.*', 'quotes.view', 'quotes', 'crm.nav.quotes'],
             ['invoices.index', 'invoices.*', 'invoices.view', 'invoices', 'crm.nav.invoices'],
             ['recurring.index', 'recurring.*', 'recurring.manage', 'repeat', 'crm.nav.recurring'],
+            ['hosting.index', 'hosting.*', 'hosting.manage', 'server', 'crm.nav.hosting'],
             ['reminders.index', 'reminders.*', 'invoices.edit', 'mail', 'crm.nav.reminders'],
             ['exports.index', 'exports.*', 'invoices.view', 'export', 'crm.nav.exports'],
             ['products.index', 'products.*', 'products.view', 'products', 'crm.nav.products'],

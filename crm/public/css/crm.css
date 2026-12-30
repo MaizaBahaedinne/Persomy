@@ -491,3 +491,6 @@ tr.section-row th { text-align: start; background: #f6f8fc; }
 .tree-head th { text-align: start; font-weight: 600; color: var(--ink); background: var(--surface-2); }
 .tree-root td:first-child { font-weight: 600; }
 .tree-leaf td:first-child { padding-inline-start: 1.25rem; }
+
+/* Hébergement */
+.d-block { display: block; }

@@ -1,0 +1,62 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+/** Site hébergé sur le serveur : client, mode de facturation, certificat SSL. */
+class HostedSite extends Model
+{
+    public const BILLING = ['unknown', 'billed', 'internal', 'free'];
+
+    /** Alerte SSL à partir de ce nombre de jours avant l'expiration. */
+    public const SSL_WARN_DAYS = 21;
+
+    protected $fillable = [
+        'domain', 'panel_user', 'package', 'state', 'company_id', 'billing', 'recurring_invoice_id', 'notes',
+        'ssl_expires_at', 'ssl_issuer', 'ssl_error', 'ssl_checked_at', 'seen_at', 'missing_since',
+    ];
+
+    protected function casts(): array
+    {
+        return ['ssl_expires_at' => 'datetime', 'ssl_checked_at' => 'datetime', 'seen_at' => 'datetime', 'missing_since' => 'datetime'];
+    }
+
+    public function company(): BelongsTo
+    {
+        return $this->belongsTo(Company::class);
+    }
+
+    public function recurringInvoice(): BelongsTo
+    {
+        return $this->belongsTo(RecurringInvoice::class);
+    }
+
+    /** ok | warn | expired | unknown */
+    public function sslState(): string
+    {
+        if ($this->ssl_expires_at === null) {
+            return 'unknown';
+        }
+        if ($this->ssl_expires_at->isPast()) {
+            return 'expired';
+        }
+        return $this->ssl_expires_at->lte(now()->addDays(self::SSL_WARN_DAYS)) ? 'warn' : 'ok';
+    }
+
+    /** Problème de facturation : à classer, ou « facturé » sans facture périodique active. */
+    public function billingIssue(): ?string
+    {
+        if ($this->missing_since !== null) {
+            return null;
+        }
+        if ($this->billing === 'unknown') {
+            return 'unclassified';
+        }
+        if ($this->billing === 'billed' && !($this->recurringInvoice?->is_active)) {
+            return 'not_billed';
+        }
+        return null;
+    }
+}

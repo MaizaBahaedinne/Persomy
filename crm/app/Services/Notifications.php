@@ -71,6 +71,17 @@ final class Notifications
                 $items[] = ['icon' => 'tasks', 'text' => trans_choice('crm.notifications.tasks_due', $mine, ['n' => $mine]), 'url' => route('tasks.mine'), 'tone' => 'warn', 'at' => null];
             }
         }
+        if ($user->can('hosting.manage')) {
+            $sites = \App\Models\HostedSite::query()->with('recurringInvoice')->whereNull('missing_since')->get();
+            $ssl = $sites->filter(fn ($s) => in_array($s->sslState(), ['warn', 'expired'], true))->count();
+            if ($ssl > 0) {
+                $items[] = ['icon' => 'server', 'text' => trans_choice('crm.notifications.ssl_expiring', $ssl, ['n' => $ssl]), 'url' => route('hosting.index'), 'tone' => 'err', 'at' => null];
+            }
+            $billing = $sites->filter(fn ($s) => $s->billingIssue() !== null)->count();
+            if ($billing > 0) {
+                $items[] = ['icon' => 'server', 'text' => trans_choice('crm.notifications.hosting_billing', $billing, ['n' => $billing]), 'url' => route('hosting.index'), 'tone' => 'warn', 'at' => null];
+            }
+        }
         if ($user->can('purchases.approve')) {
             $n = \App\Models\PurchaseOrder::query()->where('status', 'pending')->count();
             if ($n > 0) {

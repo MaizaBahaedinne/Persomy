@@ -398,6 +398,17 @@ Mise en service : une fois la section validée, `ADMIN_MOVED=true` et `CRM_URL=h
 `.env` du **site** : toute adresse `/admin…` renvoie vers l'écran équivalent du CRM. Le code de l'ancien `/admin`
 sera supprimé ensuite.
 
+### Hébergement — suivi des sites du serveur, livré le 30/12/2026
+
+Ventes › **Hébergement** (permission « hosting.manage » : admin, finance) : sites du serveur relevés chaque nuit depuis
+CyberPanel par un export root en lecture seule (le CRM ne détient aucun accès à CyberPanel ; les e-mails ne sont pas
+repris), certificat SSL de chaque site (alerte dans la cloche 21 jours avant l'expiration ou s'il est expiré), client,
+mode de facturation (à classer, facturé, site interne, offert) et facture périodique qui facture l'hébergement. Sont
+signalés : les sites à classer, les sites « facturés » sans facture périodique active, et les factures périodiques
+actives contenant un article d'hébergement (`HOSTING_SKUS`) rattachées à aucun site. Un site qui disparaît de l'export
+reste affiché comme « absent du serveur ». L'échéance des noms de domaine n'est pas suivie (pas de source publique
+fiable pour les .tn).
+
 ## 11. Points ouverts
 
 1. **Expert-comptable** : à désigner pour valider taux de TVA, droit de timbre, retenue à la source,

@@ -19,4 +19,7 @@ Schedule::call(fn () => app(RecurringInvoiceService::class)->generateDue())->dai
 Schedule::call(fn () => app(\App\Services\RecurringCostService::class)->generateDue())->dailyAt('06:10')->name('crm:recurring-costs')->withoutOverlapping();
 
 // Factures en retard → relances préparées (envoyées seulement si l'option d'envoi automatique est activée).
+// Sites hébergés (export CyberPanel écrit par root vers 05:50) et certificats SSL.
+Schedule::command('crm:hosting-sync')->dailyAt('06:20')->name('crm:hosting-sync')->withoutOverlapping();
+
 Schedule::call(fn () => app(ReminderService::class)->plan())->dailyAt('08:00')->name('crm:reminders')->withoutOverlapping();

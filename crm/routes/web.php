@@ -167,6 +167,13 @@ Route::middleware(['auth:web', 'active', '2fa'])->group(function () {
     Route::post('invoices/{invoice}/issue', [InvoiceController::class, 'issue'])->middleware('permission:invoices.approve')->name('invoices.issue');
 
     // Factures périodiques (phase 2c)
+    Route::middleware('permission:hosting.manage')->group(function () {
+        Route::get('hosting', [\App\Http\Controllers\HostingController::class, 'index'])->name('hosting.index');
+        Route::post('hosting/sync', [\App\Http\Controllers\HostingController::class, 'sync'])->name('hosting.sync');
+        Route::get('hosting/{site}/edit', [\App\Http\Controllers\HostingController::class, 'edit'])->whereNumber('site')->name('hosting.edit');
+        Route::put('hosting/{site}', [\App\Http\Controllers\HostingController::class, 'update'])->whereNumber('site')->name('hosting.update');
+    });
+
     Route::middleware('permission:recurring.manage')->group(function () {
         Route::get('recurring', [RecurringInvoiceController::class, 'index'])->name('recurring.index');
         Route::get('recurring/create', [RecurringInvoiceController::class, 'create'])->name('recurring.create');

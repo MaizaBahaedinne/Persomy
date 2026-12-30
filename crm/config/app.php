@@ -61,6 +61,11 @@ return [
     'site_public_path' => env('SITE_PUBLIC_PATH', dirname(__DIR__, 2) . '/public'),
     'site_upload_max_mb' => (int) env('UPLOAD_MAX_MB', 5),
 
+    // Hébergement : liste des sites exportée par root depuis CyberPanel (hors du dossier public), articles
+    // d'hébergement attendus dans les factures périodiques.
+    'hosting_file' => env('HOSTING_SITES_FILE', dirname(__DIR__, 3) . '/cyberpanel-sites.json'),
+    'hosting_skus' => env('HOSTING_SKUS', 'WEB-HEB,SAAS-HEB'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

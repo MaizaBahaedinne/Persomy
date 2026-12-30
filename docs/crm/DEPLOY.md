@@ -150,6 +150,29 @@ Après validation de la section « Site web » du CRM, rediriger l'ancien `/admi
 **site** (`$SITE/.env`, pas celui du CRM) `CRM_URL=https://crm.persomy.com` et `ADMIN_MOVED=true`, puis vérifier
 que `https://www.persomy.com/admin` renvoie (301) vers `https://crm.persomy.com/`.
 
+### Hébergement (liste des sites CyberPanel)
+
+Le CRM n'a **aucun accès** à CyberPanel. Chaque nuit à 05:50, root exporte la liste des sites (domaine, compte,
+forfait, état ; **sans les e-mails**) dans `/home/persomy.com/cyberpanel-sites.json`, hors du dossier public ; le CRM
+la relit à 06:20 (`crm:hosting-sync`) et vérifie les certificats SSL en se connectant à chaque site. Chemin modifiable
+par `HOSTING_SITES_FILE` dans le `.env` du CRM ; articles d'hébergement attendus dans les factures périodiques :
+`HOSTING_SKUS` (par défaut `WEB-HEB,SAAS-HEB`).
+
+```bash
+cat > /usr/local/sbin/persomy-export-sites <<'FIN'
+#!/bin/sh
+# Liste des sites CyberPanel pour le CRM (lecture seule, sans les e-mails).
+set -e
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+OUT=/home/persomy.com/cyberpanel-sites.json
+U=$(stat -c %U /home/persomy.com/public_html/public/index.php)
+cyberpanel listWebsitesJson | python3 -c 'import json,sys; d=json.load(sys.stdin); json.dump([{k: s.get(k) for k in ("domain","admin","package","state")} for s in d], sys.stdout)' > "$OUT.tmp"
+chown "$U:$U" "$OUT.tmp"; chmod 640 "$OUT.tmp"; mv "$OUT.tmp" "$OUT"
+FIN
+chmod 700 /usr/local/sbin/persomy-export-sites
+( crontab -l 2>/dev/null | grep -v persomy-export-sites; echo '50 5 * * * /usr/local/sbin/persomy-export-sites' ) | crontab -
+```
+
 ## 7. Sauvegardes
 
 - Base MySQL (commune au site et au CRM) : sauvegarde quotidienne (CyberPanel → Backup, ou `mysqldump` en cron) conservée hors du serveur.
