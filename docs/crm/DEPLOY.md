@@ -152,8 +152,8 @@ que `https://www.persomy.com/admin` renvoie (301) vers `https://crm.persomy.com/
 
 ### Hébergement (liste des sites CyberPanel)
 
-Le CRM n'a **aucun accès** à CyberPanel. Chaque nuit à 05:50, root exporte la liste des sites (domaine, compte,
-forfait, état ; **sans les e-mails**) dans `/home/persomy.com/cyberpanel-sites.json`, hors du dossier public ; le CRM
+Le CRM n'a **aucun accès** à CyberPanel. Chaque nuit à 05:50, root exporte la liste des sites et de leurs sous-domaines
+(« Child Domains », lus dans la base de CyberPanel) — domaine, compte, forfait, état ; **sans les e-mails** — dans `/home/persomy.com/cyberpanel-sites.json`, hors du dossier public ; le CRM
 la relit à 06:20 (`crm:hosting-sync`) et vérifie les certificats SSL en se connectant à chaque site. Chemin modifiable
 par `HOSTING_SITES_FILE` dans le `.env` du CRM ; articles d'hébergement attendus dans les factures périodiques :
 `HOSTING_SKUS` (par défaut `WEB-HEB,SAAS-HEB`).
@@ -161,12 +161,30 @@ par `HOSTING_SITES_FILE` dans le `.env` du CRM ; articles d'hébergement attendu
 ```bash
 cat > /usr/local/sbin/persomy-export-sites <<'FIN'
 #!/bin/sh
-# Liste des sites CyberPanel pour le CRM (lecture seule, sans les e-mails).
+# Liste des sites CyberPanel et de leurs sous-domaines pour le CRM (lecture seule, sans les e-mails).
 set -e
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 OUT=/home/persomy.com/cyberpanel-sites.json
 U=$(stat -c %U /home/persomy.com/public_html/public/index.php)
-cyberpanel listWebsitesJson | python3 -c 'import json,sys; d=json.load(sys.stdin); json.dump([{k: s.get(k) for k in ("domain","admin","package","state")} for s in d], sys.stdout)' > "$OUT.tmp"
+cyberpanel listWebsitesJson > "$OUT.sites"
+# Sous-domaines (« Child Domains ») : base de CyberPanel, en lecture. Si la lecture échoue, les sites sont exportés seuls.
+if ! mysql -u root -p"$(cat /etc/cyberpanel/mysqlPassword)" -N -B cyberpanel \
+  -e 'SELECT c.domain, w.domain FROM websiteFunctions_childdomains c JOIN websiteFunctions_websites w ON w.id = c.master_id' > "$OUT.child"; then
+  echo "persomy-export-sites : sous-domaines non lus" >&2; : > "$OUT.child"
+fi
+python3 - "$OUT.sites" "$OUT.child" > "$OUT.tmp" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1]))
+if isinstance(d, str):
+    d = json.loads(d)
+out = [{k: s.get(k) for k in ("domain", "admin", "package", "state")} for s in d]
+for line in open(sys.argv[2]):
+    p = line.rstrip("\n").split("\t")
+    if len(p) == 2 and p[0]:
+        out.append({"domain": p[0], "parent": p[1]})
+json.dump(out, sys.stdout)
+PY
+rm -f "$OUT.sites" "$OUT.child"
 chown "$U:$U" "$OUT.tmp"; chmod 640 "$OUT.tmp"; mv "$OUT.tmp" "$OUT"
 FIN
 chmod 700 /usr/local/sbin/persomy-export-sites

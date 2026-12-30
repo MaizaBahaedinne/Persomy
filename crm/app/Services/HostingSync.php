@@ -29,16 +29,27 @@ class HostingSync
         }
         $counts = ['added' => 0, 'updated' => 0, 'missing' => 0];
         $seen = [];
+        $valid = fn (string $d) => (bool) preg_match('/^(?=.{3,190}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/', $d);
+        $rows = array_values(array_filter($rows, 'is_array'));
+        $byDomain = [];
+        foreach ($rows as $r) {
+            $byDomain[strtolower(trim((string) ($r['domain'] ?? '')))] = $r;
+        }
         foreach ($rows as $r) {
             $domain = strtolower(trim((string) ($r['domain'] ?? '')));
-            if (!is_array($r) || !preg_match('/^(?=.{3,190}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/', $domain)) {
+            if (!$valid($domain)) {
                 continue;
             }
             $seen[] = $domain;
+            // Sous-domaine (« Child Domain ») : compte et forfait sont ceux du site principal.
+            $parent = strtolower(trim((string) ($r['parent'] ?? '')));
+            $parent = $parent !== $domain && $valid($parent) ? $parent : null;
+            $from = $parent !== null && isset($byDomain[$parent]) ? $byDomain[$parent] + $r : $r;
             $data = [
-                'panel_user' => mb_substr((string) ($r['admin'] ?? ''), 0, 60) ?: null,
-                'package' => mb_substr((string) ($r['package'] ?? ''), 0, 60) ?: null,
-                'state' => mb_substr((string) ($r['state'] ?? ''), 0, 20) ?: null,
+                'parent_domain' => $parent,
+                'panel_user' => mb_substr((string) ($r['admin'] ?? $from['admin'] ?? ''), 0, 60) ?: null,
+                'package' => mb_substr((string) ($r['package'] ?? $from['package'] ?? ''), 0, 60) ?: null,
+                'state' => mb_substr((string) ($r['state'] ?? $from['state'] ?? ''), 0, 20) ?: null,
                 'seen_at' => now(), 'missing_since' => null,
             ];
             $site = HostedSite::query()->where('domain', $domain)->first();

@@ -15,7 +15,7 @@ class HostedSite extends Model
     public const SSL_WARN_DAYS = 21;
 
     protected $fillable = [
-        'domain', 'panel_user', 'package', 'state', 'company_id', 'billing', 'recurring_invoice_id', 'notes',
+        'domain', 'parent_domain', 'panel_user', 'package', 'state', 'company_id', 'billing', 'recurring_invoice_id', 'notes',
         'ssl_expires_at', 'ssl_issuer', 'ssl_error', 'ssl_checked_at', 'seen_at', 'missing_since',
     ];
 
@@ -25,8 +25,8 @@ class HostedSite extends Model
     }
 
     /**
-     * Regroupe chaque sous-domaine sous le domaine le plus court de la liste qui le contient
-     * (blog.client.tn et www.client.tn sous client.tn), dans l'ordre reçu.
+     * Regroupe chaque sous-domaine sous son site principal : celui que CyberPanel indique (« Child Domain »),
+     * sinon le domaine le plus court de la liste qui le contient (www.client.tn sous client.tn). Ordre reçu conservé.
      *
      * @return list<array{site:self,children:list<self>}>
      */
@@ -37,8 +37,9 @@ class HostedSite extends Model
         $children = [];
         foreach ($sites as $site) {
             $labels = explode('.', $site->domain);
-            $root = null;
-            for ($i = count($labels) - 2; $i >= 1; $i--) {
+            $root = $site->parent_domain !== null && $site->parent_domain !== $site->domain && isset($domains[$site->parent_domain])
+                ? $site->parent_domain : null;
+            for ($i = count($labels) - 2; $root === null && $i >= 1; $i--) {
                 $candidate = implode('.', array_slice($labels, $i));
                 if (isset($domains[$candidate])) {
                     $root = $candidate;

@@ -113,4 +113,23 @@ class CrmHostingTest extends CrmTestCase
             ['shop.other.org', []],
         ], $tree);
     }
+
+    public function test_child_domains_from_cyberpanel_are_attached_to_their_site(): void
+    {
+        $file = tempnam(sys_get_temp_dir(), 'sites');
+        file_put_contents($file, json_encode([
+            ['domain' => 'persomy.com', 'admin' => 'admin', 'package' => 'Default', 'state' => 'Active'],
+            ['domain' => 'crm.persomy.com', 'parent' => 'persomy.com'],
+            ['domain' => 'autre-client.tn', 'parent' => 'persomy.com'],
+        ]));
+        $counts = app(HostingSync::class)->import($file);
+        unlink($file);
+        $this->assertSame(3, $counts['added']);
+        $child = HostedSite::query()->where('domain', 'autre-client.tn')->first();
+        $this->assertSame(['persomy.com', 'admin', 'Default', 'Active'], [$child->parent_domain, $child->panel_user, $child->package, $child->state]);
+
+        $tree = HostedSite::tree(HostedSite::query()->orderBy('domain')->get());
+        $this->assertCount(1, $tree);
+        $this->assertSame(['autre-client.tn', 'crm.persomy.com'], array_map(fn ($c) => $c->domain, $tree[0]['children']));
+    }
 }
