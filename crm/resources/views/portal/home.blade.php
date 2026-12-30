@@ -10,8 +10,12 @@
         @endif
     </section>
     <section class="panel">
-        <h2>{{ __('crm.portal.coming_title') }}</h2>
-        <p>{{ __('crm.portal.coming') }}</p>
+        <div class="panel-head"><h2>{{ __('crm.portal.projects') }}</h2><a href="{{ route('portal.projects') }}">{{ __('crm.portal.see_all') }}</a></div>
+        @if ($openProjects > 0)
+            <p>{{ trans_choice('crm.portal.open_projects', $openProjects, ['n' => $openProjects]) }}</p>
+        @else
+            <p class="muted">{{ __('crm.portal.no_open_projects') }}</p>
+        @endif
     </section>
     <section class="panel">
         <h2>{{ __('crm.portal.your_details') }}</h2>

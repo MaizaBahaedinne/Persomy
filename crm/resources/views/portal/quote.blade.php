@@ -1,6 +1,6 @@
 @php($m = fn ($v) => \App\Support\Money::format($v, $quote->currency, app()->getLocale()))
 <x-layouts.portal :title="$quote->reference()">
-    <p><a href="{{ route('portal.quotes') }}">← {{ __('crm.portal.quotes') }}</a></p>
+    <p><a href="{{ route('portal.quotes') }}">{{ app()->getLocale() === 'ar' ? '→' : '←' }} {{ __('crm.portal.quotes') }}</a></p>
     <h1>{{ __('documents.quote') }} <span dir="ltr">{{ $quote->reference() }}</span></h1>
     <p class="head-meta">@include('quotes.status', ['status' => $quote->status]) @if ($quote->title)<span>{{ $quote->title }}</span>@endif</p>
     <section class="panel">

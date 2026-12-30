@@ -20,6 +20,7 @@ use App\Http\Controllers\Portal\PortalAuthController;
 use App\Http\Controllers\Portal\PortalController;
 use App\Http\Controllers\Portal\PortalQuoteController;
 use App\Http\Controllers\Portal\PortalInvoiceController;
+use App\Http\Controllers\Portal\PortalProjectController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\BrandAssetController;
 use App\Http\Controllers\BrandController;
@@ -352,6 +353,8 @@ Route::prefix('portal')->name('portal.')->group(function () {
         Route::post('quotes/{quote}/decide', [PortalQuoteController::class, 'decide'])->middleware('throttle:10,1')->name('quotes.decide');
         Route::get('invoices', [PortalInvoiceController::class, 'index'])->name('invoices');
         Route::get('invoices/{invoice}/pdf', [PortalInvoiceController::class, 'pdf'])->name('invoices.pdf');
+        Route::get('projects', [PortalProjectController::class, 'index'])->name('projects');
+        Route::get('projects/{project}', [PortalProjectController::class, 'show'])->name('projects.show');
         Route::post('logout', [PortalAuthController::class, 'logout'])->name('logout');
     });
 });
