@@ -494,3 +494,13 @@ tr.section-row th { text-align: start; background: #f6f8fc; }
 
 /* Hébergement */
 .d-block { display: block; }
+
+/* Hébergement : chiffres en tête de page */
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-block-end: 1.25rem; }
+.kpis .kpi { margin: 0; padding: 1rem 1.1rem; }
+.kpi h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 .35rem; }
+.kpi-value { font-size: 1.9rem; font-weight: 700; color: var(--ink); margin: 0 0 .25rem; line-height: 1.1; }
+.kpi-value .muted { font-size: 1rem; font-weight: 500; }
+.kpi-list { list-style: none; margin: .3rem 0 0; padding: 0; display: grid; gap: .2rem; font-size: .85rem; }
+.kpi-list a { color: var(--ink); text-decoration: none; display: inline-flex; gap: .4rem; align-items: center; border-radius: 6px; padding: .1rem .25rem; }
+.kpi-list a:hover, .kpi-list a.active { background: var(--surface-2); text-decoration: underline; }

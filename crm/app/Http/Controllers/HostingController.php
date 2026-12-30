@@ -15,12 +15,42 @@ use RuntimeException;
 
 class HostingController extends Controller
 {
-    public function index(HostingSync $sync): View
+    /** Filtres proposés par les chiffres en tête de page. */
+    public const FILTERS = ['ssl_ok', 'ssl_warn', 'ssl_expired', 'ssl_unknown', 'billed', 'internal', 'free', 'unclassified', 'not_billed', 'missing'];
+
+    public function index(Request $request, HostingSync $sync): View
     {
         $sites = HostedSite::query()->with(['company:id,name', 'recurringInvoice'])
             ->orderByRaw('missing_since IS NOT NULL')->orderBy('domain')->get();
+        $present = $sites->whereNull('missing_since');
+        $stats = [
+            'total' => $present->count(),
+            'subdomains' => array_sum(array_map(fn ($g) => count($g['children']), HostedSite::tree($present->values()))),
+            'missing' => $sites->count() - $present->count(),
+            'ssl' => ['ok' => 0, 'warn' => 0, 'expired' => 0, 'unknown' => 0],
+            'billing' => ['billed' => 0, 'internal' => 0, 'free' => 0, 'unclassified' => 0, 'not_billed' => 0],
+            'clients' => $present->pluck('company_id')->filter()->unique()->count(),
+        ];
+        foreach ($present as $s) {
+            $stats['ssl'][$s->sslState()]++;
+            $issue = $s->billingIssue();
+            $stats['billing'][$issue ?? $s->billing]++;
+        }
+
+        $filter = in_array($request->query('f'), self::FILTERS, true) ? (string) $request->query('f') : null;
+        if ($filter !== null) {
+            $sites = $sites->filter(fn (HostedSite $s) => match (true) {
+                $filter === 'missing' => $s->missing_since !== null,
+                $s->missing_since !== null => false,
+                str_starts_with($filter, 'ssl_') => $s->sslState() === substr($filter, 4),
+                default => ($s->billingIssue() ?? $s->billing) === $filter,
+            })->values();
+        }
+
         return view('hosting.index', [
             'groups' => HostedSite::tree($sites),
+            'stats' => $stats,
+            'filter' => $filter,
             'orphans' => $sync->orphanHostingSubscriptions(),
             'lastSync' => HostedSite::query()->max('seen_at'),
             'fileOk' => is_readable((string) config('app.hosting_file')),

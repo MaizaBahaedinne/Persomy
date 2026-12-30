@@ -9,6 +9,43 @@
     @if (!$fileOk)<p class="alert warn">{{ __('crm.hosting.file_missing') }}</p>@endif
     @error('hosting')<p class="alert err">{{ $message }}</p>@enderror
 
+    @if ($stats['total'] + $stats['missing'] > 0)
+        <div class="kpis">
+            <section class="panel kpi">
+                <h2>{{ __('crm.hosting.stats.sites') }}</h2>
+                <p class="kpi-value">{{ $stats['total'] }}</p>
+                <p class="muted small">{{ __('crm.hosting.stats.split', ['main' => $stats['total'] - $stats['subdomains'], 'sub' => $stats['subdomains']]) }}</p>
+                @if ($stats['missing'])<p class="small"><a href="{{ route('hosting.index', ['f' => 'missing']) }}">{{ __('crm.hosting.stats.missing', ['n' => $stats['missing']]) }}</a></p>@endif
+            </section>
+            <section class="panel kpi">
+                <h2>{{ __('crm.hosting.ssl') }}</h2>
+                <p class="kpi-value">{{ $stats['ssl']['ok'] }}<span class="muted"> / {{ $stats['total'] }}</span></p>
+                <ul class="kpi-list">
+                    @foreach (['ok' => 'ok', 'warn' => 'warn', 'expired' => 'err', 'unknown' => ''] as $k => $tone)
+                        <li><a href="{{ route('hosting.index', ['f' => 'ssl_' . $k]) }}" @class(['active' => $filter === 'ssl_' . $k])><span @class(['badge', $tone => $tone !== ''])>{{ $stats['ssl'][$k] }}</span> {{ __('crm.hosting.stats.ssl.' . $k) }}</a></li>
+                    @endforeach
+                </ul>
+            </section>
+            <section class="panel kpi">
+                <h2>{{ __('crm.hosting.billing') }}</h2>
+                <p class="kpi-value">{{ $stats['billing']['billed'] }}<span class="muted"> / {{ $stats['total'] }}</span></p>
+                <ul class="kpi-list">
+                    @foreach (['billed' => 'ok', 'internal' => '', 'free' => '', 'unclassified' => 'warn', 'not_billed' => 'err'] as $k => $tone)
+                        <li><a href="{{ route('hosting.index', ['f' => $k]) }}" @class(['active' => $filter === $k])><span @class(['badge', $tone => $tone !== '' && ($stats['billing'][$k] > 0 || $k === 'billed')])>{{ $stats['billing'][$k] }}</span> {{ __('crm.hosting.stats.billing.' . $k) }}</a></li>
+                    @endforeach
+                </ul>
+            </section>
+            <section class="panel kpi">
+                <h2>{{ __('crm.hosting.stats.clients') }}</h2>
+                <p class="kpi-value">{{ $stats['clients'] }}</p>
+                <p class="muted small">{{ __('crm.hosting.stats.clients_help') }}</p>
+            </section>
+        </div>
+    @endif
+    @if ($filter)
+        <p class="alert">{{ __('crm.hosting.stats.filtered', ['name' => __('crm.hosting.stats.filters.' . $filter)]) }} <a href="{{ route('hosting.index') }}">{{ __('crm.hosting.stats.show_all') }}</a></p>
+    @endif
+
     <div class="table-wrap">
         <table>
             <thead><tr>

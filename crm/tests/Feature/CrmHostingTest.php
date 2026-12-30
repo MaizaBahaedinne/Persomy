@@ -132,4 +132,27 @@ class CrmHostingTest extends CrmTestCase
         $this->assertCount(1, $tree);
         $this->assertSame(['autre-client.tn', 'crm.persomy.com'], array_map(fn ($c) => $c->domain, $tree[0]['children']));
     }
+
+    public function test_statistics_and_filters(): void
+    {
+        $this->export(['client-a.tn', 'www.client-a.tn', 'persomy.com', 'gone.tn']);
+        app(HostingSync::class)->import();
+        $this->export(['client-a.tn', 'www.client-a.tn', 'persomy.com']);
+        app(HostingSync::class)->import();
+        HostedSite::query()->where('domain', 'persomy.com')->update(['billing' => 'internal', 'ssl_expires_at' => now()->addMonths(3)]);
+        HostedSite::query()->where('domain', 'client-a.tn')->update(['ssl_expires_at' => now()->addDays(5)]);
+
+        $this->actingAsRole('finance');
+        $page = $this->get(route('hosting.index'))->assertOk();
+        $stats = $page->viewData('stats');
+        $this->assertSame([3, 1, 1, 0], [$stats['total'], $stats['subdomains'], $stats['missing'], $stats['clients']]);
+        $this->assertSame(['ok' => 1, 'warn' => 1, 'expired' => 0, 'unknown' => 1], $stats['ssl']);
+        $this->assertSame(['billed' => 0, 'internal' => 1, 'free' => 0, 'unclassified' => 2, 'not_billed' => 0], $stats['billing']);
+        $page->assertSee(__('crm.hosting.stats.sites'));
+
+        $this->get(route('hosting.index', ['f' => 'ssl_warn']))->assertOk()->assertSee('client-a.tn')->assertDontSee('href="https://persomy.com"', false)
+            ->assertSee(__('crm.hosting.stats.filters.ssl_warn'));
+        $this->get(route('hosting.index', ['f' => 'missing']))->assertSee('gone.tn')->assertDontSee('www.client-a.tn');
+        $this->get(route('hosting.index', ['f' => 'nimporte']))->assertOk()->assertSee('gone.tn');
+    }
 }
