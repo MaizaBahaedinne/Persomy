@@ -153,7 +153,8 @@ que `https://www.persomy.com/admin` renvoie (301) vers `https://crm.persomy.com/
 ### Hébergement (liste des sites CyberPanel)
 
 Le CRM n'a **aucun accès** à CyberPanel. Chaque nuit à 05:50, root exporte la liste des sites et de leurs sous-domaines
-(« Child Domains », lus dans la base de CyberPanel) — domaine, compte, forfait, état ; **sans les e-mails** — dans `/home/persomy.com/cyberpanel-sites.json`, hors du dossier public ; le CRM
+(« Child Domains », lus dans la base de CyberPanel) — domaine, compte, forfait, état ; **sans les e-mails** — dans `crm/storage/app/private/cyberpanel-sites.json` (dossier privé du CRM, jamais servi par le web ; le PHP du site
+ne peut pas lire `/home/persomy.com` en dehors de `public_html`) ; le CRM
 la relit à 06:20 (`crm:hosting-sync`) et vérifie les certificats SSL en se connectant à chaque site. Chemin modifiable
 par `HOSTING_SITES_FILE` dans le `.env` du CRM ; articles d'hébergement attendus dans les factures périodiques :
 `HOSTING_SKUS` (par défaut `WEB-HEB,SAAS-HEB`).
@@ -164,7 +165,7 @@ cat > /usr/local/sbin/persomy-export-sites <<'FIN'
 # Liste des sites CyberPanel et de leurs sous-domaines pour le CRM (lecture seule, sans les e-mails).
 set -e
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
-OUT=/home/persomy.com/cyberpanel-sites.json
+OUT=/home/persomy.com/public_html/crm/storage/app/private/cyberpanel-sites.json
 U=$(stat -c %U /home/persomy.com/public_html/public/index.php)
 cyberpanel listWebsitesJson > "$OUT.sites"
 # Sous-domaines (« Child Domains ») : base de CyberPanel, en lecture. Si la lecture échoue, les sites sont exportés seuls.

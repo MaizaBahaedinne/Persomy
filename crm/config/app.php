@@ -63,7 +63,7 @@ return [
 
     // Hébergement : liste des sites exportée par root depuis CyberPanel (hors du dossier public), articles
     // d'hébergement attendus dans les factures périodiques.
-    'hosting_file' => env('HOSTING_SITES_FILE', dirname(__DIR__, 3) . '/cyberpanel-sites.json'),
+    'hosting_file' => env('HOSTING_SITES_FILE', storage_path('app/private/cyberpanel-sites.json')),
     'hosting_skus' => env('HOSTING_SKUS', 'WEB-HEB,SAAS-HEB'),
 
     /*
