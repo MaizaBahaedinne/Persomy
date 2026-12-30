@@ -34,14 +34,13 @@ class PortalProjectController extends Controller
             ($m->completed_at ?? $m->due_date)?->getTimestamp() ?? 0,
             (int) $m->position,
         ])->values());
-        return view('portal.project', ['account' => $account, 'project' => $project]);
+        $review = \Illuminate\Support\Facades\Schema::connection('site')->hasTable('testimonials')
+            ? \App\Models\Site\Testimonial::query()->where('crm_project_id', $project->id)->first() : null;
+        return view('portal.project', ['account' => $account, 'project' => $project, 'review' => $review]);
     }
 
     private function account(Request $request): ClientAccount
     {
-        $account = $request->user('client')->load('contact');
-        abort_unless($account->is_active && $account->contact?->company_id, 403);
-        app()->setLocale(in_array($account->contact->locale, ['fr', 'en', 'ar'], true) ? $account->contact->locale : 'fr');
-        return $account;
+        return PortalAccess::account($request);
     }
 }

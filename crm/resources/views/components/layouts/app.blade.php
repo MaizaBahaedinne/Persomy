@@ -17,6 +17,7 @@
             ['leads.index', 'leads.*', 'leads.view', 'leads', 'crm.nav.leads'],
             ['companies.index', ['companies.*', 'contacts.*'], 'companies.view', 'companies', 'crm.nav.companies'],
             ['calendar.index', 'calendar.*', 'calendar.use', 'calendar', 'crm.nav.calendar'],
+            ['requests.index', 'requests.*', 'requests.manage', 'inbox', 'crm.nav.requests'],
         ],
         'crm.nav.sales' => [
             ['quotes.index', 'quotes.*', 'quotes.view', 'quotes', 'crm.nav.quotes'],
@@ -44,6 +45,7 @@
             ['site.index:blog', $siteOn(['blog', 'blog-categories']), 'site.manage', 'pen', 'crm.nav.site_blog'],
             ['site.index:pages', $siteOn(['pages']), 'site.manage', 'file', 'crm.nav.site_pages'],
             ['site.messages.index', 'site.messages.*', 'site.manage', 'inbox', 'crm.nav.site_messages'],
+            ['site.reviews.index', 'site.reviews.*', 'site.manage', 'heart', 'crm.nav.site_reviews'],
             ['site.settings', 'site.settings*', 'site.manage', 'globe', 'crm.nav.site_settings'],
         ],
         'crm.nav.admin' => [

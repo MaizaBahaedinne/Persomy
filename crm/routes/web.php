@@ -21,6 +21,11 @@ use App\Http\Controllers\Portal\PortalController;
 use App\Http\Controllers\Portal\PortalQuoteController;
 use App\Http\Controllers\Portal\PortalInvoiceController;
 use App\Http\Controllers\Portal\PortalProjectController;
+use App\Http\Controllers\Portal\PortalRequestController;
+use App\Http\Controllers\Portal\PortalReviewController;
+use App\Http\Controllers\Portal\PortalAccountController;
+use App\Http\Controllers\ClientRequestController;
+use App\Http\Controllers\Site\ReviewController as SiteReviewController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\BrandAssetController;
 use App\Http\Controllers\BrandController;
@@ -256,6 +261,14 @@ Route::middleware(['auth:web', 'active', '2fa'])->group(function () {
         Route::post('recurring-costs/{cost}/generate', [RecurringCostController::class, 'generate'])->name('recurring-costs.generate');
     });
 
+    // Demandes des clients (espace client).
+    Route::middleware('permission:requests.manage')->group(function () {
+        Route::get('requests', [ClientRequestController::class, 'index'])->name('requests.index');
+        Route::get('requests/{clientRequest}', [ClientRequestController::class, 'show'])->name('requests.show');
+        Route::post('requests/{clientRequest}/reply', [ClientRequestController::class, 'reply'])->name('requests.reply');
+        Route::post('requests/{clientRequest}/status', [ClientRequestController::class, 'status'])->name('requests.status');
+    });
+
     // Site web : contenus du site vitrine, messages du formulaire, réglages (remplace l'ancien /admin du site).
     Route::middleware('permission:site.manage')->prefix('site')->name('site.')->group(function () {
         Route::get('messages', [SiteMessageController::class, 'index'])->name('messages.index');
@@ -263,6 +276,11 @@ Route::middleware(['auth:web', 'active', '2fa'])->group(function () {
         Route::get('messages/{message}', [SiteMessageController::class, 'show'])->whereNumber('message')->name('messages.show');
         Route::post('messages/{message}/status', [SiteMessageController::class, 'status'])->name('messages.status');
         Route::delete('messages/{message}', [SiteMessageController::class, 'destroy'])->name('messages.destroy');
+        Route::get('reviews', [SiteReviewController::class, 'index'])->name('reviews.index');
+        Route::get('reviews/{review}/edit', [SiteReviewController::class, 'edit'])->whereNumber('review')->name('reviews.edit');
+        Route::put('reviews/{review}', [SiteReviewController::class, 'update'])->whereNumber('review')->name('reviews.update');
+        Route::post('reviews/{review}/toggle', [SiteReviewController::class, 'toggle'])->whereNumber('review')->name('reviews.toggle');
+        Route::delete('reviews/{review}', [SiteReviewController::class, 'destroy'])->whereNumber('review')->name('reviews.destroy');
         Route::get('settings', [SiteSettingController::class, 'edit'])->name('settings');
         Route::put('settings', [SiteSettingController::class, 'update'])->name('settings.update');
         Route::get('uploads/{folder}/{file}', [SiteContentController::class, 'upload'])->where(['folder' => '[a-z]+', 'file' => '[a-f0-9]{32}\\.(jpg|png|webp)'])->name('upload');
@@ -355,6 +373,16 @@ Route::prefix('portal')->name('portal.')->group(function () {
         Route::get('invoices/{invoice}/pdf', [PortalInvoiceController::class, 'pdf'])->name('invoices.pdf');
         Route::get('projects', [PortalProjectController::class, 'index'])->name('projects');
         Route::get('projects/{project}', [PortalProjectController::class, 'show'])->name('projects.show');
+        Route::post('projects/{project}/review', [PortalReviewController::class, 'store'])->middleware('throttle:5,1')->name('projects.review');
+        Route::get('requests', [PortalRequestController::class, 'index'])->name('requests');
+        Route::get('requests/new', [PortalRequestController::class, 'create'])->name('requests.create');
+        Route::post('requests', [PortalRequestController::class, 'store'])->middleware('throttle:10,1')->name('requests.store');
+        Route::get('requests/{clientRequest}', [PortalRequestController::class, 'show'])->whereNumber('clientRequest')->name('requests.show');
+        Route::post('requests/{clientRequest}/reply', [PortalRequestController::class, 'reply'])->middleware('throttle:20,1')->name('requests.reply');
+        Route::post('requests/{clientRequest}/close', [PortalRequestController::class, 'close'])->name('requests.close');
+        Route::get('account', [PortalAccountController::class, 'show'])->name('account');
+        Route::put('account/locale', [PortalAccountController::class, 'locale'])->name('account.locale');
+        Route::put('account/password', [PortalAccountController::class, 'password'])->middleware('throttle:5,1')->name('account.password');
         Route::post('logout', [PortalAuthController::class, 'logout'])->name('logout');
     });
 });

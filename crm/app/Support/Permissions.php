@@ -46,6 +46,7 @@ final class Permissions
         'projects.view' => 'Voir les projets',
         'projects.edit' => 'Modifier les projets',
         'portal.manage' => 'Gérer les accès à l’espace client',
+        'requests.manage' => 'Traiter les demandes des clients',
         'site.manage' => 'Gérer le site web (contenus, messages, réglages)',
         'hosting.manage' => 'Suivre l’hébergement (sites, certificats, facturation)',
         'dashboard.finance' => 'Tableau de bord finances',
@@ -78,7 +79,7 @@ final class Permissions
             ],
             'project-manager' => [
                 'companies.view', 'calendar.use', 'products.view', 'quotes.view',
-                'suppliers.view', 'projects.view', 'projects.edit', 'dashboard.projects',
+                'suppliers.view', 'projects.view', 'projects.edit', 'requests.manage', 'dashboard.projects',
             ],
         ];
     }

@@ -82,6 +82,18 @@ final class Notifications
                 $items[] = ['icon' => 'server', 'text' => trans_choice('crm.notifications.hosting_billing', $billing, ['n' => $billing]), 'url' => route('hosting.index'), 'tone' => 'warn', 'at' => null];
             }
         }
+        if ($user->can('requests.manage')) {
+            $n = \App\Models\ClientRequest::query()->where('status', 'open')->count();
+            if ($n > 0) {
+                $items[] = ['icon' => 'inbox', 'text' => trans_choice('crm.notifications.client_requests', $n, ['n' => $n]), 'url' => route('requests.index', ['status' => 'open']), 'tone' => 'warn', 'at' => null];
+            }
+        }
+        if ($user->can('site.manage') && \Illuminate\Support\Facades\Schema::connection('site')->hasTable('testimonials')) {
+            $n = \App\Models\Site\Testimonial::query()->where('is_published', false)->count();
+            if ($n > 0) {
+                $items[] = ['icon' => 'heart', 'text' => trans_choice('crm.notifications.reviews_pending', $n, ['n' => $n]), 'url' => route('site.reviews.index', ['status' => 'pending']), 'tone' => 'info', 'at' => null];
+            }
+        }
         if ($user->can('purchases.approve')) {
             $n = \App\Models\PurchaseOrder::query()->where('status', 'pending')->count();
             if ($n > 0) {
