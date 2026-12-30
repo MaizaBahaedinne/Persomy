@@ -25,7 +25,7 @@ class PortalRequestController extends Controller
     public function create(Request $request): View
     {
         $account = $this->account($request);
-        return view('portal.request-form', ['projects' => $this->projects($account), 'projectId' => (int) $request->query('project')]);
+        return view('portal.request-form', ['projects' => $this->projects($account), 'projectId' => (int) $request->query('project'), 'category' => in_array($request->query('category'), ClientRequest::CATEGORIES, true) ? $request->query('category') : null]);
     }
 
     public function store(Request $request): RedirectResponse

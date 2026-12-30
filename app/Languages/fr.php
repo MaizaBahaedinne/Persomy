@@ -54,6 +54,12 @@ return [
     'brand' => [
         'definition' => 'Persomy est une agence de développement basée à Paris et à Tunis. Elle conçoit des sites web, des logiciels sur mesure, des plateformes SaaS et des automatisations par IA pour les entreprises et les organisations.',
     ],
+    'reviews' => [
+        'kicker' => 'Avis clients',
+        'title' => 'Ce que nos clients en disent',
+        'project_title' => 'L’avis du client',
+        'rating' => 'Note : {n} sur 5',
+    ],
     'certs' => [
         'kicker' => 'Certifications',
         'title' => 'Nos certifications',

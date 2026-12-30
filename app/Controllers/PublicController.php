@@ -15,6 +15,7 @@ use App\Models\Certification;
 use App\Models\Page;
 use App\Models\Project;
 use App\Models\Service;
+use App\Models\Testimonial;
 use App\Services\Seo;
 
 final class PublicController extends Controller
@@ -60,6 +61,7 @@ final class PublicController extends Controller
             'clients' => $this->safely(static fn(): array => Project::clientLogos()),
             'posts' => blog_enabled() ? $this->safely(static fn(): array => BlogPost::published($locale, null, 3)) : [],
             'certifications' => $this->safely(static fn(): array => Certification::published($locale)),
+            'testimonials' => $this->safely(static fn(): array => Testimonial::published(6)),
         ]);
     }
 
@@ -196,6 +198,7 @@ final class PublicController extends Controller
                 ]),
             ],
             'project' => $project,
+            'testimonial' => $this->safely(static fn(): array => array_filter([Testimonial::forProject((int) $project['id'])]))[0] ?? null,
         ]);
     }
 

@@ -147,7 +147,7 @@ class CrmSalesQuotesTest extends CrmTestCase
 
         $account = ClientAccount::query()->create(['contact_id' => $contact->id, 'email' => 'lina@omega.tn', 'is_active' => true]);
         $this->actingAs($account, 'client');
-        $this->get(route('portal.home'))->assertOk()->assertSee(trans_choice('crm.portal.open_quotes', 1, ['n' => 1]));
+        $this->get(route('portal.home'))->assertOk()->assertSee(trans_choice('crm.portal.notif.quotes', 1, ['n' => 1]));
         $this->get(route('portal.quotes'))->assertOk()->assertSee($mine->fresh()->number)->assertDontSee($theirs->fresh()->number);
         $this->get(route('portal.quotes.show', $theirs))->assertNotFound();
         $this->get(route('portal.quotes.show', $draft))->assertNotFound();

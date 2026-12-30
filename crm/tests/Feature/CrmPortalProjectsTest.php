@@ -22,7 +22,7 @@ class CrmPortalProjectsTest extends CrmTestCase
         $foreign = Project::query()->create(['code' => 'PRJ-3', 'name' => 'Projet d’un autre', 'company_id' => $other->id, 'currency' => 'TND', 'status' => 'active', 'client_visible' => true]);
 
         $this->actingAs(ClientAccount::query()->create(['contact_id' => $contact->id, 'email' => 'c@zeta.tn', 'is_active' => true]), 'client');
-        $this->get(route('portal.home'))->assertOk()->assertSee(trans_choice('crm.portal.open_projects', 1, ['n' => 1]));
+        $this->get(route('portal.home'))->assertOk()->assertSee('Refonte du site');
         $this->get(route('portal.projects'))->assertOk()->assertSee('Refonte du site')->assertSee('50 %')
             ->assertDontSee('Projet interne')->assertDontSee('un autre');
         $this->get(route('portal.projects.show', $visible))->assertOk()->assertSee('Maquettes validées')->assertSee('Mise en ligne')

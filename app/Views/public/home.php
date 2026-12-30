@@ -96,6 +96,8 @@ $two = static fn(int $n): string => str_pad((string) $n, 2, '0', STR_PAD_LEFT);
 
 <?php $certClass = 'section'; require BASE_PATH . '/app/Views/partials/certifications.php'; ?>
 
+<?php require BASE_PATH . '/app/Views/partials/testimonials.php'; ?>
+
 <section class="section section-dark">
     <div class="container">
         <header class="section-head">

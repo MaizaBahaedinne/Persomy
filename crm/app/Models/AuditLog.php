@@ -30,7 +30,7 @@ class AuditLog extends Model
     {
         $request = app()->runningInConsole() ? null : request();
         static::create([
-            'user_id' => auth()->id(),
+            'user_id' => auth('web')->id(), // comptes internes seulement (jamais un compte client)
             'action' => $action,
             'auditable_type' => $subject ? $subject->getMorphClass() : null,
             'auditable_id' => $subject ? (string) $subject->getKey() : null,

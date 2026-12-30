@@ -42,7 +42,7 @@ abstract class CrmTestCase extends TestCase
     {
         $user = $this->makeUser('Correct-horse-42', array_intersect_key($attributes, ['name' => 1, 'email' => 1]), array_diff_key($attributes, ['name' => 1, 'email' => 1]));
         $user->assignRole($role);
-        $this->actingAs($user)->withSession(['2fa.passed' => true]);
+        $this->actingAs($user, 'web')->withSession(['2fa.passed' => true]);
         if ($user->requiresTwoFactor()) {
             $user->forceFill(['two_factor_secret' => 'JBSWY3DPEHPK3PXP', 'two_factor_confirmed_at' => now()])->save();
         }

@@ -253,6 +253,29 @@ if (in_array('sqlite', PDO::getAvailableDrivers(), true)) {
 $subRoute = Router::compile('/{lang:fr|en|ar}/services/{parent:[a-z0-9]+(?:-[a-z0-9]+)*}/{slug:[a-z0-9]+(?:-[a-z0-9]+)*}');
 $check('sous-services: route', (bool) preg_match($subRoute, '/fr/services/sites-web/e-commerce') && !preg_match($subRoute, '/fr/services/sites-web/../x'));
 
+// --- Avis clients (publiés après relecture, avec accord) ---
+$revSql = SqlSplitter::split((string) file_get_contents(BASE_PATH . '/database/migrations/008_testimonials.sql'));
+$check('avis: migration (accord obligatoire, non publié par défaut, réalisation SET NULL)', count($revSql) === 1 && str_contains($revSql[0], 'consent_at DATETIME NOT NULL') && str_contains($revSql[0], 'is_published TINYINT(1) NOT NULL DEFAULT 0') && str_contains($revSql[0], 'ON DELETE SET NULL'));
+if (in_array('sqlite', PDO::getAvailableDrivers(), true)) {
+    $sqlite = new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
+    $sqlite->exec("CREATE TABLE testimonials (id INTEGER PRIMARY KEY, project_id INTEGER NULL, author_name TEXT, author_role TEXT NULL, company_name TEXT NULL, rating INTEGER, body TEXT, locale TEXT, is_published INTEGER DEFAULT 0, published_at TEXT NULL, sort_order INTEGER DEFAULT 0)");
+    $sqlite->exec("INSERT INTO testimonials (id, project_id, author_name, company_name, rating, body, locale, is_published, published_at, sort_order) VALUES (1, 7, 'Lina', 'Zeta', 5, 'Très bon travail', 'fr', 1, '2026-12-01', 0), (2, 8, 'Sami', NULL, 4, 'Bien <b>', 'ar', 0, NULL, 0), (3, NULL, 'Omar', NULL, 4, 'Top', 'en', 1, '2026-12-20', -1)");
+    $dbPdo = new ReflectionProperty(\App\Core\Db::class, 'pdo');
+    $previousPdo = $dbPdo->getValue();
+    $dbPdo->setValue(null, $sqlite);
+    try {
+        $check('avis: seuls les avis publiés, dans l’ordre', array_column(\App\Models\Testimonial::published(), 'author_name') === ['Omar', 'Lina']);
+        $check('avis: avis de la réalisation (publié seulement)', (\App\Models\Testimonial::forProject(7)['author_name'] ?? null) === 'Lina' && \App\Models\Testimonial::forProject(8) === null);
+        $review = \App\Models\Testimonial::forProject(7);
+        ob_start();
+        require BASE_PATH . '/app/Views/partials/testimonial.php';
+        $html = (string) ob_get_clean();
+        $check('avis: rendu (note lisible, langue d’origine, texte échappé)', str_contains($html, 'aria-label="' . e(t('reviews.rating', ['n' => '5'])) . '"') && str_contains($html, 'lang="fr"') && str_contains($html, 'Lina · Zeta') === false && str_contains($html, 'Zeta'));
+    } finally {
+        $dbPdo->setValue(null, $previousPdo);
+    }
+}
+
 // --- Fichiers sensibles ---
 $gitignore = str_replace("\r\n", "\n", (string) file_get_contents(BASE_PATH . '/.gitignore'));
 $check('git: .env ignoré', str_contains($gitignore, "\n.env\n") || str_starts_with($gitignore, ".env\n") || str_contains($gitignore, "\n.env\n"));

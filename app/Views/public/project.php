@@ -42,6 +42,13 @@ $sections = [
                 <?php endif; ?>
             <?php endforeach; ?>
         </div>
+
+        <?php if (!empty($testimonial)): $review = $testimonial; ?>
+            <section class="project-review" aria-labelledby="project-review-title">
+                <h2 id="project-review-title"><?= e(t('reviews.project_title')) ?></h2>
+                <?php require BASE_PATH . '/app/Views/partials/testimonial.php'; ?>
+            </section>
+        <?php endif; ?>
     </div>
 </section>
 <section class="cta-band">

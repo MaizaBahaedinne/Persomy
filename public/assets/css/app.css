@@ -556,3 +556,18 @@ body:not(:has(.site-header)) .page-hero { padding-block-start: clamp(4rem, 10vw,
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .reveal { opacity: 1; transform: none; }
 }
+
+/* Avis clients (publiés après relecture, avec l'accord du client) */
+.review-grid { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.review-card { margin: 0; display: flex; flex-direction: column; gap: .75rem; padding: 1.5rem; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+.review-stars { margin: 0; color: #e0a100; letter-spacing: .1em; font-size: 1.1rem; }
+.review-stars-off { color: var(--line-strong); }
+.review-card blockquote { margin: 0; flex: 1; color: var(--text); font-size: 1.02rem; line-height: 1.65; }
+.review-card blockquote p { margin: 0; }
+.review-card blockquote p::before { content: "“"; color: var(--violet); font-weight: 700; margin-inline-end: .1em; }
+.review-card blockquote p::after { content: "”"; color: var(--violet); font-weight: 700; margin-inline-start: .1em; }
+.review-card figcaption { display: flex; flex-direction: column; gap: .15rem; padding-block-start: .75rem; border-block-start: 1px solid var(--line); }
+.review-card figcaption strong { color: var(--heading); }
+.review-card figcaption span { color: var(--muted); font-size: .92rem; }
+.project-review { margin-block-start: 2.5rem; }
+.project-review h2 { margin-block-end: 1rem; }

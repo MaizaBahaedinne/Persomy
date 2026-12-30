@@ -27,7 +27,7 @@ final class PortalNotifications
 
         $unread = ClientRequest::query()->where('company_id', $companyId)->get()->filter->hasUnreadReply();
         foreach ($unread->take(5) as $r) {
-            $items[] = ['icon' => 'mail', 'text' => __('crm.portal.notif.reply', ['subject' => $r->subject]), 'url' => route('portal.requests.show', $r), 'tone' => 'info'];
+            $items[] = ['icon' => 'mail', 'text' => __('crm.portal.notif.reply', ['subject' => self::isolate($r->subject)]), 'url' => route('portal.requests.show', $r), 'tone' => 'info'];
         }
         $n = Quote::query()->where('company_id', $companyId)->where('status', 'sent')->count();
         if ($n > 0) {
@@ -42,9 +42,15 @@ final class PortalNotifications
             $items[] = ['icon' => 'invoices', 'text' => trans_choice('crm.portal.notif.to_pay', $due->count(), ['n' => $due->count()]), 'url' => route('portal.invoices'), 'tone' => 'warn'];
         }
         foreach (self::awaitingReview($companyId)->take(3) as $p) {
-            $items[] = ['icon' => 'heart', 'text' => __('crm.portal.notif.review', ['name' => $p->name]), 'url' => route('portal.projects.show', $p) . '#review', 'tone' => 'ok'];
+            $items[] = ['icon' => 'heart', 'text' => __('crm.portal.notif.review', ['name' => self::isolate($p->name)]), 'url' => route('portal.projects.show', $p) . '#review', 'tone' => 'ok'];
         }
         return $items;
+    }
+
+    /** Isole un nom saisi (latin dans une phrase arabe, ou l'inverse) pour que la ponctuation reste à sa place. */
+    public static function isolate(string $text): string
+    {
+        return "\u{2068}" . $text . "\u{2069}";
     }
 
     /** Projets terminés et visibles du client, sans avis déposé. */
