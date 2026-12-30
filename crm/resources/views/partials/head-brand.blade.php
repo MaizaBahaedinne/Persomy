@@ -7,5 +7,5 @@
 @foreach (['geist-latin.woff2', app()->getLocale() === 'ar' ? 'plex-arabic-400.woff2' : null] as $font)
     @if ($font && ($u = \App\Http\Controllers\BrandAssetController::url($font)))<link rel="preload" href="{{ $u }}" as="font" type="font/woff2" crossorigin>@endif
 @endforeach
-<link rel="stylesheet" href="{{ asset('css/crm.css') }}?v=12">
+<link rel="stylesheet" href="{{ asset('css/crm.css') }}?v=13">
 <script src="{{ asset('js/crm.js') }}?v=7" defer></script>

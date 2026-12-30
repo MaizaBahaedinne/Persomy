@@ -513,8 +513,14 @@ tr.section-row th { text-align: start; background: #f6f8fc; }
 .portal-top { display: block; padding: 0; position: sticky; top: 0; z-index: 30; box-shadow: 0 6px 24px rgba(13, 10, 24, .18); }
 .portal-bar { display: flex; align-items: center; gap: 1rem; max-width: 1180px; margin: 0 auto; padding: .65rem 1.25rem; }
 .portal-nav { flex: 1; justify-content: center; }
-.portal-nav a { display: inline-flex; align-items: center; gap: .45rem; font-weight: 500; }
-.portal-nav a .icon { opacity: .8; }
+.portal-nav { gap: .15rem; }
+.portal-nav a { display: inline-flex; align-items: center; gap: .4rem; font-size: .875rem; font-weight: 500; line-height: 1.2; padding: .45rem .7rem; border-radius: 8px; }
+.portal-nav a .icon { width: 16px; height: 16px; opacity: .75; flex: none; }
+.portal-nav a[aria-current="page"] .icon { opacity: 1; }
+.portal-top .user-btn { padding: .2rem .45rem .2rem .25rem; font-size: .875rem; }
+.portal-top .avatar { width: 30px; height: 30px; border-radius: 9px; font-size: .74rem; }
+.portal-top .icon-btn { width: 36px; height: 36px; }
+.portal-brand img { height: 30px; }
 .portal-actions { display: flex; align-items: center; gap: .35rem; }
 .portal-top .icon-btn, .portal-top .user-btn { color: var(--side-ink); }
 .portal-top .icon-btn:hover, .portal-top details[open] > .icon-btn, .portal-top .user-btn:hover, .portal-top details[open] > .user-btn { background: rgba(182, 147, 255, .14); border-color: rgba(182, 147, 255, .22); color: #fff; }
@@ -522,7 +528,7 @@ tr.section-row th { text-align: start; background: #f6f8fc; }
 .portal-top .user-name { color: #fff; font-weight: 600; }
 .portal-top .dropdown-panel { color: var(--text); }
 .portal-main { max-width: 1180px; }
-@media (max-width: 960px) {
+@media (max-width: 1080px) {
     .portal-bar { flex-wrap: wrap; padding: .6rem .9rem; }
     .portal-nav { order: 3; flex-basis: 100%; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; margin: 0 -.25rem; }
     .portal-nav a { white-space: nowrap; }
@@ -574,3 +580,8 @@ blockquote { margin: .6rem 0; padding: .6rem 1rem; border-inline-start: 3px soli
 .rating-input label { font-size: 2rem; line-height: 1; color: var(--line-strong); cursor: pointer; padding: 0 .05rem; }
 .rating-input input:checked ~ label, .rating-input label:hover, .rating-input label:hover ~ label { color: #e0a100; }
 .rating-input input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+@media (max-width: 600px) {
+    .portal-top .user-name, .portal-top .user-btn > .icon { display: none; }
+    .portal-brand .side-tag { display: none; }
+    .portal-bar { gap: .5rem; }
+}
